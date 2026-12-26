@@ -185,4 +185,9 @@
     <string name="transfer">Transfer to another list…</string>
     <string name="transfer_to">Transfer to which list?</string>
     <string name="moved">“%1$s” moved to “%2$s”</string>
+    <string name="item_hint">Item</string>
+    <string name="choose_section">Subcategory</string>
+    <string name="no_section">None</string>
+    <string name="other_section">Other…</string>
+    <string name="section_chosen">Subcategory: %1$s</string>
 </resources>

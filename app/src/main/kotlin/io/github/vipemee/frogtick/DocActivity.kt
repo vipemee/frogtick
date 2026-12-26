@@ -10,6 +10,8 @@ import android.os.Looper
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.view.Gravity
+import android.widget.ImageButton
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -35,7 +37,10 @@ class DocActivity : AppCompatActivity() {
     private lateinit var suggestions: LinearLayout
     private var field: EditText? = null
     private var quantityField: EditText? = null
-    private var sectionField: EditText? = null
+    /** The subcategory chosen for the next item, shown under the entry row. */
+    private var section = ""
+    private lateinit var sectionShown: TextView
+    private lateinit var sectionButton: ImageButton
     private var docId: String? = null
     private val redraw: () -> Unit = { render() }
     private val timer = Handler(Looper.getMainLooper())
@@ -53,7 +58,10 @@ class DocActivity : AppCompatActivity() {
         docId = intent.getStringExtra(EXTRA_DOC)
         page = Page(this, doc?.name?.value ?: "", back = true)
         // The input stays in place while the entries below are redrawn, so the keyboard stays open.
-        val input = input(getString(R.string.add_item)).apply { imeOptions = EditorInfo.IME_ACTION_DONE }
+        val input = input(getString(R.string.item_hint)).apply {
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            contentDescription = getString(R.string.add_item)
+        }
         input.setOnEditorActionListener { _, _, _ ->
             add(input.text.toString())
             true
@@ -72,21 +80,19 @@ class DocActivity : AppCompatActivity() {
             true
         }
         quantityField = quantity
-        // Optional too: left empty, a known item goes to its usual subcategory.
-        val section = sectionInput(doc?.category?.value ?: "other").apply { imeOptions = EditorInfo.IME_ACTION_DONE }
-        section.setOnEditorActionListener { _, _, _ ->
-            add(input.text.toString())
-            input.requestFocus()
-            true
-        }
-        sectionField = section
-        val entryRow = LinearLayout(this)
-        entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1.2f))
-        entryRow.addView(section, LinearLayout.LayoutParams(0, -2, 1f))
+        // Both optional: left empty, a known item brings its usual subcategory and quantity.
+        sectionButton = iconButton(R.drawable.ic_subcategory, getString(R.string.choose_section)) { pickSection() }
+        val entryRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        entryRow.addView(sectionButton, LinearLayout.LayoutParams(dp(48), dp(48)))
         entryRow.addView(quantity, LinearLayout.LayoutParams(dp(64), -2))
+        entryRow.addView(iconButton(R.drawable.ic_add, getString(R.string.add_item)) { add(input.text.toString()) }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        sectionShown = label("", muted = true, size = 13f)
+        showSection("")
         suggestions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.add(entryRow)
+        page.add(sectionShown)
         page.add(suggestions)
         page.add(content)
     }
@@ -115,11 +121,29 @@ class DocActivity : AppCompatActivity() {
         val known = state.book.suggestions(d.category.value, name, Setting.SUGGESTIONS.get(this).coerceAtLeast(1))
             .firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
         val typed = quantityField?.text?.toString().orEmpty().trim()
-        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() }, sectionField?.text?.toString().orEmpty())
+        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() }, section)
         field?.setText("")
         quantityField?.setText("")
-        sectionField?.setText("")
+        showSection("")
         state.save()
+    }
+
+    private fun showSection(value: String) {
+        section = value
+        sectionShown.text = getString(R.string.section_chosen, value)
+        sectionShown.gone(value.isEmpty())
+    }
+
+    private fun pickSection() {
+        val d = doc ?: return
+        val known = sectionChoices(d.category.value)
+        choose(getString(R.string.choose_section), listOf(getString(R.string.no_section)) + known + getString(R.string.other_section)) { i ->
+            when {
+                i == 0 -> showSection("")
+                i <= known.size -> showSection(known[i - 1])
+                else -> ask(getString(R.string.choose_section), getString(R.string.section)) { showSection(it.trim()) }
+            }
+        }
     }
 
     private fun suggest(typed: String) {

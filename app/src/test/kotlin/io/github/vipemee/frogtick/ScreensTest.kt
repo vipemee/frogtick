@@ -190,12 +190,19 @@ class ScreensTest {
         val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
         val fields = all(screen.window.decorView, android.widget.EditText::class.java)
         fields[0].setText("Socks")
-        fields[1].setText("Bag")
-        fields[2].setText("5")
-        fields[2].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+        fields[1].setText("5")
+        fun icon(name: String) = all(screen.window.decorView, android.widget.ImageButton::class.java).single { it.contentDescription == name }
+        icon("Subcategory").performClick()
+        val choices = latestDialog().listView
+        org.robolectric.Shadows.shadowOf(choices).performItemClick(choices.adapter.count - 1) // "Other…"
+        idle()
+        all(latestDialog().window!!.decorView, android.widget.EditText::class.java).single().setText("Bag")
+        press(latestDialog())
+        assertTrue("Subcategory: Bag" in texts(screen.window.decorView))
+        icon("Add an item…").performClick()
         val entry = app.state.book.docs.getValue(list.id).active().single()
         assertEquals(listOf("Socks", "5", "Bag"), listOf(entry.name.value, entry.quantity.value, entry.section.value))
-        assertEquals("", fields[2].text.toString())
+        assertEquals("", fields[1].text.toString())
     }
 
     private fun idle() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()

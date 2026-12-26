@@ -10,6 +10,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.content.res.ColorStateList
+import android.util.TypedValue
+import android.widget.ImageButton
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -50,6 +53,7 @@ class Page(val activity: AppCompatActivity, title: String, back: Boolean, privat
         activity.supportActionBar?.title = title
         activity.supportActionBar?.setDisplayHomeAsUpEnabled(back)
         bar.navigationIcon?.setTint(activity.color(R.color.hm_on_topbar))
+        bar.overflowIcon?.mutate()?.setTint(activity.color(R.color.hm_on_topbar)) // the menu dots
         bar.setNavigationOnClickListener { activity.finish() }
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
         root.addView(ScrollView(activity).apply { addView(column) }, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -130,6 +134,17 @@ fun Context.card(title: CharSequence, subtitle: CharSequence? = null, start: Vie
         if (onClick != null) setOnClickListener { onClick() }
     }
 
+/** A small square button showing only an icon; [description] is what it does. */
+fun Context.iconButton(icon: Int, description: String, onClick: () -> Unit) = ImageButton(this).apply {
+    setImageResource(icon)
+    imageTintList = ColorStateList.valueOf(color(R.color.hm_primary))
+    val background = TypedValue()
+    context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)
+    setBackgroundResource(background.resourceId)
+    contentDescription = description
+    setOnClickListener { onClick() }
+}
+
 fun Context.animal(index: Int) = ImageView(this).apply {
     setImageBitmap(AnimalStyles.bitmap(index, resources.displayMetrics.density * 0.9f))
     contentDescription = AnimalStyles.style(index).name
@@ -196,13 +211,18 @@ fun Context.askQuantities(entries: List<Draft>, confirm: Int = R.string.create, 
         .setNegativeButton(R.string.cancel, null).show()
 }
 
-/** A section field that proposes the sections already used in this category, and the usual ones. */
-fun Context.sectionInput(category: String, value: String = ""): AutoCompleteTextView {
+/** The subcategories already used in this category, and the usual ones. */
+fun Context.sectionChoices(category: String): List<String> {
     val book = state.book
     val used = book.docs.values.filter { !it.deleted.value && it.category.value == category }
         .flatMap { d -> d.active().map { it.section.value } } + book.items.values.filter { it.category == category }.map { it.section }
     val usual = Provided.templates.filter { it.category == category }.flatMap { t -> t.sections.map { it.label(language) } }
-    val choices = (used + usual).filter { it.isNotBlank() }.distinctBy { Names.key(it) }.sortedBy { Sections.rank(Names.key(it)) }
+    return (used + usual).filter { it.isNotBlank() }.distinctBy { Names.key(it) }.sortedBy { Sections.rank(Names.key(it)) }
+}
+
+/** A section field that proposes the sections already used in this category, and the usual ones. */
+fun Context.sectionInput(category: String, value: String = ""): AutoCompleteTextView {
+    val choices = sectionChoices(category)
     return AutoCompleteTextView(this).apply {
         hint = getString(R.string.section)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES

@@ -1,5 +1,9 @@
 # FrogTick - what's new
 
+## 0.1.0-beta6 (2026-12-26)
+- Lists and templates: a more compact line to add an item, with a tag icon for the subcategory and a + button.
+- The menu button at the top of a list is now visible on the dark bar.
+
 ## 0.1.0-beta5 (2026-12-26)
 - Transfer an item from a list to another one, or to a new one (tap the item): for what was not found in this shop.
 
