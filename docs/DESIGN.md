@@ -56,7 +56,7 @@ See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (
 ## 5. Visual identity
 
 - HopMap's "Pond" colours, light and dark (`values/colors.xml`, `values-night/colors.xml`), 10 dp corners, dark top bar.
-- Icon: HopMap's frog on its lily pad, plus a tick.
+- Icon: its own frog, peeking over a ticked list, lime on blue-teal: the same family as HopMap, not to be confused with it (owner, 2026-12-26).
 - Members: HopMap's eight animal looks (`AnimalStyles`), shown beside who added or ticked an entry.
 - A small frog hop when an entry is ticked, off when the phone reduces animations (proposed).
 
