@@ -105,7 +105,7 @@
     <string name="set_import_max">Largest file to import (KB)</string>
     <string name="add">Add</string>
     <string name="add_to_category">Add an item to %1$s</string>
-    <string name="items_explain">Tick items to make a list or a template from them.</string>
+    <string name="items_explain">Tick items to make or complete a list. Long press an item to edit it.</string>
     <string name="list_from_items">New list with these items (%1$d)</string>
     <string name="template_from_items">New template with these items (%1$d)</string>
     <string name="clear_selection">Clear the selection</string>
@@ -123,10 +123,10 @@
     <string name="empty_trash">Empty the trash</string>
     <string name="empty_trash_text">Delete everything in the trash for good?</string>
     <string name="set_undo">Time to undo a removal (seconds)</string>
-    <string name="section">Section (optional)</string>
+    <string name="section">Subcategory</string>
     <string name="sort">Sort by</string>
-    <string name="sort_section">Section</string>
-    <string name="sort_section_az">Section, then A to Z</string>
+    <string name="sort_section">Subcategory</string>
+    <string name="sort_section_az">Subcategory, then A to Z</string>
     <string name="sort_added">Order added</string>
     <string name="sort_az">A to Z</string>
     <string name="tour_name">Guided tour</string>
@@ -175,4 +175,11 @@
     <string name="tour_perm_never">Never asked: location, contacts, camera, microphone, your files. To export or import, you pick the file yourself and the app sees only that one.</string>
     <string name="tour_ready_title">Ready</string>
     <string name="tour_ready_text">At the bottom: Lists, Templates and Items. At the top: the group icon and Settings, where this tour can be opened again.</string>
+    <string name="search_items">Search an item…</string>
+    <string name="no_item_found">No item with this name.</string>
+    <string name="categories">Categories</string>
+    <string name="item_needs">An item needs a name and at least one category.</string>
+    <string name="add_to_list">Add to a list (%1$d)</string>
+    <string name="choose_list">Add to which list?</string>
+    <string name="added_counts">Added: %1$d. Already there: %2$d.</string>
 </resources>

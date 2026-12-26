@@ -1,5 +1,11 @@
 # FrogTick - what's new
 
+## 0.1.0-beta4 (2026-12-26)
+- Items: long press to edit the name, subcategory, quantity and categories (an item can be in several).
+- Items: search by name; add the ticked items to an existing list, without duplicates.
+- Lists and templates: a subcategory can be given next to the item and quantity.
+- "Section" is now called "Subcategory".
+
 ## 0.1.0-beta3 (2026-12-26)
 - A guided tour at the first start (and from Settings): what the app does, the Murena account, privacy, sharing and export, and what each permission is for.
 - Sections in a list or template (aisles such as Bakery, or "Just before leaving"), filled in for the provided templates and remembered per item.

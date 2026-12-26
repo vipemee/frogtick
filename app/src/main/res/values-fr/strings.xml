@@ -105,7 +105,7 @@
     <string name="set_import_max">Plus gros fichier à importer (Ko)</string>
     <string name="add">Ajouter</string>
     <string name="add_to_category">Ajouter un article à %1$s</string>
-    <string name="items_explain">Cochez des articles pour en faire une liste ou un modèle.</string>
+    <string name="items_explain">Cochez des articles pour créer ou compléter une liste. Appui long sur un article pour le modifier.</string>
     <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
     <string name="template_from_items">Nouveau modèle avec ces articles (%1$d)</string>
     <string name="clear_selection">Annuler la sélection</string>
@@ -123,10 +123,10 @@
     <string name="empty_trash">Vider la corbeille</string>
     <string name="empty_trash_text">Supprimer définitivement tout le contenu de la corbeille ?</string>
     <string name="set_undo">Délai pour annuler une suppression (secondes)</string>
-    <string name="section">Rubrique (facultatif)</string>
+    <string name="section">Sous-catégorie</string>
     <string name="sort">Trier par</string>
-    <string name="sort_section">Rubrique</string>
-    <string name="sort_section_az">Rubrique, puis de A à Z</string>
+    <string name="sort_section">Sous-catégorie</string>
+    <string name="sort_section_az">Sous-catégorie, puis de A à Z</string>
     <string name="sort_added">Ordre d’ajout</string>
     <string name="sort_az">De A à Z</string>
     <string name="tour_name">Visite guidée</string>
@@ -175,4 +175,11 @@
     <string name="tour_perm_never">Jamais demandés : position, contacts, caméra, micro, vos fichiers. Pour exporter ou importer, vous choisissez le fichier et l’application ne voit que celui-là.</string>
     <string name="tour_ready_title">C’est prêt</string>
     <string name="tour_ready_text">En bas : Listes, Modèles et Articles. En haut : l’icône de groupe et les Réglages, d’où l’on peut revoir cette visite.</string>
+    <string name="search_items">Rechercher un article…</string>
+    <string name="no_item_found">Aucun article de ce nom.</string>
+    <string name="categories">Catégories</string>
+    <string name="item_needs">Un article a besoin d’un nom et d’au moins une catégorie.</string>
+    <string name="add_to_list">Ajouter à une liste (%1$d)</string>
+    <string name="choose_list">Ajouter à quelle liste ?</string>
+    <string name="added_counts">Ajoutés : %1$d. Déjà présents : %2$d.</string>
 </resources>

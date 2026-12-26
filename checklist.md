@@ -20,3 +20,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft13** (beta3) Delete a template, an item and an entry of a list: press Undo; delete again, wait, then restore the template and the item from the trash.
 - [ ] **ft14** (beta3) Make a list from the shopping and travel templates: check the sections, change one by tapping an item, try each sort (menu, Sort by).
 - [ ] **ft15** (beta3) Read the guided tour (first start, or Settings) in French and say what to change.
+- [ ] **ft16** (beta4) Items: long press to rename and put in two categories; search; add ticked items to a list that already has one of them. In a list, add an item with a subcategory.

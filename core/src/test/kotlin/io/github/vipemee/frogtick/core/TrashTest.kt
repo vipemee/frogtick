@@ -7,6 +7,27 @@ import org.junit.Test
 class TrashTest {
     private fun Book.item(name: String) = items.values.single { it.name == name }
 
+    @Test fun anItemCanBeRenamedAndPutInSeveralCategories() {
+        val b = Book()
+        b.remember("Sock", "travel", "2")
+        b.editItem(b.item("Sock"), "Socks", setOf("travel", "sport"), "3", "Bag")
+        assertEquals(setOf("travel", "sport"), b.categoriesOf("socks"))
+        val sport = b.items.values.single { it.category == "sport" }
+        assertEquals("Clothes", sport.section)
+        assertEquals("Bag", b.items.values.single { it.category == "travel" }.section)
+        b.editItem(sport, "Socks", setOf("sport"), "1", "Kit")
+        assertEquals(setOf("sport"), b.categoriesOf("Socks"))
+        assertTrue(b.itemTrash.isEmpty())
+    }
+
+    @Test fun renamingToAnExistingItemMergesThem() {
+        val b = Book()
+        b.remember("Milk", "shopping", "1 l")
+        b.remember("Mlk", "shopping", "")
+        b.editItem(b.item("Mlk"), "milk", setOf("shopping"), "2 l", "")
+        assertEquals(listOf("milk" to 2), b.items.values.map { it.name to it.uses })
+    }
+
     @Test fun aDeletedTemplateWaitsInTheTrash() {
         val b = Book()
         val t = b.create(Kind.TEMPLATE, "Camp", "travel")

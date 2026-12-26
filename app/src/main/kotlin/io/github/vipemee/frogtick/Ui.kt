@@ -173,7 +173,7 @@ fun Context.ask(
  * Before a list is made from known entries (name to quantity): each quantity can be given or changed,
  * none has to be. Nothing is asked when there are no entries.
  */
-fun Context.askQuantities(entries: List<Draft>, onDone: (List<Draft>) -> Unit) {
+fun Context.askQuantities(entries: List<Draft>, confirm: Int = R.string.create, onDone: (List<Draft>) -> Unit) {
     if (entries.isEmpty()) return onDone(entries)
     val column = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -190,7 +190,7 @@ fun Context.askQuantities(entries: List<Draft>, onDone: (List<Draft>) -> Unit) {
     }
     MaterialAlertDialogBuilder(this).setTitle(R.string.quantities_title)
         .setView(ScrollView(this).apply { addView(column) })
-        .setPositiveButton(R.string.create) { _, _ ->
+        .setPositiveButton(confirm) { _, _ ->
             onDone(entries.mapIndexed { i, e -> e.copy(quantity = fields[i].text.toString().trim()) })
         }
         .setNegativeButton(R.string.cancel, null).show()

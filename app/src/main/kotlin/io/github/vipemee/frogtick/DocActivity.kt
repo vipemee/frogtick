@@ -35,6 +35,7 @@ class DocActivity : AppCompatActivity() {
     private lateinit var suggestions: LinearLayout
     private var field: EditText? = null
     private var quantityField: EditText? = null
+    private var sectionField: EditText? = null
     private var docId: String? = null
     private val redraw: () -> Unit = { render() }
     private val timer = Handler(Looper.getMainLooper())
@@ -71,9 +72,18 @@ class DocActivity : AppCompatActivity() {
             true
         }
         quantityField = quantity
+        // Optional too: left empty, a known item goes to its usual subcategory.
+        val section = sectionInput(doc?.category?.value ?: "other").apply { imeOptions = EditorInfo.IME_ACTION_DONE }
+        section.setOnEditorActionListener { _, _, _ ->
+            add(input.text.toString())
+            input.requestFocus()
+            true
+        }
+        sectionField = section
         val entryRow = LinearLayout(this)
-        entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        entryRow.addView(quantity, LinearLayout.LayoutParams(dp(96), -2))
+        entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1.2f))
+        entryRow.addView(section, LinearLayout.LayoutParams(0, -2, 1f))
+        entryRow.addView(quantity, LinearLayout.LayoutParams(dp(64), -2))
         suggestions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.add(entryRow)
@@ -105,9 +115,10 @@ class DocActivity : AppCompatActivity() {
         val known = state.book.suggestions(d.category.value, name, Setting.SUGGESTIONS.get(this).coerceAtLeast(1))
             .firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
         val typed = quantityField?.text?.toString().orEmpty().trim()
-        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() })
+        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() }, sectionField?.text?.toString().orEmpty())
         field?.setText("")
         quantityField?.setText("")
+        sectionField?.setText("")
         state.save()
     }
 

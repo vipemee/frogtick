@@ -190,11 +190,12 @@ class ScreensTest {
         val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
         val fields = all(screen.window.decorView, android.widget.EditText::class.java)
         fields[0].setText("Socks")
-        fields[1].setText("5")
-        fields[1].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+        fields[1].setText("Bag")
+        fields[2].setText("5")
+        fields[2].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
         val entry = app.state.book.docs.getValue(list.id).active().single()
-        assertEquals("Socks" to "5", entry.name.value to entry.quantity.value)
-        assertEquals("", fields[1].text.toString())
+        assertEquals(listOf("Socks", "5", "Bag"), listOf(entry.name.value, entry.quantity.value, entry.section.value))
+        assertEquals("", fields[2].text.toString())
     }
 
     private fun idle() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -253,6 +254,46 @@ class ScreensTest {
         tap("Start")
         assertTrue(tour.isFinishing)
         assertEquals(null, org.robolectric.Shadows.shadowOf(open<MainActivity>()).nextStartedActivity)
+    }
+
+    @Test fun aLongPressEditsAnItem() {
+        app.state.book.remember("Sock", "travel", "")
+        val root = itemsTab()
+        val row = all(root, TextView::class.java).single { it.text.toString() == "Sock" }.parent.parent as View
+        row.performLongClick()
+        idle()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        val content = dialog.window!!.decorView
+        all(content, android.widget.EditText::class.java)[0].setText("Socks")
+        all(content, CheckBox::class.java).single { it.text.toString() == "Sport" }.performClick()
+        press(dialog)
+        assertEquals(setOf("travel", "sport"), app.state.book.categoriesOf("Socks"))
+    }
+
+    @Test fun itemsAreSearchedByName() {
+        app.state.book.remember("Crème solaire", "travel", "")
+        app.state.book.remember("Milk", "shopping", "")
+        val root = itemsTab()
+        all(root, android.widget.EditText::class.java).single().setText("creme")
+        val shown = texts(root)
+        assertTrue(shown.toString(), "Crème solaire" in shown)
+        assertTrue(shown.toString(), "Milk" !in shown)
+    }
+
+    @Test fun tickedItemsJoinAListWithoutDuplicates() {
+        val list = app.state.book.create(Kind.LIST, "Week", "shopping")
+        app.state.book.add(list.id, "Milk", "1 l")
+        app.state.book.remember("Bread", "shopping", "")
+        val root = itemsTab()
+        all(root, CheckBox::class.java).forEach { it.performClick() }
+        all(root, TextView::class.java).single { it.text.toString() == "Add to a list (2)" }.performClick()
+        val choice = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        org.robolectric.Shadows.shadowOf(choice.listView).performItemClick(0)
+        idle()
+        press(org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
+        val entries = app.state.book.docs.getValue(list.id).active()
+        assertEquals(listOf("Bread", "Milk"), entries.map { it.name.value }.sorted())
+        assertEquals("1 l", entries.single { it.name.value == "Milk" }.quantity.value)
     }
 
     @Test fun groupsScreenAsksToSignIn() {

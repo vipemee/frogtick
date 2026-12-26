@@ -1,6 +1,7 @@
 package io.github.vipemee.frogtick
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.Menu
@@ -11,6 +12,9 @@ import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.Spinner
+import androidx.core.widget.doAfterTextChanged
+import android.widget.ScrollView
+import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -19,6 +23,7 @@ import io.github.vipemee.frogtick.core.Category
 import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
+import io.github.vipemee.frogtick.core.Names
 
 class MainActivity : AppCompatActivity() {
     private lateinit var page: Page
@@ -27,6 +32,10 @@ class MainActivity : AppCompatActivity() {
 
     /** Keys of the items ticked in the Items tab, to build a list or a template from. */
     private val selected = LinkedHashSet<String>()
+
+    /** Kept across redraws so that typing is not interrupted; only the results below it change. */
+    private lateinit var search: EditText
+    private lateinit var results: LinearLayout
     private val redraw: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,12 +60,16 @@ class MainActivity : AppCompatActivity() {
         bottom.addView(selectionBar)
         bottom.addView(nav)
         page = Page(this, getString(R.string.app_name), back = false, bottom = bottom)
+        search = input(getString(R.string.search_items))
+        search.setText(savedInstanceState?.getString("search").orEmpty())
+        search.doAfterTextChanged { if (tab == TAB_ITEMS) showItems() }
         if (savedInstanceState == null && !TourActivity.shown(this)) startActivity(Intent(this, TourActivity::class.java))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("tab", tab)
+        outState.putString("search", search.text.toString())
         outState.putStringArrayList("selected", ArrayList(selected))
     }
 
@@ -108,6 +121,9 @@ class MainActivity : AppCompatActivity() {
         if (tab != TAB_ITEMS || selected.isEmpty()) return
         fun picked() = selected.mapNotNull { state.book.items[it] }
         selectionBar.addView(button(getString(R.string.list_from_items, selected.size)) { newDoc(Kind.LIST, picked()) })
+        if (state.book.visible(Kind.LIST).isNotEmpty()) {
+            selectionBar.addView(button(getString(R.string.add_to_list, selected.size), outlined = true) { addToList(picked()) })
+        }
         selectionBar.addView(button(getString(R.string.template_from_items, selected.size), outlined = true) { newDoc(Kind.TEMPLATE, picked()) })
         selectionBar.addView(button(getString(R.string.clear_selection), outlined = true) {
             selected.clear()
@@ -186,31 +202,103 @@ class MainActivity : AppCompatActivity() {
                     DocActivity.open(this, doc.id)
                 }
                 // A list first offers its quantities; nothing is created if that step is cancelled.
-                if (kind == Kind.LIST) askQuantities(entries, ::make) else make(entries)
+                if (kind == Kind.LIST) askQuantities(entries, onDone = ::make) else make(entries)
             }
             .show()
     }
 
     private fun items() {
-        val book = state.book
         page.note(getString(R.string.items_explain))
-        val byCategory = book.items.entries.groupBy { it.value.category }
+        page.add(search)
+        results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.add(results)
+        showItems()
+    }
+
+    private fun showItems() {
+        val book = state.book
+        val wanted = Names.key(search.text.toString())
+        results.removeAllViews()
+        fun put(view: View, top: Int = 0) =
+            results.addView(view, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(top), 0, dp(8)) })
+        val byCategory = book.items.entries.filter { Names.key(it.value.name).contains(wanted) }.groupBy { it.value.category }
         for (category in book.categories.values) {
-            page.heading(categoryName(category))
-            for ((key, item) in byCategory[category.id].orEmpty().sortedBy { it.value.name.lowercase() }) {
-                page.add(itemRow(key, item))
-            }
-            page.button(getString(R.string.add_to_category, categoryName(category)), outlined = true) { addItem(category) }
+            val found = byCategory[category.id].orEmpty()
+            if (wanted.isNotEmpty() && found.isEmpty()) continue
+            put(label(categoryName(category), muted = true, size = 13f).apply { setTypeface(typeface, Typeface.BOLD) }, top = 8)
+            found.sortedBy { Names.key(it.value.name) }.forEach { put(itemRow(it.key, it.value)) }
+            if (wanted.isEmpty()) put(button(getString(R.string.add_to_category, categoryName(category)), outlined = true) { addItem(category) })
         }
-        page.button(getString(R.string.new_category)) {
+        if (wanted.isNotEmpty()) {
+            if (byCategory.isEmpty()) put(label(getString(R.string.no_item_found), muted = true))
+            return
+        }
+        put(button(getString(R.string.new_category)) {
             ask(getString(R.string.new_category), getString(R.string.name)) {
                 if (it.isNotBlank()) {
                     book.addCategory(it)
                     state.save()
                 }
             }
+        })
+        val count = book.trashedTemplates().size + book.itemTrash.size
+        if (count > 0) put(button(getString(R.string.trash_count, count), outlined = true) {
+            startActivity(Intent(this, TrashActivity::class.java))
+        })
+    }
+
+    private fun editItem(item: Item) {
+        val book = state.book
+        val name = input(getString(R.string.name), item.name)
+        val quantity = input(getString(R.string.quantity), item.quantity)
+        val section = sectionInput(item.category, item.section)
+        val current = book.categoriesOf(item.name)
+        val boxes = book.categories.values.map { category ->
+            category.id to CheckBox(this).apply {
+                text = categoryName(category)
+                isChecked = category.id in current
+            }
         }
-        trashButton()
+        val fields = padded(name, quantity, section, label(getString(R.string.categories), muted = true), *boxes.map { it.second }.toTypedArray())
+        MaterialAlertDialogBuilder(this)
+            .setView(ScrollView(this).apply { addView(fields) })
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val chosen = boxes.filter { it.second.isChecked }.map { it.first }.toSet()
+                val was = current.map { "$it\n${Names.key(item.name)}" }
+                val wasSelected = was.any { it in selected }
+                val keys = book.editItem(item, name.text.toString(), chosen, quantity.text.toString(), section.text.toString())
+                if (keys.isEmpty()) {
+                    Toast.makeText(this, R.string.item_needs, Toast.LENGTH_LONG).show()
+                } else {
+                    selected.removeAll(was.toSet())
+                    if (wasSelected) selected.add(keys.first())
+                    state.save()
+                }
+            }
+            .show()
+    }
+
+    /** Adds the ticked items to a list; those already in it are not written twice. */
+    private fun addToList(picked: List<Item>) {
+        val book = state.book
+        val lists = book.visible(Kind.LIST).sortedByDescending { it.name.stamp.at }
+        choose(getString(R.string.choose_list), lists.map { "${it.name.value} (${categoryName(it.category.value)})" }) { index ->
+            val id = lists[index].id
+            val list = book.docs.getValue(id)
+            val present = list.active().mapTo(HashSet()) { Names.key(it.name.value) }
+            val (there, missing) = picked.distinctBy { Names.key(it.name) }.partition { Names.key(it.name) in present }
+            val drafts = missing.map { Draft(it.name, it.quantity, if (it.category == list.category.value) it.section else "") }
+            askQuantities(drafts, R.string.add) { chosen ->
+                chosen.forEach { book.add(id, it.name, it.quantity, it.section) }
+                // Already there: left as it is, only unticked, as when typed again.
+                there.forEach { book.add(id, it.name) }
+                selected.clear()
+                state.save()
+                Toast.makeText(this, getString(R.string.added_counts, chosen.size, there.size), Toast.LENGTH_LONG).show()
+                DocActivity.open(this, id)
+            }
+        }
     }
 
     private fun trashButton() {
@@ -242,7 +330,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val detail = listOf(item.quantity, item.section).filter { it.isNotEmpty() }.joinToString(" · ")
-        return card(item.name, detail, box, delete) { box.performClick() }
+        return card(item.name, detail, box, delete) { box.performClick() }.apply {
+            setOnLongClickListener {
+                editItem(item)
+                true
+            }
+        }
     }
 
     private fun addItem(category: Category) {

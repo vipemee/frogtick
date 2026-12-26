@@ -227,6 +227,36 @@ class Book(
         return k
     }
 
+    /** The categories an item of this name is in: the same word can be in several. */
+    fun categoriesOf(name: String): Set<String> =
+        items.values.filter { Names.key(it.name) == Names.key(name) }.mapTo(LinkedHashSet()) { it.category }
+
+    /**
+     * Renames [item] and chooses the categories it is in. [quantity] and [section] are those of the
+     * category it was edited in; its other categories keep theirs, and new ones get the usual
+     * subcategory there. Lists and templates already written do not change. Returns the keys.
+     */
+    fun editItem(item: Item, name: String, categories: Set<String>, quantity: String, section: String): List<String> {
+        val clean = name.trim()
+        if (Names.key(clean).isEmpty() || categories.isEmpty()) return emptyList()
+        val before = items.values.filter { Names.key(it.name) == Names.key(item.name) }.associateBy { it.category }
+        before.keys.forEach { items.remove(itemKey(it, item.name)) }
+        return categories.map { c ->
+            val k = itemKey(c, clean)
+            val old = before[c]
+            val other = items[k] // the new name may already be an item: the two become one
+            val edited = c == item.category
+            itemTrash.remove(k)
+            items[k] = Item(
+                clean, c,
+                quantity = if (edited) quantity.trim() else old?.quantity ?: other?.quantity ?: quantity.trim(),
+                uses = maxOf(1, (old?.uses ?: 0) + (other?.uses ?: 0)),
+                section = if (edited) section.trim() else old?.section ?: other?.section ?: Sections.of(c, clean),
+            )
+            k
+        }
+    }
+
     fun restoreItem(key: String) {
         itemTrash.remove(key)?.let { items[key] = it }
     }

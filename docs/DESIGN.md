@@ -51,6 +51,8 @@ Travel, Weekly shopping, Sport bag. Ordinary templates, created on first start i
 
 ## 4. Screens
 
+Items (owner, 2026-12-26): long press to edit (several categories = the same name in each), search by name, add ticked items to an existing list without duplicates.
+
 Added on 2026-12-26 (owner): sections inside a list or template with a choice of sort order (per phone); a trash for templates and items, and Undo after every removal (delay in Settings); a guided tour at the first start, as HopMap.
 
 See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (proposed). Group icon top right, as HopMap.
