@@ -72,7 +72,8 @@ enum class Setting(val label: Int, val def: Int, val min: Int, val max: Int) {
     EXPORT_ITERATIONS(R.string.set_iterations, 600_000, 100_000, 10_000_000),
     PASSPHRASE_MIN(R.string.set_passphrase_min, 8, 4, 64),
     LOGIN_POLL_S(R.string.set_login_poll, 2, 1, 60),
-    LOGIN_ATTEMPTS(R.string.set_login_attempts, 90, 5, 1000);
+    LOGIN_ATTEMPTS(R.string.set_login_attempts, 90, 5, 1000),
+    IMPORT_MAX_KB(R.string.set_import_max, 512, 16, 8192);
 
     fun get(context: Context): Int = prefs(context).getInt(name, def).coerceIn(min, max)
 

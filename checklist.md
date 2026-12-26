@@ -14,3 +14,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [x] **ft7** GitHub repositories created and pushed (2026-12-26).
 - [x] **ft8** Release signing key created by Claude (2026-12-26).
 - [ ] **ft9** Back up the folder `C:\Users\vpave\.frogtick-signing` somewhere safe (not on GitHub). Without it no update of FrogTick can ever be published.
+- [ ] **ft10** (beta2) Settings, Export templates and items; open the file in a notes app. Import a shopping list written in a notes app.

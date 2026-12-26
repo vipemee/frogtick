@@ -1,0 +1,139 @@
+package io.github.vipemee.frogtick.core
+
+/**
+ * Templates and items as Markdown checklists, to exchange with other apps (docs/FORMAT.md).
+ * Reading is lenient: any bullet, numbered or checkbox list, or plain text with one item per line.
+ */
+object Markdown {
+    data class Line(val name: String, val quantity: String = "")
+
+    /** One heading and what is under it: a template, or (with [items]) entries of the item library. */
+    data class Section(val name: String, val category: String?, val items: Boolean, val lines: List<Line>)
+
+    data class Imported(val templates: Int, val items: Int)
+
+    private val ENGLISH = mapOf("shopping" to "Shopping", "travel" to "Travel", "sport" to "Sport", "other" to "Other")
+    private val FRENCH = mapOf("courses" to "shopping", "voyage" to "travel", "sport" to "sport", "autre" to "other")
+    private const val QUANTITY = " × "
+
+    fun export(book: Book): String {
+        val out = StringBuilder()
+        fun categoryName(id: String) = ENGLISH[id] ?: book.categories[id]?.name ?: id
+        fun section(name: String, category: String, items: Boolean, lines: List<Line>) {
+            if (out.isNotEmpty()) out.append('\n')
+            out.append("# ").append(oneLine(name)).append("\n\n")
+            out.append("Category: ").append(oneLine(categoryName(category))).append('\n')
+            if (items) out.append("Type: items\n")
+            out.append('\n')
+            lines.forEach {
+                out.append(if (items) "- " else "- [ ] ").append(oneLine(it.name))
+                if (it.quantity.isNotEmpty()) out.append(QUANTITY).append(oneLine(it.quantity))
+                out.append('\n')
+            }
+        }
+        book.visible(Kind.TEMPLATE).sortedBy { Names.key(it.name.value) }.forEach { t ->
+            val lines = t.active().sortedWith(compareBy({ it.order }, { it.id })).map { Line(it.name.value, it.quantity.value) }
+            section(t.name.value, t.category.value, false, lines)
+        }
+        book.items.values.groupBy { it.category }.toSortedMap().forEach { (category, items) ->
+            val lines = items.sortedBy { Names.key(it.name) }.map { Line(it.name, it.quantity) }
+            section("Items: ${categoryName(category)}", category, true, lines)
+        }
+        return out.toString()
+    }
+
+    private fun oneLine(text: String) = text.replace('\n', ' ').replace('\r', ' ').trim()
+
+    private val HEADING = Regex("^#{1,6}\\s+(.*?)\\s*#*$")
+    private val BULLET = Regex("^\\s*(?:[-*+•]|\\d+[.)])\\s+(?:\\[[ xX]?]\\s*)?(.*)$")
+    private val BOX = Regex("^\\s*(?:\\[[ xX]?]|[☐☑☒])\\s*(.*)$")
+    private val META = Regex("^(category|catégorie|type)\\s*:\\s*(.+)$", RegexOption.IGNORE_CASE)
+
+    /** [fallbackName] names the entries that come before any heading (usually the file name). */
+    fun parse(text: String, fallbackName: String): List<Section> {
+        var rows = text.removePrefix("\uFEFF").lines()
+        // Front matter, as written by some note apps.
+        if (rows.firstOrNull()?.trim() == "---") {
+            val end = rows.drop(1).indexOfFirst { it.trim() == "---" }
+            if (end >= 0) rows = rows.drop(end + 2)
+        }
+        // When the file has lists, other text is prose; when it has none, every line is an entry.
+        val hasLists = rows.any { BULLET.matches(it) || BOX.matches(it) }
+        val sections = ArrayList<Section>()
+        var name = fallbackName
+        var category: String? = null
+        var items = false
+        val lines = ArrayList<Line>()
+        fun close() {
+            if (lines.isNotEmpty()) sections.add(Section(name, category, items, lines.toList()))
+            lines.clear()
+            category = null
+            items = false
+        }
+        for (row in rows) {
+            val heading = HEADING.matchEntire(row.trim())
+            if (heading != null) {
+                close()
+                name = heading.groupValues[1].ifBlank { fallbackName }
+                continue
+            }
+            val meta = META.matchEntire(row.trim())
+            if (meta != null) {
+                if (meta.groupValues[1].lowercase() == "type") items = meta.groupValues[2].trim().lowercase() == "items"
+                else category = meta.groupValues[2].trim()
+                continue
+            }
+            val entry = BULLET.matchEntire(row)?.groupValues?.get(1)
+                ?: BOX.matchEntire(row)?.groupValues?.get(1)
+                ?: if (hasLists) null else row
+            val clean = entry?.trim().orEmpty()
+            if (clean.isEmpty()) continue
+            val cut = clean.lastIndexOf(QUANTITY)
+            lines.add(
+                if (cut > 0) Line(clean.substring(0, cut).trim(), clean.substring(cut + QUANTITY.length).trim())
+                else Line(clean),
+            )
+        }
+        close()
+        return sections
+    }
+
+    /**
+     * Only adds. A private template with the same name and category receives the entries it lacks;
+     * nothing is removed or changed. Returns how many templates and items were new or completed.
+     */
+    fun import(book: Book, sections: List<Section>): Imported {
+        var templates = 0
+        var items = 0
+        for (s in sections) {
+            val category = categoryId(book, s.category)
+            if (s.items) {
+                s.lines.forEach { line ->
+                    val known = book.items.values.any { it.category == category && Names.key(it.name) == Names.key(line.name) }
+                    if (!known && Names.key(line.name).isNotEmpty()) {
+                        book.remember(line.name, category, line.quantity)
+                        items++
+                    }
+                }
+                continue
+            }
+            val existing = book.visible(Kind.TEMPLATE).firstOrNull {
+                book.groupOf[it.id] == null && it.category.value == category && Names.key(it.name.value) == Names.key(s.name)
+            }
+            val target = existing ?: book.create(Kind.TEMPLATE, s.name.ifBlank { "Import" }, category)
+            val present = target.active().mapTo(HashSet()) { Names.key(it.name.value) }
+            val missing = s.lines.filter { present.add(Names.key(it.name)) }
+            missing.forEach { book.add(target.id, it.name, it.quantity) }
+            if (existing == null || missing.isNotEmpty()) templates++
+        }
+        return Imported(templates, items)
+    }
+
+    private fun categoryId(book: Book, name: String?): String {
+        val key = Names.key(name.orEmpty())
+        if (key.isEmpty()) return "other"
+        ENGLISH.entries.firstOrNull { Names.key(it.value) == key }?.let { return it.key }
+        FRENCH[key]?.let { return it }
+        return book.addCategory(name!!).id
+    }
+}

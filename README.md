@@ -10,6 +10,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 - Items are remembered per category and suggested while you type.
 - Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group.
 - Works offline. Encrypted export and import.
+- Templates and items can also be exchanged as [Markdown checklists](docs/FORMAT.md).
 - English and French, light and dark.
 
 ## Install

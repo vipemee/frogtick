@@ -96,4 +96,11 @@
     <string name="restore_templates">Restore the provided templates</string>
     <string name="restore_templates_text">Travel, Weekly shopping and Sport bag come back with their original content. Your changes to these three are lost. Nothing else is touched.</string>
     <string name="templates_restored">Templates restored.</string>
+    <string name="exchange">Exchange with other apps</string>
+    <string name="exchange_explain">Templates and items as a Markdown checklist, readable by notes and list apps. This file is not encrypted. Import only adds, it never removes.</string>
+    <string name="export_text">Export templates and items</string>
+    <string name="import_text">Import templates and items</string>
+    <string name="import_text_failed">No list found in this file, or it is too large.</string>
+    <string name="imported_counts">Imported: %1$d templates, %2$d items.</string>
+    <string name="set_import_max">Largest file to import (KB)</string>
 </resources>

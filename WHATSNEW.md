@@ -3,6 +3,7 @@
 ## 0.1.0-beta2 (2026-12-26)
 - The provided templates (travel, weekly shopping, sport bag) can now be edited, renamed and deleted.
 - Settings, "Restore the provided templates" brings the originals back.
+- Export and import templates and items as Markdown checklists, to exchange with other apps (not encrypted).
 - They are written in the phone's language when first created; restoring rewrites them in the current one.
 
 ## 0.1.0-beta1 (2026-12-26, first beta)

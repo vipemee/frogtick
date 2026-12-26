@@ -2,12 +2,14 @@ package io.github.vipemee.frogtick
 
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import io.github.vipemee.frogtick.core.Backup
 import io.github.vipemee.frogtick.core.Codec
+import io.github.vipemee.frogtick.core.Markdown
 import kotlin.concurrent.thread
 
 class SettingsActivity : AppCompatActivity() {
@@ -16,6 +18,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri -> uri?.let { export(it) } }
     private val openFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { import(it) } }
+
+    private val createText = registerForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri -> uri?.let { exportText(it) } }
+    private val openText = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { importText(it) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +50,12 @@ class SettingsActivity : AppCompatActivity() {
                 openFile.launch(arrayOf("*/*"))
             }
         }
+        page.heading(getString(R.string.exchange))
+        page.note(getString(R.string.exchange_explain))
+        page.button(getString(R.string.export_text)) { createText.launch("frogtick.md") }
+        // Any type: phones often do not know the type of a .md file.
+        page.button(getString(R.string.import_text), outlined = true) { openText.launch(arrayOf("*/*")) }
+        page.heading(getString(R.string.tab_templates))
         page.button(getString(R.string.restore_templates), outlined = true) {
             confirm(getString(R.string.restore_templates_text), getString(R.string.restore_templates)) {
                 state.book.restoreProvided(language)
@@ -99,6 +110,46 @@ class SettingsActivity : AppCompatActivity() {
                     state.save()
                     toast(R.string.imported)
                 }.onFailure { toast(R.string.import_failed) }
+            }
+        }
+    }
+
+    private fun exportText(uri: Uri) {
+        val text = Markdown.export(state.book)
+        runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }
+            .onSuccess { toast(R.string.exported) }
+            .onFailure { toast(R.string.error, it.message.orEmpty()) }
+    }
+
+    private fun importText(uri: Uri) {
+        val limit = Setting.IMPORT_MAX_KB.get(this) * 1024
+        thread {
+            val result = runCatching {
+                val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                    ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                val bytes = contentResolver.openInputStream(uri)!!.use { input ->
+                    // Read no more than the limit: a wrong file must not fill the memory.
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (out.size() <= limit) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                    }
+                    out.toByteArray()
+                }
+                require(bytes.size <= limit && bytes.none { it == 0.toByte() })
+                Markdown.parse(String(bytes), name?.substringBeforeLast('.') ?: "Import")
+            }
+            runOnUiThread {
+                val sections = result.getOrNull()
+                if (sections.isNullOrEmpty()) {
+                    toast(R.string.import_text_failed)
+                } else {
+                    val done = Markdown.import(state.book, sections)
+                    state.save()
+                    toast(R.string.imported_counts, done.templates, done.items)
+                }
             }
         }
     }

@@ -96,4 +96,11 @@
     <string name="restore_templates">Rétablir les modèles fournis</string>
     <string name="restore_templates_text">Voyage, Courses de la semaine et Sac de sport reviennent avec leur contenu d’origine. Vos modifications de ces trois modèles sont perdues. Rien d’autre n’est touché.</string>
     <string name="templates_restored">Modèles rétablis.</string>
+    <string name="exchange">Échanger avec d’autres applications</string>
+    <string name="exchange_explain">Modèles et articles en liste Markdown, lisible par les applications de notes et de listes. Ce fichier n’est pas chiffré. L’import ajoute seulement, il ne supprime rien.</string>
+    <string name="export_text">Exporter modèles et articles</string>
+    <string name="import_text">Importer modèles et articles</string>
+    <string name="import_text_failed">Aucune liste dans ce fichier, ou fichier trop gros.</string>
+    <string name="imported_counts">Importé : %1$d modèles, %2$d articles.</string>
+    <string name="set_import_max">Plus gros fichier à importer (Ko)</string>
 </resources>

@@ -163,5 +163,6 @@ class ScreensTest {
         val shown = texts(open<SettingsActivity>().window.decorView)
         assertTrue("Export (encrypted)" in shown)
         assertTrue("Restore the provided templates" in shown)
+        assertTrue("Import templates and items" in shown)
     }
 }
