@@ -12,7 +12,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 1
-        versionName = "0.1.0-beta1-dev1"
+        versionName = "0.1.0-beta1"
         resourceConfigurations += listOf("en", "fr")
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -49,6 +49,8 @@ android {
         jvmTarget = "17"
         freeCompilerArgs += "-Xskip-metadata-version-check"
     }
+    // Lint cannot read the API 37 platform files with this Android plugin, and fails on the included library.
+    lint { checkReleaseBuilds = false }
     buildFeatures { buildConfig = true }
     testOptions { unitTests { isIncludeAndroidResources = true } }
     packaging { resources.excludes += "META-INF/versions/**" }

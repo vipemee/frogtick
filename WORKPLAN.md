@@ -23,6 +23,6 @@ Design approved by the owner on 2026-12-26 (`docs/DESIGN.md`). "[x]" means writt
 - [x] Share a list or template; encrypted files and merge rules (with tests)
 
 ## 4. First beta
-- [ ] GitHub repositories for frogtick and pond-kit (owner, ft7)
-- [ ] CI release signing with a dedicated key; pre-release installable with Obtainium
+- [x] GitHub repositories for frogtick and pond-kit
+- [x] CI release signing with a dedicated key; pre-release installable with Obtainium
 - [ ] Owner tests on two phones

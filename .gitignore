@@ -5,3 +5,13 @@ local.properties
 *.keystore
 *.jks
 .claude/
+*.p12
+*.pem
+signing.properties
+*.apks
+*.aab
+.idea/
+*.iml
+captures/
+.cxx/
+*.log
