@@ -13,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Kind
-import io.github.vipemee.frogtick.core.Provided
 
 class MainActivity : AppCompatActivity() {
     private lateinit var page: Page
@@ -88,14 +87,7 @@ class MainActivity : AppCompatActivity() {
             val who = if (shared == null) getString(R.string.private_list) else getString(R.string.shared_with, shared)
             page.add(card(d.name.value, "${categoryName(d.category.value)} · $who · $count", onClick = { DocActivity.open(this, d.id) }))
         }
-        if (kind == Kind.TEMPLATE) {
-            Provided.templates.forEachIndexed { i, t ->
-                val detail = "${categoryName(t.category)} · ${getString(R.string.provided)} · ${getString(R.string.entry_count, t.entries(language).size)}"
-                page.add(card(t.name(language), detail, onClick = { DocActivity.openProvided(this, i) }))
-            }
-        } else if (docs.isEmpty()) {
-            page.note(getString(R.string.nothing_yet))
-        }
+        if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
     }
 
     private fun newDoc(kind: Kind) {
@@ -119,10 +111,7 @@ class MainActivity : AppCompatActivity() {
             val mine = book.visible(Kind.TEMPLATE).filter { it.category.value == id }.map { t ->
                 t.name.value to { t.active().sortedBy { it.order }.map { it.name.value to it.quantity.value } }
             }
-            val provided = Provided.templates.filter { it.category == id }.map { t ->
-                "${t.name(language)} (${getString(R.string.provided)})" to { t.entries(language).map { it to "" } }
-            }
-            choices = listOf(empty) + mine + provided
+            choices = listOf(empty) + mine
             from.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, choices.map { it.first })
         }
         category.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

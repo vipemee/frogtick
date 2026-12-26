@@ -144,9 +144,15 @@ class ScreensTest {
         assertTrue(shown.toString(), shown.any { it.endsWith("private · 0 of 1 ticked") })
     }
 
-    @Test fun providedTemplateOpens() {
-        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("provided", 0))
+    @Test fun providedTemplatesCanBeEditedLikeAnyOther() {
+        val travel = app.state.book.visible(Kind.TEMPLATE).first { it.name.value == "Travel" }
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", travel.id))
         assertTrue("Use this template" in texts(screen.window.decorView))
+        assertTrue("Socks" in texts(screen.window.decorView))
+        val menu = android.widget.PopupMenu(screen, screen.window.decorView).menu
+        screen.onCreateOptionsMenu(menu)
+        val entries = (0 until menu.size()).map { menu.getItem(it).title.toString() }
+        assertTrue(entries.toString(), "Rename" in entries && "Delete" in entries)
     }
 
     @Test fun groupsScreenAsksToSignIn() {
@@ -154,6 +160,8 @@ class ScreensTest {
     }
 
     @Test fun settingsScreenStarts() {
-        assertTrue("Export (encrypted)" in texts(open<SettingsActivity>().window.decorView))
+        val shown = texts(open<SettingsActivity>().window.decorView)
+        assertTrue("Export (encrypted)" in shown)
+        assertTrue("Restore the provided templates" in shown)
     }
 }

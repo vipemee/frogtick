@@ -98,6 +98,7 @@ class State(private val context: Context) {
             }
         }
         publish()
+        if (book.seedProvided(context.language)) persist()
     }
 
     fun listen(listener: () -> Unit) {

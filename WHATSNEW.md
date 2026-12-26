@@ -1,5 +1,10 @@
 # FrogTick - what's new
 
+## 0.1.0-beta2 (2026-12-26)
+- The provided templates (travel, weekly shopping, sport bag) can now be edited, renamed and deleted.
+- Settings, "Restore the provided templates" brings the originals back.
+- They are written in the phone's language when first created; restoring rewrites them in the current one.
+
 ## 0.1.0-beta1 (2026-12-26, first beta)
 - Lists and templates, with or without a starting template; travel, shopping and sport templates provided.
 - Ticked items move down; "Untick all" makes a list reusable; any list can be saved as a template.

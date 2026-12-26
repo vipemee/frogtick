@@ -61,6 +61,39 @@ class Book(
 
     fun visible(kind: Kind): List<Doc> = docs.values.filter { it.kind == kind && !it.deleted.value }
 
+    // ── provided templates ─────────────────────────────────────────────────
+
+    /**
+     * Puts the provided templates that were never here into the book, as ordinary templates. Their
+     * stamp is the oldest possible, so that any change made to them, here or in an imported export,
+     * wins over a freshly seeded one. Deleted ones stay deleted. Returns true when something was added.
+     */
+    fun seedProvided(lang: String): Boolean {
+        val missing = Provided.templates.filter { it.id !in docs }
+        missing.forEach { docs[it.id] = provided(it, lang) { Stamp(0, "") } }
+        return missing.isNotEmpty()
+    }
+
+    /** Puts the provided templates back as they were, undoing changes, renaming and deletion. */
+    fun restoreProvided(lang: String) {
+        Provided.templates.forEach { t ->
+            val fresh = provided(t, lang, ::tick)
+            val extra = docs[t.id]?.entries.orEmpty()
+                .filterKeys { it !in fresh.entries }
+                .mapValues { (_, e) -> e.copy(removed = reg(true)) }
+            docs[t.id] = fresh.copy(entries = fresh.entries + extra)
+        }
+    }
+
+    private fun provided(t: Provided.Template, lang: String, stamp: () -> Stamp): Doc {
+        fun <T> at(value: T) = Reg(value, stamp())
+        // Entry ids follow the position, not the word, so that English and French copies merge.
+        val entries = t.entries(lang).mapIndexed { i, name ->
+            Entry(entryId(t.id, "#$i"), i.toLong(), at(name), at(""), at(false), at(false), at(memberId))
+        }.associateBy { it.id }
+        return Doc(t.id, Kind.TEMPLATE, at(t.name(lang)), at(t.category), at(t.category), at(false), at(false), entries)
+    }
+
     // ── entries ────────────────────────────────────────────────────────────
 
     /** Adds [name]; the same name added on two phones becomes one entry. Also feeds the item library. */
@@ -169,9 +202,20 @@ class Book(
         return true
     }
 
-    fun share(docId: String, groupId: String) {
-        update(docId) { it.copy(unshared = reg(false)) }
-        groupOf[docId] = groupId
+    /**
+     * Returns the id under which the document is shared. A provided template is shared as a copy with
+     * an id of its own: its fixed id exists on every phone, and restoring it must not reach the group.
+     */
+    fun share(docId: String, groupId: String): String {
+        var id = docId
+        if (Provided.templates.any { it.id == docId }) {
+            id = newId()
+            docs[id] = docs.getValue(docId).copy(id = id)
+            delete(docId)
+        }
+        update(id) { it.copy(unshared = reg(false)) }
+        groupOf[id] = groupId
+        return id
     }
 
     /** Marks the shared copy as withdrawn; the next sync uploads it once and makes it private. */

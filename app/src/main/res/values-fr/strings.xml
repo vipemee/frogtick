@@ -17,7 +17,6 @@
     <string name="cat_other">Autre</string>
     <string name="start_from">Partir de</string>
     <string name="empty_list">Vide</string>
-    <string name="provided">fourni</string>
     <string name="create">Créer</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
@@ -36,7 +35,6 @@
     <string name="rename">Renommer</string>
     <string name="save_as_template">Enregistrer comme modèle</string>
     <string name="use_template">Utiliser ce modèle</string>
-    <string name="copy_to_edit">Copier pour modifier</string>
     <string name="share_with">Partager avec…</string>
     <string name="stop_sharing">Ne plus partager</string>
     <string name="stop_sharing_text">Les autres gardent leur dernière copie, qui ne change plus pour eux.</string>
@@ -95,4 +93,7 @@
     <string name="set_login_poll">Intervalle de vérification de connexion (secondes)</string>
     <string name="set_login_attempts">Vérifications avant abandon</string>
     <string name="about">FrogTick %1$s. Code ouvert (AGPLv3), sans services Google.</string>
+    <string name="restore_templates">Rétablir les modèles fournis</string>
+    <string name="restore_templates_text">Voyage, Courses de la semaine et Sac de sport reviennent avec leur contenu d’origine. Vos modifications de ces trois modèles sont perdues. Rien d’autre n’est touché.</string>
+    <string name="templates_restored">Modèles rétablis.</string>
 </resources>

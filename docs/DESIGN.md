@@ -47,7 +47,7 @@ Rules:
 - "Untick all" makes a list reusable.
 
 ### Built-in templates (English and French)
-Travel (socks, pants, ...), Weekly shopping, Sport bag (proposed). They are read-only; editing one makes your own copy (proposed).
+Travel, Weekly shopping, Sport bag. Ordinary templates, created on first start in the phone's language: they can be edited, renamed and deleted, and Settings restores the originals (owner, 2026-12-26). Sharing one shares a copy, so restoring never changes what a group sees.
 
 ## 4. Screens
 

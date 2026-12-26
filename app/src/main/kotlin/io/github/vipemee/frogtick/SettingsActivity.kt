@@ -45,6 +45,13 @@ class SettingsActivity : AppCompatActivity() {
                 openFile.launch(arrayOf("*/*"))
             }
         }
+        page.button(getString(R.string.restore_templates), outlined = true) {
+            confirm(getString(R.string.restore_templates_text), getString(R.string.restore_templates)) {
+                state.book.restoreProvided(language)
+                state.save()
+                toast(R.string.templates_restored)
+            }
+        }
         page.heading(getString(R.string.settings))
         for (s in Setting.entries) {
             page.add(

@@ -5,7 +5,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 **Early beta: not yet proven on real phones or a real Murena server. Do not rely on it alone for anything important.**
 
 ## Features
-- Lists and templates; travel, shopping and sport templates provided; a template is never required.
+- Lists and templates; travel, shopping and sport templates provided, editable and restorable; a template is never required.
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
 - Items are remembered per category and suggested while you type.
 - Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group.

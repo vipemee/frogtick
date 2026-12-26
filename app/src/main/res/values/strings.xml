@@ -17,7 +17,6 @@
     <string name="cat_other">Other</string>
     <string name="start_from">Start from</string>
     <string name="empty_list">Empty</string>
-    <string name="provided">provided</string>
     <string name="create">Create</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
@@ -36,7 +35,6 @@
     <string name="rename">Rename</string>
     <string name="save_as_template">Save as template</string>
     <string name="use_template">Use this template</string>
-    <string name="copy_to_edit">Copy to edit</string>
     <string name="share_with">Share with…</string>
     <string name="stop_sharing">Stop sharing</string>
     <string name="stop_sharing_text">The others keep their last copy, which no longer changes for them.</string>
@@ -95,4 +93,7 @@
     <string name="set_login_poll">Sign-in check interval (seconds)</string>
     <string name="set_login_attempts">Sign-in checks before giving up</string>
     <string name="about">FrogTick %1$s. Open source (AGPLv3), no Google services.</string>
+    <string name="restore_templates">Restore the provided templates</string>
+    <string name="restore_templates_text">Travel, Weekly shopping and Sport bag come back with their original content. Your changes to these three are lost. Nothing else is touched.</string>
+    <string name="templates_restored">Templates restored.</string>
 </resources>
