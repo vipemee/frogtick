@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
@@ -29,6 +30,7 @@ class DocActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private lateinit var suggestions: LinearLayout
     private var field: EditText? = null
+    private var quantityField: EditText? = null
     private var docId: String? = null
     private val redraw: () -> Unit = { render() }
     private val timer = Handler(Looper.getMainLooper())
@@ -57,9 +59,20 @@ class DocActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
         field = input
+        // Optional: left empty, a known item brings its usual quantity.
+        val quantity = input(getString(R.string.quantity_short), type = InputType.TYPE_CLASS_TEXT).apply { imeOptions = EditorInfo.IME_ACTION_DONE }
+        quantity.setOnEditorActionListener { _, _, _ ->
+            add(input.text.toString())
+            input.requestFocus()
+            true
+        }
+        quantityField = quantity
+        val entryRow = LinearLayout(this)
+        entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        entryRow.addView(quantity, LinearLayout.LayoutParams(dp(96), -2))
         suggestions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page.add(input)
+        page.add(entryRow)
         page.add(suggestions)
         page.add(content)
     }
@@ -82,8 +95,10 @@ class DocActivity : AppCompatActivity() {
         if (name.isBlank()) return
         val known = state.book.suggestions(d.category.value, name, Setting.SUGGESTIONS.get(this).coerceAtLeast(1))
             .firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
-        state.book.add(d.id, name, known?.quantity.orEmpty())
+        val typed = quantityField?.text?.toString().orEmpty().trim()
+        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() })
         field?.setText("")
+        quantityField?.setText("")
         state.save()
     }
 
@@ -107,9 +122,13 @@ class DocActivity : AppCompatActivity() {
         fun put(v: View) = content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         if (d.kind == Kind.TEMPLATE) {
             put(button(getString(R.string.use_template)) {
-                val list = state.book.create(Kind.LIST, d.name.value, d.category.value, d)
-                state.save()
-                open(this, list.id)
+                val entries = d.active().sortedBy { it.order }.map { it.name.value to it.quantity.value }
+                askQuantities(entries) { chosen ->
+                    val list = state.book.create(Kind.LIST, d.name.value, d.category.value)
+                    chosen.forEach { state.book.add(list.id, it.first, it.second) }
+                    state.save()
+                    open(this, list.id)
+                }
             })
             d.active().sortedBy { it.order }.forEach { put(row(d, it, tickable = false)) }
             return

@@ -164,18 +164,21 @@ class MainActivity : AppCompatActivity() {
             .setView(padded(*views.toTypedArray()))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.create) { _, _ ->
-                val id = categories.getOrNull(category.selectedItemPosition)?.id
-                    ?: newCategory.text.toString().takeIf { it.isNotBlank() }?.let { book.addCategory(it).id }
-                    ?: "other"
-                val doc = book.create(kind, name.text.toString().ifBlank { categoryName(id) }, id)
-                if (picked != null) {
-                    picked.forEach { book.add(doc.id, it.name, it.quantity) }
-                    selected.clear()
-                } else if (kind == Kind.LIST) {
-                    choices.getOrNull(from.selectedItemPosition)?.second?.invoke()?.forEach { book.add(doc.id, it.first, it.second) }
+                val chosen = categories.getOrNull(category.selectedItemPosition)?.id
+                val typed = newCategory.text.toString()
+                val title = name.text.toString()
+                val entries = picked?.map { it.name to it.quantity }
+                    ?: choices.getOrNull(from.selectedItemPosition)?.second?.invoke().takeIf { kind == Kind.LIST }.orEmpty()
+                fun make(entries: List<Pair<String, String>>) {
+                    val id = chosen ?: typed.takeIf { it.isNotBlank() }?.let { book.addCategory(it).id } ?: "other"
+                    val doc = book.create(kind, title.ifBlank { categoryName(id) }, id)
+                    entries.forEach { book.add(doc.id, it.first, it.second) }
+                    if (picked != null) selected.clear()
+                    state.save()
+                    DocActivity.open(this, doc.id)
                 }
-                state.save()
-                DocActivity.open(this, doc.id)
+                // A list first offers its quantities; nothing is created if that step is cancelled.
+                if (kind == Kind.LIST) askQuantities(entries, ::make) else make(entries)
             }
             .show()
     }

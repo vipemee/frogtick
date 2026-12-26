@@ -109,4 +109,7 @@
     <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
     <string name="template_from_items">Nouveau modèle avec ces articles (%1$d)</string>
     <string name="clear_selection">Annuler la sélection</string>
+    <string name="quantity_short">Qté</string>
+    <string name="quantities_title">Quantités (facultatif)</string>
+    <string name="quantity_of">Quantité de %1$s</string>
 </resources>

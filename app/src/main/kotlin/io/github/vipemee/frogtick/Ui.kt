@@ -143,6 +143,33 @@ fun Context.ask(
         .setNegativeButton(R.string.cancel, null).show()
 }
 
+/**
+ * Before a list is made from known entries (name to quantity): each quantity can be given or changed,
+ * none has to be. Nothing is asked when there are no entries.
+ */
+fun Context.askQuantities(entries: List<Pair<String, String>>, onDone: (List<Pair<String, String>>) -> Unit) {
+    if (entries.isEmpty()) return onDone(entries)
+    val column = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(8), dp(24), 0)
+    }
+    val fields = entries.map { (name, quantity) ->
+        val field = input(getString(R.string.quantity_short), quantity, InputType.TYPE_CLASS_TEXT)
+        field.contentDescription = getString(R.string.quantity_of, name)
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        row.addView(label(name), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(field, LinearLayout.LayoutParams(dp(96), -2))
+        column.addView(row)
+        field
+    }
+    MaterialAlertDialogBuilder(this).setTitle(R.string.quantities_title)
+        .setView(ScrollView(this).apply { addView(column) })
+        .setPositiveButton(R.string.create) { _, _ ->
+            onDone(entries.mapIndexed { i, (name, _) -> name to fields[i].text.toString().trim() })
+        }
+        .setNegativeButton(R.string.cancel, null).show()
+}
+
 fun Context.choose(title: String, choices: List<String>, onChoice: (Int) -> Unit) {
     MaterialAlertDialogBuilder(this).setTitle(title)
         .setItems(choices.toTypedArray()) { _, i -> onChoice(i) }.show()

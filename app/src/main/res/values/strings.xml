@@ -109,4 +109,7 @@
     <string name="list_from_items">New list with these items (%1$d)</string>
     <string name="template_from_items">New template with these items (%1$d)</string>
     <string name="clear_selection">Clear the selection</string>
+    <string name="quantity_short">Qty</string>
+    <string name="quantities_title">Quantities (optional)</string>
+    <string name="quantity_of">Quantity of %1$s</string>
 </resources>

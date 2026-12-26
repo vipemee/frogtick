@@ -167,12 +167,34 @@ class ScreensTest {
         all(root, CheckBox::class.java).filter { it.contentDescription in listOf("Socks", "Hat") }.forEach { it.performClick() }
         all(root, TextView::class.java).single { it.text.toString() == "New list with these items (2)" }.performClick()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        press(dialog)
+        // Second step: quantities, pre-filled and optional.
+        val quantities = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        all(quantities.window!!.decorView, android.widget.EditText::class.java)
+            .single { it.contentDescription == "Quantity of Hat" }.setText("2")
+        press(quantities)
 
         val list = app.state.book.visible(Kind.LIST).single()
         assertEquals("travel", list.category.value)
-        assertEquals(setOf("Socks" to "3", "Hat" to ""), list.active().map { it.name.value to it.quantity.value }.toSet())
+        assertEquals(setOf("Socks" to "3", "Hat" to "2"), list.active().map { it.name.value to it.quantity.value }.toSet())
+    }
+
+    private fun press(dialog: androidx.appcompat.app.AlertDialog) {
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+    }
+
+    @Test fun anItemCanBeAddedWithItsQuantity() {
+        val list = app.state.book.create(Kind.LIST, "Trip", "travel")
+        app.state.save()
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
+        val fields = all(screen.window.decorView, android.widget.EditText::class.java)
+        fields[0].setText("Socks")
+        fields[1].setText("5")
+        fields[1].onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+        val entry = app.state.book.docs.getValue(list.id).active().single()
+        assertEquals("Socks" to "5", entry.name.value to entry.quantity.value)
+        assertEquals("", fields[1].text.toString())
     }
 
     @Test fun groupsScreenAsksToSignIn() {
