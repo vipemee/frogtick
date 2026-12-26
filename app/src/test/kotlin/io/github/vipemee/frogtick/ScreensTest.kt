@@ -155,6 +155,26 @@ class ScreensTest {
         assertTrue(entries.toString(), "Rename" in entries && "Delete" in entries)
     }
 
+    @Test fun tickedItemsMakeAList() {
+        app.state.book.remember("Socks", "travel", "3")
+        app.state.book.remember("Hat", "travel", "")
+        app.state.book.remember("Milk", "shopping", "")
+        val screen = open<MainActivity>()
+        val root = screen.window.decorView
+        all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 103
+        assertTrue("Add an item to Sport" in texts(root))
+
+        all(root, CheckBox::class.java).filter { it.contentDescription in listOf("Socks", "Hat") }.forEach { it.performClick() }
+        all(root, TextView::class.java).single { it.text.toString() == "New list with these items (2)" }.performClick()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        val list = app.state.book.visible(Kind.LIST).single()
+        assertEquals("travel", list.category.value)
+        assertEquals(setOf("Socks" to "3", "Hat" to ""), list.active().map { it.name.value to it.quantity.value }.toSet())
+    }
+
     @Test fun groupsScreenAsksToSignIn() {
         assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
     }

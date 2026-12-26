@@ -2,26 +2,36 @@ package io.github.vipemee.frogtick
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.github.vipemee.frogtick.core.Category
+import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
 
 class MainActivity : AppCompatActivity() {
     private lateinit var page: Page
     private var tab = TAB_LISTS
+    private lateinit var selectionBar: LinearLayout
+
+    /** Keys of the items ticked in the Items tab, to build a list or a template from. */
+    private val selected = LinkedHashSet<String>()
     private val redraw: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tab = savedInstanceState?.getInt("tab") ?: TAB_LISTS
+        savedInstanceState?.getStringArrayList("selected")?.let { selected.addAll(it) }
         val nav = BottomNavigationView(this)
         nav.menu.add(0, TAB_LISTS, 0, R.string.tab_lists).setIcon(R.drawable.ic_tab_lists)
         nav.menu.add(0, TAB_TEMPLATES, 1, R.string.tab_templates).setIcon(R.drawable.ic_tab_templates)
@@ -32,12 +42,20 @@ class MainActivity : AppCompatActivity() {
             render()
             true
         }
-        page = Page(this, getString(R.string.app_name), back = false, bottom = nav)
+        selectionBar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, dp(12), 0)
+        }
+        val bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        bottom.addView(selectionBar)
+        bottom.addView(nav)
+        page = Page(this, getString(R.string.app_name), back = false, bottom = bottom)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("tab", tab)
+        outState.putStringArrayList("selected", ArrayList(selected))
     }
 
     override fun onStart() {
@@ -74,6 +92,20 @@ class MainActivity : AppCompatActivity() {
             TAB_TEMPLATES -> docs(Kind.TEMPLATE)
             else -> docs(Kind.LIST)
         }
+        showSelection()
+    }
+
+    private fun showSelection() {
+        selectionBar.removeAllViews()
+        selected.retainAll(state.book.items.keys)
+        if (tab != TAB_ITEMS || selected.isEmpty()) return
+        fun picked() = selected.mapNotNull { state.book.items[it] }
+        selectionBar.addView(button(getString(R.string.list_from_items, selected.size)) { newDoc(Kind.LIST, picked()) })
+        selectionBar.addView(button(getString(R.string.template_from_items, selected.size), outlined = true) { newDoc(Kind.TEMPLATE, picked()) })
+        selectionBar.addView(button(getString(R.string.clear_selection), outlined = true) {
+            selected.clear()
+            render()
+        })
     }
 
     private fun docs(kind: Kind) {
@@ -90,7 +122,8 @@ class MainActivity : AppCompatActivity() {
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
     }
 
-    private fun newDoc(kind: Kind) {
+    /** With [picked], the new list or template holds those items; else it may start from a template. */
+    private fun newDoc(kind: Kind, picked: List<Item>? = null) {
         val book = state.book
         val name = input(getString(R.string.name))
         val categories = book.categories.values.toList()
@@ -100,6 +133,10 @@ class MainActivity : AppCompatActivity() {
             categories.map { categoryName(it) } + getString(R.string.new_category),
         )
         val newCategory = input(getString(R.string.new_category))
+        // Items may come from several categories: propose the most frequent one.
+        picked?.groupingBy { it.category }?.eachCount()?.maxByOrNull { it.value }?.let { most ->
+            category.setSelection(categories.indexOfFirst { it.id == most.key }.coerceAtLeast(0))
+        }
         val from = Spinner(this)
 
         // Templates of the chosen category only, the user's first; a template is optional.
@@ -121,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         fillTemplates()
 
         val views = mutableListOf(name, label(getString(R.string.category), muted = true), category, newCategory)
-        if (kind == Kind.LIST) views += listOf(label(getString(R.string.start_from), muted = true), from)
+        if (kind == Kind.LIST && picked == null) views += listOf(label(getString(R.string.start_from), muted = true), from)
         MaterialAlertDialogBuilder(this)
             .setTitle(if (kind == Kind.LIST) R.string.new_list else R.string.new_template)
             .setView(padded(*views.toTypedArray()))
@@ -131,7 +168,10 @@ class MainActivity : AppCompatActivity() {
                     ?: newCategory.text.toString().takeIf { it.isNotBlank() }?.let { book.addCategory(it).id }
                     ?: "other"
                 val doc = book.create(kind, name.text.toString().ifBlank { categoryName(id) }, id)
-                if (kind == Kind.LIST) {
+                if (picked != null) {
+                    picked.forEach { book.add(doc.id, it.name, it.quantity) }
+                    selected.clear()
+                } else if (kind == Kind.LIST) {
                     choices.getOrNull(from.selectedItemPosition)?.second?.invoke()?.forEach { book.add(doc.id, it.first, it.second) }
                 }
                 state.save()
@@ -142,22 +182,61 @@ class MainActivity : AppCompatActivity() {
 
     private fun items() {
         val book = state.book
-        val byCategory = book.items.values.groupBy { it.category }
-        if (byCategory.isEmpty()) page.note(getString(R.string.nothing_yet))
+        page.note(getString(R.string.items_explain))
+        val byCategory = book.items.entries.groupBy { it.value.category }
         for (category in book.categories.values) {
-            val items = byCategory[category.id] ?: continue
             page.heading(categoryName(category))
-            for (item in items.sortedBy { it.name.lowercase() }) {
-                page.add(
-                    card(item.name, item.quantity, onClick = {
-                        confirm(getString(R.string.delete_text, item.name), getString(R.string.delete)) {
-                            book.forget(item)
-                            state.save()
-                        }
-                    }),
-                )
+            for ((key, item) in byCategory[category.id].orEmpty().sortedBy { it.value.name.lowercase() }) {
+                page.add(itemRow(key, item))
+            }
+            page.button(getString(R.string.add_to_category, categoryName(category)), outlined = true) { addItem(category) }
+        }
+        page.button(getString(R.string.new_category)) {
+            ask(getString(R.string.new_category), getString(R.string.name)) {
+                if (it.isNotBlank()) {
+                    book.addCategory(it)
+                    state.save()
+                }
             }
         }
+    }
+
+    private fun itemRow(key: String, item: Item): View {
+        val box = CheckBox(this).apply {
+            isChecked = key in selected
+            contentDescription = item.name
+            setOnClickListener {
+                if (isChecked) selected.add(key) else selected.remove(key)
+                showSelection()
+            }
+        }
+        val delete = label("✕", muted = true, size = 18f).apply {
+            gravity = Gravity.CENTER
+            minWidth = dp(48)
+            minHeight = dp(48)
+            contentDescription = getString(R.string.delete_text, item.name)
+            setOnClickListener {
+                confirm(getString(R.string.delete_text, item.name), getString(R.string.delete)) {
+                    state.book.forget(item)
+                    state.save()
+                }
+            }
+        }
+        return card(item.name, item.quantity, box, delete) { box.performClick() }
+    }
+
+    private fun addItem(category: Category) {
+        val name = input(getString(R.string.name))
+        val quantity = input(getString(R.string.quantity))
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.add_to_category, categoryName(category)))
+            .setView(padded(name, quantity))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.add) { _, _ ->
+                state.book.remember(name.text.toString(), category.id, quantity.text.toString())
+                state.save()
+            }
+            .show()
     }
 
     private companion object {

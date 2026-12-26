@@ -103,4 +103,10 @@
     <string name="import_text_failed">Aucune liste dans ce fichier, ou fichier trop gros.</string>
     <string name="imported_counts">Importé : %1$d modèles, %2$d articles.</string>
     <string name="set_import_max">Plus gros fichier à importer (Ko)</string>
+    <string name="add">Ajouter</string>
+    <string name="add_to_category">Ajouter un article à %1$s</string>
+    <string name="items_explain">Cochez des articles pour en faire une liste ou un modèle.</string>
+    <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
+    <string name="template_from_items">Nouveau modèle avec ces articles (%1$d)</string>
+    <string name="clear_selection">Annuler la sélection</string>
 </resources>

@@ -7,7 +7,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 ## Features
 - Lists and templates; travel, shopping and sport templates provided, editable and restorable; a template is never required.
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
-- Items are remembered per category and suggested while you type.
+- Items are remembered per category and suggested while you type; add your own, and tick some to make a list or a template.
 - Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group.
 - Works offline. Encrypted export and import.
 - Templates and items can also be exchanged as [Markdown checklists](docs/FORMAT.md).

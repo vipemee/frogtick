@@ -103,4 +103,10 @@
     <string name="import_text_failed">No list found in this file, or it is too large.</string>
     <string name="imported_counts">Imported: %1$d templates, %2$d items.</string>
     <string name="set_import_max">Largest file to import (KB)</string>
+    <string name="add">Add</string>
+    <string name="add_to_category">Add an item to %1$s</string>
+    <string name="items_explain">Tick items to make a list or a template from them.</string>
+    <string name="list_from_items">New list with these items (%1$d)</string>
+    <string name="template_from_items">New template with these items (%1$d)</string>
+    <string name="clear_selection">Clear the selection</string>
 </resources>
