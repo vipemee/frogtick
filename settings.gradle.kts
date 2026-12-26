@@ -6,4 +6,10 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "FrogTick"
-include(":core")
+include(":core", ":app")
+
+// The library shared with HopMap, checked out next to this folder (or next to a parent of it).
+includeBuild(
+    generateSequence(rootDir.parentFile) { it.parentFile }.map { File(it, "pond-kit") }.firstOrNull { it.isDirectory }
+        ?: error("pond-kit not found next to FrogTick"),
+)

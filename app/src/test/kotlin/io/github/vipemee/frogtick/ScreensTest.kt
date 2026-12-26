@@ -1,0 +1,159 @@
+package io.github.vipemee.frogtick
+
+import android.content.Intent
+import android.security.keystore.KeyGenParameterSpec
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import io.github.vipemee.frogtick.core.Kind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.Key
+import java.security.KeyStoreSpi
+import java.security.Provider
+import java.security.SecureRandom
+import java.security.Security
+import java.security.cert.Certificate
+import java.security.spec.AlgorithmParameterSpec
+import java.util.Collections
+import java.util.Date
+import javax.crypto.KeyGeneratorSpi
+import javax.crypto.SecretKey
+import javax.crypto.spec.SecretKeySpec
+
+/** In-memory stand-in for the Android Keystore, which the simulated Android does not have. */
+object FakeKeys {
+    val keys = HashMap<String, SecretKey>()
+
+    class Store : KeyStoreSpi() {
+        override fun engineGetKey(alias: String, password: CharArray?): Key? = keys[alias]
+        override fun engineLoad(stream: InputStream?, password: CharArray?) {}
+        override fun engineGetCertificateChain(alias: String): Array<Certificate>? = null
+        override fun engineGetCertificate(alias: String): Certificate? = null
+        override fun engineGetCreationDate(alias: String): Date? = null
+        override fun engineSetKeyEntry(alias: String, key: Key, password: CharArray?, chain: Array<out Certificate>?) {}
+        override fun engineSetKeyEntry(alias: String, key: ByteArray, chain: Array<out Certificate>?) {}
+        override fun engineSetCertificateEntry(alias: String, cert: Certificate) {}
+        override fun engineDeleteEntry(alias: String) {}
+        override fun engineAliases() = Collections.enumeration(keys.keys)
+        override fun engineContainsAlias(alias: String) = alias in keys
+        override fun engineSize() = keys.size
+        override fun engineIsKeyEntry(alias: String) = alias in keys
+        override fun engineIsCertificateEntry(alias: String) = false
+        override fun engineGetCertificateAlias(cert: Certificate): String? = null
+        override fun engineStore(stream: OutputStream?, password: CharArray?) {}
+    }
+
+    class Generator : KeyGeneratorSpi() {
+        private var alias = ""
+        override fun engineInit(random: SecureRandom?) {}
+        override fun engineInit(params: AlgorithmParameterSpec, random: SecureRandom?) {
+            alias = (params as KeyGenParameterSpec).keystoreAlias
+        }
+        override fun engineInit(keysize: Int, random: SecureRandom?) {}
+        override fun engineGenerateKey(): SecretKey =
+            SecretKeySpec(ByteArray(32).also { SecureRandom().nextBytes(it) }, "AES").also { keys[alias] = it }
+    }
+
+    fun install() {
+        if (Security.getProvider("AndroidKeyStore") != null) return
+        Security.addProvider(object : Provider("AndroidKeyStore", 1.0, "test") {
+            init {
+                put("KeyStore.AndroidKeyStore", Store::class.java.name)
+                put("KeyGenerator.AES", Generator::class.java.name)
+            }
+        })
+    }
+}
+
+class TestApp : App() {
+    override fun onCreate() {
+        FakeKeys.install()
+        super.onCreate()
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = TestApp::class)
+class ScreensTest {
+    private val app: TestApp get() = ApplicationProvider.getApplicationContext()
+
+    private fun <T : View> all(root: View, type: Class<T>): List<T> {
+        val found = ArrayList<T>()
+        fun walk(v: View) {
+            if (type.isInstance(v)) found.add(type.cast(v)!!)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        return found
+    }
+
+    private fun texts(root: View) = all(root, TextView::class.java).map { it.text.toString() }
+
+    private inline fun <reified T : android.app.Activity> open(intent: Intent? = null): T {
+        val controller = if (intent == null) Robolectric.buildActivity(T::class.java) else Robolectric.buildActivity(T::class.java, intent)
+        return controller.setup().get()
+    }
+
+    @Test fun mainScreenStarts() {
+        val screen = open<MainActivity>()
+        val shown = texts(screen.window.decorView)
+        assertTrue(shown.toString(), "New list" in shown)
+        assertTrue(shown.toString(), "Nothing here yet." in shown)
+    }
+
+    @Config(qualifiers = "fr-night")
+    @Test fun mainScreenStartsInFrenchAndDark() {
+        assertTrue("Nouvelle liste" in texts(open<MainActivity>().window.decorView))
+    }
+
+    @Test fun tickingAnEntryMovesItDownAndIsSaved() {
+        val book = app.state.book
+        val list = book.create(Kind.LIST, "Trip", "travel")
+        book.add(list.id, "Socks")
+        book.add(list.id, "Pants", "3")
+        app.state.save()
+
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
+        // Windows (the build machine) cannot rename over an existing file, which AtomicFile relies on
+        // and Android allows: start from no file so that the write made by the tick lands.
+        assertTrue(java.io.File(app.filesDir, "book.bin").delete())
+        all(screen.window.decorView, CheckBox::class.java).first().performClick()
+
+        assertEquals(1, book.docs.getValue(list.id).picked().size)
+        // A fresh start of the app reads the tick back from the encrypted file.
+        val reread = State(app).book.docs.getValue(list.id)
+        assertEquals(1, reread.picked().size)
+        assertEquals(2, reread.active().size)
+    }
+
+    @Test fun listOfListsShowsTheCount() {
+        val list = app.state.book.create(Kind.LIST, "Trip", "travel")
+        app.state.book.add(list.id, "Socks")
+        app.state.save()
+        val shown = texts(open<MainActivity>().window.decorView)
+        assertTrue(shown.toString(), shown.any { it.endsWith("private · 0 of 1 ticked") })
+    }
+
+    @Test fun providedTemplateOpens() {
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("provided", 0))
+        assertTrue("Use this template" in texts(screen.window.decorView))
+    }
+
+    @Test fun groupsScreenAsksToSignIn() {
+        assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
+    }
+
+    @Test fun settingsScreenStarts() {
+        assertTrue("Export (encrypted)" in texts(open<SettingsActivity>().window.decorView))
+    }
+}

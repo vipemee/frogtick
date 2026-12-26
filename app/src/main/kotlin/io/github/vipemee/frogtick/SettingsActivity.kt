@@ -1,0 +1,98 @@
+package io.github.vipemee.frogtick
+
+import android.net.Uri
+import android.os.Bundle
+import android.text.InputType
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import io.github.vipemee.frogtick.core.Backup
+import io.github.vipemee.frogtick.core.Codec
+import kotlin.concurrent.thread
+
+class SettingsActivity : AppCompatActivity() {
+    private lateinit var page: Page
+    private var passphrase: CharArray? = null
+
+    private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri -> uri?.let { export(it) } }
+    private val openFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { import(it) } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        page = Page(this, getString(R.string.settings), back = true)
+        render()
+    }
+
+    private fun toast(id: Int, vararg args: Any) = Toast.makeText(this, getString(id, *args), Toast.LENGTH_LONG).show()
+
+    private fun render() {
+        page.clear()
+        page.note(getString(R.string.export_explain))
+        page.button(getString(R.string.export)) {
+            askPassphrase {
+                val min = Setting.PASSPHRASE_MIN.get(this)
+                if (it.size < min) {
+                    toast(R.string.passphrase_short, min)
+                } else {
+                    passphrase = it
+                    createFile.launch("frogtick.ftx")
+                }
+            }
+        }
+        page.button(getString(R.string.import_file), outlined = true) {
+            askPassphrase {
+                passphrase = it
+                openFile.launch(arrayOf("*/*"))
+            }
+        }
+        page.heading(getString(R.string.settings))
+        for (s in Setting.entries) {
+            page.add(
+                card(getString(s.label), s.get(this).toString(), onClick = {
+                    ask(getString(s.label), "${s.min} – ${s.max}", s.get(this).toString(), InputType.TYPE_CLASS_NUMBER) { text ->
+                        text.toIntOrNull()?.let {
+                            s.set(this, it)
+                            if (s == Setting.SYNC_BACKGROUND_MIN && state.account != null) state.schedule(replace = true)
+                            render()
+                        }
+                    }
+                }),
+            )
+        }
+        page.note(getString(R.string.about, BuildConfig.VERSION_NAME))
+    }
+
+    private fun askPassphrase(onText: (CharArray) -> Unit) =
+        ask(getString(R.string.passphrase), getString(R.string.passphrase), type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
+            onText(it.toCharArray())
+        }
+
+    private fun export(uri: Uri) {
+        val pass = passphrase ?: return
+        val iterations = Setting.EXPORT_ITERATIONS.get(this)
+        val copy = Codec.book(Codec.book(state.book)) // taken on the main thread
+        toast(R.string.working)
+        thread {
+            val result = runCatching {
+                val data = Backup.export(copy, pass, iterations)
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(data) }
+            }
+            runOnUiThread { result.onSuccess { toast(R.string.exported) }.onFailure { toast(R.string.error, it.message.orEmpty()) } }
+        }
+    }
+
+    private fun import(uri: Uri) {
+        val pass = passphrase ?: return
+        toast(R.string.working)
+        thread {
+            val result = runCatching { Backup.read(contentResolver.openInputStream(uri)!!.use { it.readBytes() }, pass) }
+            runOnUiThread {
+                result.onSuccess {
+                    Backup.restore(state.book, it)
+                    state.save()
+                    toast(R.string.imported)
+                }.onFailure { toast(R.string.import_failed) }
+            }
+        }
+    }
+}

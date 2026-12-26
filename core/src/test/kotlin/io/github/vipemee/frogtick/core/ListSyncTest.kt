@@ -103,5 +103,11 @@ class ListSyncTest {
         sync(b, kb, mb)
         assertNull(b.groupOf[l.id])
         assertEquals(1, b.visible(Kind.LIST).size)
+        a.share(l.id, "g")
+        a.add(l.id, "Hat")
+        sync(a, ka, ma)
+        sync(b, kb, mb)
+        assertEquals("g", b.groupOf[l.id])
+        assertEquals(1, b.docs.getValue(l.id).active().size)
     }
 }

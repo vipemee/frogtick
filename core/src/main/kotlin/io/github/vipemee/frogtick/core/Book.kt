@@ -148,7 +148,10 @@ class Book(
     fun receive(remote: Doc, groupId: String): Boolean {
         val local = docs[remote.id]
         // A document already private, or shared with another group, is never overwritten.
-        if (local != null && groupOf[remote.id] != groupId) return false
+        // Exception: a list its owner stopped sharing and now shares again.
+        val sharedAgain = local != null && groupOf[remote.id] == null && local.unshared.value &&
+            !remote.unshared.value && remote.unshared.stamp > local.unshared.stamp
+        if (local != null && groupOf[remote.id] != groupId && !sharedAgain) return false
         if (local == null && (remote.unshared.value || remote.deleted.value)) return false
         val merged = local?.merge(remote) ?: remote
         val stamps = listOf(merged.name.stamp, merged.category.stamp) +

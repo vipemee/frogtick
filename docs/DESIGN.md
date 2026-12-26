@@ -1,6 +1,6 @@
-# FrogTick - design (draft of 2026-12-26)
+# FrogTick - design (2026-12-26)
 
-Status: **for owner review**. No app code exists. Lines marked **(proposed)** were not discussed yet.
+Status: **approved by the owner on 2026-12-26** and written in 0.1.0-beta1-dev1; not yet tried on a phone or a real Murena server. Lines marked (proposed) were approved with the rest.
 
 ## 1. Purpose and principles
 
@@ -89,51 +89,38 @@ Database encrypted with an Android Keystore key; `allowBackup=false`; no list co
 
 **Group:** as HopMap. The creator signs in with their Murena account (Login Flow v2), the group folder is shared to each member's account, the creator approves join requests, and members check safety numbers. The invitation carries no password. Excluding a member removes their share and their key.
 
-Folder layout (proposed):
+Folder layout:
 
 ```
 FrogTick/<groupId>/
-  config.bin                    group name, members (encrypted)
-  keypackages/                  join requests
-  mls/                          key agreement messages
-  ops/<memberId>/<seq>.bin      changes, written only by that member
-  snap/<memberId>.bin           that member's compacted state
+  config.bin                       group name, members (encrypted)
+  keypackages/                     join requests
+  mls/                             key agreement messages
+  objects/<docId>/<memberId>.bin   one member's version of one list or template
 ```
 
-- Each phone writes only its own files, so uploads never conflict.
-- A change carries the object id, the field, a logical counter and the member id. For each field the highest counter wins (member id breaks ties). Deletions are kept as markers so a removed entry does not come back.
-- Two people adding the same name to a list get one entry (proposed).
-- A newcomer reads the snapshots, re-encrypted for the current key after each membership change.
-- Sync when the app opens, every few seconds while a shared list is on screen, and periodically in the background (all settings). No push.
+- Each phone writes only its own files, so uploads never conflict. A file holds the whole list, so there is no change log to compact.
+- Files are AES-256-GCM with a key derived from the group (MLS exporter secret), one per key period; group, path and period are authenticated.
+- Every field carries the time and the phone of its last change; the latest wins. Removed entries are kept as markers so they do not come back.
+- Two people adding the same name to a list get one entry.
+- After a membership change each phone writes its files again with the new key.
+- Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). No push.
 
-**Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again removes it from the folder and leaves the others their last copy. Leaving a group keeps your copies as private lists (proposed).
+**Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the encrypted files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
 
 ## 8. Shared library
 
-Proposed name `pond-kit`, its own repository, included by both apps as a git submodule with a Gradle composite build (works for F-Droid builds).
+`pond-kit`, its own repository next to this one, included as a Gradle composite build. It holds the MLS engine, join authentication, safety numbers, the storage client with the stricter guard (6.2), Murena sign-in and group management.
 
-| Part | From HopMap | Work needed |
-|---|---|---|
-| MLS | `mls/` engine, models, safety numbers, join authentication | Move; small |
-| Group management | `mls/GroupRepository.kt` | Remove location parts; root folder and link scheme as parameters |
-| Storage client and guard | `webdav/WebDavClient.kt` | Parameters; stricter guard (6.2) |
-| Sign-in | `auth/MurenaClient.kt`, `LoginFlowActivity.kt` | Move; add French |
-| Stored account and group data | part of `auth/SecureStore.kt` (about 2,100 lines, mixed with location settings) | Split out; **must read HopMap's existing stored data unchanged** |
-| Screens | account and group admin screens | Move with strings and layouts; add French |
-| Look | theme, colours, `AnimalStyles` | Move |
+Differences from the first plan:
+- **HopMap does not use it yet.** The code was copied from HopMap 0.1.0-beta39 and adapted; HopMap is unchanged, including its wider folder guard (hopmap/WORKPLAN.md, SEC-3).
+- Screens, theme and animal looks were not moved: FrogTick has its own screens and a copy of HopMap's colours and animals.
 
-Order:
-1. Start from HopMap's latest released code.
-2. Move one part at a time; HopMap's unit tests stay green.
-3. Release a HopMap beta on the library and test sign-in, groups and upgrade on the beta phone, including the group tests g1-g11, never yet run.
-4. Only then build FrogTick's group mode on it. Solo screens can be built in parallel.
+## 9. Open points
 
-## 9. To check before coding
-
-1. **Keys for stored files.** MLS message keys are meant to be used once; files that are read again later need a key derived from the group (MLS exporter secret) with AES-256-GCM. Check that `mls-kmp` and HopMap's `MlsEngine` expose it.
-2. Whether changes should be signed by their author (6.5).
-3. Whether murena.io copes with many small files (speed, the free account's quota); how often to compact.
-4. Group creator away: join approvals wait for their phone, as in HopMap.
+1. Changes are not signed by their author: the group key proves "written by a member", not by which one (6.5).
+2. Whether murena.io copes with the files (speed, free account quota): to measure in real use.
+3. Group creator away: join approvals wait for their phone, as in HopMap.
 
 ## 10. Not in the first beta (proposed)
 

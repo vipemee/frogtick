@@ -25,6 +25,8 @@ interface GroupKeys {
 class SyncMemory(
     val seen: MutableMap<String, String> = HashMap(),
     val written: MutableMap<String, String> = HashMap(),
+    /** Phone id (as in [Entry.actor]) to that person's member id in the group. */
+    val people: MutableMap<String, String> = HashMap(),
 )
 
 class SyncReport(var received: Int = 0, var sent: Int = 0, var unreadable: Int = 0)
@@ -40,6 +42,8 @@ class ListSync(
     private val files: GroupFiles,
     private val keys: GroupKeys,
     private val memory: SyncMemory,
+    /** This phone's member id in the group, so others can show who did what. */
+    private val member: String = "",
 ) {
     private val id = Regex("[0-9a-f]{32}")
 
@@ -69,9 +73,11 @@ class ListSync(
                         continue
                     }
                     val plain = AesGcm.open(key, data.copyOfRange(8, data.size), aad(path, epoch))
-                    val doc = Codec.doc(JSONObject(String(plain)))
+                    val json = JSONObject(String(plain))
+                    val doc = Codec.doc(json)
                     require(doc.id == docId) { "document id does not match its folder" }
                     if (book.receive(doc, groupId)) report.received++
+                    json.optString("member").takeIf { it.isNotEmpty() }?.let { memory.people[author] = it }
                     memory.seen[path] = tag
                 } catch (e: IOException) {
                     throw e
@@ -89,7 +95,7 @@ class ListSync(
         val key = keys.key(epoch) ?: return
         files.mkdir("objects")
         for (doc in mine) {
-            val json = Codec.doc(doc).toString().toByteArray()
+            val json = Codec.doc(doc).put("member", member).toString().toByteArray()
             // Rewritten after a change, and after a new epoch so that newcomers can read it.
             val mark = "$epoch:" + MessageDigest.getInstance("SHA-256").digest(json).joinToString("") { "%02x".format(it) }
             if (memory.written[doc.id] != mark) {
