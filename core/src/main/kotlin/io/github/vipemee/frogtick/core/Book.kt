@@ -17,6 +17,9 @@ class Book(
 
     /** Deleted documents no longer offered in the trash. The deletion marker itself stays, for sync. */
     val purged = HashSet<String>()
+
+    /** The sort chosen for a document, on this phone only. */
+    val sortOf = HashMap<String, Sort>()
     val groupOf = HashMap<String, String>()
     var clock = 0L
 
@@ -48,7 +51,8 @@ class Book(
             deleted = reg(false), unshared = reg(false),
         )
         docs[doc.id] = doc
-        from?.active()?.sortedBy { it.order }?.forEach { add(doc.id, it.name.value, it.quantity.value) }
+        from?.active()?.sortedBy { it.order }?.forEach { add(doc.id, it.name.value, it.quantity.value, it.section.value) }
+        from?.let { f -> sortOf[f.id]?.let { sortOf[doc.id] = it } }
         return docs.getValue(doc.id)
     }
 
@@ -90,7 +94,20 @@ class Book(
     fun seedProvided(lang: String): Boolean {
         val missing = Provided.templates.filter { it.id !in docs }
         missing.forEach { docs[it.id] = provided(it, lang) { Stamp(0, "") } }
-        return missing.isNotEmpty()
+        // Templates seeded before sections existed get them, unless one was ever set or cleared.
+        var completed = false
+        Provided.templates.forEach { t ->
+            val d = docs.getValue(t.id)
+            val filled = d.entries.mapValues { (_, e) ->
+                val place = if (e.section.stamp.at == 0L && e.section.value.isEmpty()) Sections.of(t.category, e.name.value) else ""
+                if (place.isEmpty()) e else e.copy(section = Reg(place, Stamp(0, "")))
+            }
+            if (filled != d.entries) {
+                docs[t.id] = d.copy(entries = filled)
+                completed = true
+            }
+        }
+        return missing.isNotEmpty() || completed
     }
 
     /** Puts the provided templates back as they were, undoing changes, renaming and deletion. */
@@ -109,25 +126,33 @@ class Book(
         fun <T> at(value: T) = Reg(value, stamp())
         // Entry ids follow the position, not the word, so that English and French copies merge.
         val entries = t.entries(lang).mapIndexed { i, name ->
-            Entry(entryId(t.id, "#$i"), i.toLong(), at(name), at(""), at(false), at(false), at(memberId))
+            Entry(entryId(t.id, "#$i"), i.toLong(), at(name), at(""), at(false), at(false), at(memberId), at(t.sections[i].label(lang)))
         }.associateBy { it.id }
         return Doc(t.id, Kind.TEMPLATE, at(t.name(lang)), at(t.category), at(t.category), at(false), at(false), entries)
     }
 
     // ── entries ────────────────────────────────────────────────────────────
 
-    /** Adds [name]; the same name added on two phones becomes one entry. Also feeds the item library. */
-    fun add(docId: String, name: String, quantity: String = ""): Entry? {
+    /**
+     * Adds [name]; the same name added on two phones becomes one entry. Also feeds the item library.
+     * Without a [section], the entry takes the one this item had last, or that of the provided templates.
+     */
+    fun add(docId: String, name: String, quantity: String = "", section: String = ""): Entry? {
         val clean = name.trim()
         if (clean.isEmpty()) return null
         val doc = docs.getValue(docId)
         val key = Names.key(clean)
         val same = doc.active().firstOrNull { Names.key(it.name.value) == key }
-        remember(clean, doc.category.value, quantity)
+        val category = doc.category.value
+        val place = section.trim()
+            .ifEmpty { items[itemKey(category, clean)]?.section ?: itemTrash[itemKey(category, clean)]?.section ?: "" }
+            .ifEmpty { Sections.of(category, clean) }
+        remember(clean, category, quantity, place)
         if (same != null) {
             // Already there: adding it again means it is wanted again.
             if (same.checked.value) setChecked(docId, same.id, false)
             if (quantity.isNotBlank()) setQuantity(docId, same.id, quantity)
+            if (section.isNotBlank()) setSection(docId, same.id, section)
             return docs.getValue(docId).entries.getValue(same.id)
         }
         var id = entryId(docId, key)
@@ -136,7 +161,7 @@ class Book(
         val previous = doc.entries[id]
         val entry = Entry(
             id = id, order = previous?.order ?: tick().at, name = reg(clean), quantity = reg(quantity.trim()),
-            checked = reg(false), removed = reg(false), actor = reg(memberId),
+            checked = reg(false), removed = reg(false), actor = reg(memberId), section = reg(place),
         )
         update(docId) { it.copy(entries = it.entries + (id to entry)) }
         return entry
@@ -153,6 +178,15 @@ class Book(
 
     fun setQuantity(docId: String, entryId: String, quantity: String) =
         entry(docId, entryId) { it.copy(quantity = reg(quantity.trim())) }
+
+    /** Also remembered for the item, for the next time it is added. */
+    fun setSection(docId: String, entryId: String, section: String) {
+        entry(docId, entryId) { it.copy(section = reg(section.trim())) }
+        val d = docs.getValue(docId)
+        val name = d.entries[entryId]?.name?.value ?: return
+        val k = itemKey(d.category.value, name)
+        items[k]?.let { items[k] = it.copy(section = section.trim()) }
+    }
 
     fun remove(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(true)) }
 
@@ -175,14 +209,15 @@ class Book(
 
     private fun itemKey(category: String, name: String) = category + "\n" + Names.key(name)
 
-    fun remember(name: String, category: String, quantity: String) {
+    fun remember(name: String, category: String, quantity: String, section: String = "") {
         if (Names.key(name).isEmpty()) return
         val k = itemKey(category, name)
         // Using a deleted item again brings it back.
         val old = items[k] ?: itemTrash[k]
         itemTrash.remove(k)
-        items[k] = if (old == null) Item(name.trim(), category, quantity.trim())
-        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity })
+        val place = section.trim().ifEmpty { old?.section.orEmpty() }.ifEmpty { Sections.of(category, name) }
+        items[k] = if (old == null) Item(name.trim(), category, quantity.trim(), section = place)
+        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity }, section = place)
     }
 
     /** Moves an item to the trash; returns its key, for [restoreItem]. */
@@ -219,7 +254,7 @@ class Book(
         if (local == null && (remote.unshared.value || remote.deleted.value)) return false
         val merged = local?.merge(remote) ?: remote
         val stamps = listOf(merged.name.stamp, merged.category.stamp) +
-            merged.entries.values.flatMap { listOf(it.name.stamp, it.quantity.stamp, it.checked.stamp, it.removed.stamp) }
+            merged.entries.values.flatMap { listOf(it.name.stamp, it.quantity.stamp, it.checked.stamp, it.removed.stamp, it.section.stamp) }
         clock = maxOf(clock, stamps.maxOf { it.at })
         if (merged == local) return false
         docs[merged.id] = merged
@@ -228,7 +263,7 @@ class Book(
         if (cat !in categories) categories[cat] = Category(cat, merged.categoryName.value)
         merged.active().forEach {
             val k = itemKey(cat, it.name.value)
-            if (k !in items && k !in itemTrash) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value)
+            if (k !in items && k !in itemTrash) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value, section = it.section.value)
         }
         if (merged.unshared.value) groupOf.remove(merged.id)
         return true

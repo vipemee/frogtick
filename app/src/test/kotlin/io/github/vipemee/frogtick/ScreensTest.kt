@@ -228,6 +228,33 @@ class ScreensTest {
         assertTrue("The trash is empty." in texts(root))
     }
 
+    @Test fun aListShowsItsSections() {
+        val list = app.state.book.create(Kind.LIST, "Week", "shopping")
+        listOf("Milk", "Bread").forEach { app.state.book.add(list.id, it) }
+        app.state.save()
+        val shown = texts(open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id)).window.decorView)
+        assertTrue(shown.toString(), shown.indexOf("Bakery") in 0 until shown.indexOf("Dairy and eggs"))
+        assertTrue(shown.indexOf("Bread") < shown.indexOf("Dairy and eggs"))
+    }
+
+    @Test fun theTourShowsAtTheFirstStartOnly() {
+        val main = open<MainActivity>()
+        val started = org.robolectric.Shadows.shadowOf(main).nextStartedActivity
+        assertEquals(TourActivity::class.java.name, started.component?.className)
+
+        val tour = open<TourActivity>()
+        val root = tour.window.decorView
+        fun tap(label: String) = all(root, TextView::class.java).single { it.text.toString() == label }.performClick()
+        assertTrue("Welcome to FrogTick" in texts(root))
+        listOf("With or without an account", "Who can see what?", "Share and exchange", "What FrogTick asks Android, and why", "Ready").forEach {
+            tap("Next")
+            assertTrue(it, it in texts(root))
+        }
+        tap("Start")
+        assertTrue(tour.isFinishing)
+        assertEquals(null, org.robolectric.Shadows.shadowOf(open<MainActivity>()).nextStartedActivity)
+    }
+
     @Test fun groupsScreenAsksToSignIn() {
         assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
     }

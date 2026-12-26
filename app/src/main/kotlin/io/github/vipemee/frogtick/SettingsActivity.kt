@@ -1,5 +1,6 @@
 package io.github.vipemee.frogtick
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -32,6 +33,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun render() {
         page.clear()
+        page.button(getString(R.string.tour_name), outlined = true) { startActivity(Intent(this, TourActivity::class.java)) }
         page.note(getString(R.string.export_explain))
         page.button(getString(R.string.export)) {
             askPassphrase {
@@ -142,11 +144,11 @@ class SettingsActivity : AppCompatActivity() {
                 Markdown.parse(String(bytes), name?.substringBeforeLast('.') ?: "Import")
             }
             runOnUiThread {
-                val sections = result.getOrNull()
-                if (sections.isNullOrEmpty()) {
+                val blocks = result.getOrNull()
+                if (blocks.isNullOrEmpty()) {
                     toast(R.string.import_text_failed)
                 } else {
-                    val done = Markdown.import(state.book, sections)
+                    val done = Markdown.import(state.book, blocks)
                     state.save()
                     toast(R.string.imported_counts, done.templates, done.items)
                 }

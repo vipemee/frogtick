@@ -27,6 +27,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".DocActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".TourActivity" android:exported="false" />
         <activity android:name=".TrashActivity" android:exported="false" />
         <activity android:name=".GroupsActivity" android:exported="false" />
         <activity android:name=".LoginActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />

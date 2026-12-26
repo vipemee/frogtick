@@ -5,10 +5,8 @@ package io.github.vipemee.frogtick.core
  * Reading is lenient: any bullet, numbered or checkbox list, or plain text with one item per line.
  */
 object Markdown {
-    data class Line(val name: String, val quantity: String = "")
-
-    /** One heading and what is under it: a template, or (with [items]) entries of the item library. */
-    data class Section(val name: String, val category: String?, val items: Boolean, val lines: List<Line>)
+    /** A first-level heading and what is under it: a template, or (with [items]) entries of the item library. */
+    data class Block(val name: String, val category: String?, val items: Boolean, val lines: List<Draft>)
 
     data class Imported(val templates: Int, val items: Int)
 
@@ -19,38 +17,42 @@ object Markdown {
     fun export(book: Book): String {
         val out = StringBuilder()
         fun categoryName(id: String) = ENGLISH[id] ?: book.categories[id]?.name ?: id
-        fun section(name: String, category: String, items: Boolean, lines: List<Line>) {
+        fun block(name: String, category: String, items: Boolean, lines: List<Draft>) {
             if (out.isNotEmpty()) out.append('\n')
             out.append("# ").append(oneLine(name)).append("\n\n")
             out.append("Category: ").append(oneLine(categoryName(category))).append('\n')
             if (items) out.append("Type: items\n")
-            out.append('\n')
-            lines.forEach {
-                out.append(if (items) "- " else "- [ ] ").append(oneLine(it.name))
-                if (it.quantity.isNotEmpty()) out.append(QUANTITY).append(oneLine(it.quantity))
+            // Lines without a section first, then one sub-heading per section.
+            lines.groupBy { oneLine(it.section) }.entries.sortedBy { Sections.rank(Names.key(it.key)) }.forEach { (place, inPlace) ->
                 out.append('\n')
+                if (place.isNotEmpty()) out.append("## ").append(place).append("\n\n")
+                inPlace.forEach {
+                    out.append(if (items) "- " else "- [ ] ").append(oneLine(it.name))
+                    if (it.quantity.isNotEmpty()) out.append(QUANTITY).append(oneLine(it.quantity))
+                    out.append('\n')
+                }
             }
         }
         book.visible(Kind.TEMPLATE).sortedBy { Names.key(it.name.value) }.forEach { t ->
-            val lines = t.active().sortedWith(compareBy({ it.order }, { it.id })).map { Line(it.name.value, it.quantity.value) }
-            section(t.name.value, t.category.value, false, lines)
+            val lines = t.active().sortedWith(compareBy({ it.order }, { it.id })).map { Draft(it.name.value, it.quantity.value, it.section.value) }
+            block(t.name.value, t.category.value, false, lines)
         }
         book.items.values.groupBy { it.category }.toSortedMap().forEach { (category, items) ->
-            val lines = items.sortedBy { Names.key(it.name) }.map { Line(it.name, it.quantity) }
-            section("Items: ${categoryName(category)}", category, true, lines)
+            val lines = items.sortedBy { Names.key(it.name) }.map { Draft(it.name, it.quantity, it.section) }
+            block("Items: ${categoryName(category)}", category, true, lines)
         }
         return out.toString()
     }
 
     private fun oneLine(text: String) = text.replace('\n', ' ').replace('\r', ' ').trim()
 
-    private val HEADING = Regex("^#{1,6}\\s+(.*?)\\s*#*$")
+    private val HEADING = Regex("^(#{1,6})\\s+(.*?)\\s*#*$")
     private val BULLET = Regex("^\\s*(?:[-*+•]|\\d+[.)])\\s+(?:\\[[ xX]?]\\s*)?(.*)$")
     private val BOX = Regex("^\\s*(?:\\[[ xX]?]|[☐☑☒])\\s*(.*)$")
     private val META = Regex("^(category|catégorie|type)\\s*:\\s*(.+)$", RegexOption.IGNORE_CASE)
 
     /** [fallbackName] names the entries that come before any heading (usually the file name). */
-    fun parse(text: String, fallbackName: String): List<Section> {
+    fun parse(text: String, fallbackName: String): List<Block> {
         var rows = text.removePrefix("\uFEFF").lines()
         // Front matter, as written by some note apps.
         if (rows.firstOrNull()?.trim() == "---") {
@@ -59,22 +61,32 @@ object Markdown {
         }
         // When the file has lists, other text is prose; when it has none, every line is an entry.
         val hasLists = rows.any { BULLET.matches(it) || BOX.matches(it) }
-        val sections = ArrayList<Section>()
+        val blocks = ArrayList<Block>()
+        // A sub-heading is a section of the first-level heading above it; without one it starts a block.
+        var titled = false
+        var place = ""
         var name = fallbackName
         var category: String? = null
         var items = false
-        val lines = ArrayList<Line>()
+        val lines = ArrayList<Draft>()
         fun close() {
-            if (lines.isNotEmpty()) sections.add(Section(name, category, items, lines.toList()))
+            if (lines.isNotEmpty()) blocks.add(Block(name, category, items, lines.toList()))
             lines.clear()
             category = null
             items = false
+            place = ""
         }
         for (row in rows) {
             val heading = HEADING.matchEntire(row.trim())
             if (heading != null) {
-                close()
-                name = heading.groupValues[1].ifBlank { fallbackName }
+                val top = heading.groupValues[1].length == 1
+                if (!top && titled) {
+                    place = heading.groupValues[2]
+                } else {
+                    close()
+                    titled = top
+                    name = heading.groupValues[2].ifBlank { fallbackName }
+                }
                 continue
             }
             val meta = META.matchEntire(row.trim())
@@ -90,28 +102,28 @@ object Markdown {
             if (clean.isEmpty()) continue
             val cut = clean.lastIndexOf(QUANTITY)
             lines.add(
-                if (cut > 0) Line(clean.substring(0, cut).trim(), clean.substring(cut + QUANTITY.length).trim())
-                else Line(clean),
+                if (cut > 0) Draft(clean.substring(0, cut).trim(), clean.substring(cut + QUANTITY.length).trim(), place)
+                else Draft(clean, section = place),
             )
         }
         close()
-        return sections
+        return blocks
     }
 
     /**
      * Only adds. A private template with the same name and category receives the entries it lacks;
      * nothing is removed or changed. Returns how many templates and items were new or completed.
      */
-    fun import(book: Book, sections: List<Section>): Imported {
+    fun import(book: Book, blocks: List<Block>): Imported {
         var templates = 0
         var items = 0
-        for (s in sections) {
+        for (s in blocks) {
             val category = categoryId(book, s.category)
             if (s.items) {
                 s.lines.forEach { line ->
                     val known = book.items.values.any { it.category == category && Names.key(it.name) == Names.key(line.name) }
                     if (!known && Names.key(line.name).isNotEmpty()) {
-                        book.remember(line.name, category, line.quantity)
+                        book.remember(line.name, category, line.quantity, line.section)
                         items++
                     }
                 }
@@ -123,7 +135,7 @@ object Markdown {
             val target = existing ?: book.create(Kind.TEMPLATE, s.name.ifBlank { "Import" }, category)
             val present = target.active().mapTo(HashSet()) { Names.key(it.name.value) }
             val missing = s.lines.filter { present.add(Names.key(it.name)) }
-            missing.forEach { book.add(target.id, it.name, it.quantity) }
+            missing.forEach { book.add(target.id, it.name, it.quantity, it.section) }
             if (existing == null || missing.isNotEmpty()) templates++
         }
         return Imported(templates, items)

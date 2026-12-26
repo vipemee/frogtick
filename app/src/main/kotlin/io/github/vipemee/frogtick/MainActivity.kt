@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Category
+import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
 
@@ -50,6 +51,7 @@ class MainActivity : AppCompatActivity() {
         bottom.addView(selectionBar)
         bottom.addView(nav)
         page = Page(this, getString(R.string.app_name), back = false, bottom = bottom)
+        if (savedInstanceState == null && !TourActivity.shown(this)) startActivity(Intent(this, TourActivity::class.java))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -146,13 +148,13 @@ class MainActivity : AppCompatActivity() {
         val from = Spinner(this)
 
         // Templates of the chosen category only, the user's first; a template is optional.
-        var choices: List<Pair<String, () -> List<Pair<String, String>>>> = emptyList()
+        var choices: List<Pair<String, () -> List<Draft>>> = emptyList()
         fun fillTemplates() {
             val id = categories.getOrNull(category.selectedItemPosition)?.id
             newCategory.gone(id != null)
-            val empty: Pair<String, () -> List<Pair<String, String>>> = getString(R.string.empty_list) to { emptyList() }
+            val empty: Pair<String, () -> List<Draft>> = getString(R.string.empty_list) to { emptyList() }
             val mine = book.visible(Kind.TEMPLATE).filter { it.category.value == id }.map { t ->
-                t.name.value to { t.active().sortedBy { it.order }.map { it.name.value to it.quantity.value } }
+                t.name.value to { t.active().sortedBy { it.order }.map { Draft(it.name.value, it.quantity.value, it.section.value) } }
             }
             choices = listOf(empty) + mine
             from.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, choices.map { it.first })
@@ -173,12 +175,12 @@ class MainActivity : AppCompatActivity() {
                 val chosen = categories.getOrNull(category.selectedItemPosition)?.id
                 val typed = newCategory.text.toString()
                 val title = name.text.toString()
-                val entries = picked?.map { it.name to it.quantity }
+                val entries = picked?.map { Draft(it.name, it.quantity, it.section) }
                     ?: choices.getOrNull(from.selectedItemPosition)?.second?.invoke().takeIf { kind == Kind.LIST }.orEmpty()
-                fun make(entries: List<Pair<String, String>>) {
+                fun make(entries: List<Draft>) {
                     val id = chosen ?: typed.takeIf { it.isNotBlank() }?.let { book.addCategory(it).id } ?: "other"
                     val doc = book.create(kind, title.ifBlank { categoryName(id) }, id)
-                    entries.forEach { book.add(doc.id, it.first, it.second) }
+                    entries.forEach { book.add(doc.id, it.name, it.quantity, it.section) }
                     if (picked != null) selected.clear()
                     state.save()
                     DocActivity.open(this, doc.id)
@@ -239,18 +241,20 @@ class MainActivity : AppCompatActivity() {
                 page.showUndo()
             }
         }
-        return card(item.name, item.quantity, box, delete) { box.performClick() }
+        val detail = listOf(item.quantity, item.section).filter { it.isNotEmpty() }.joinToString(" · ")
+        return card(item.name, detail, box, delete) { box.performClick() }
     }
 
     private fun addItem(category: Category) {
         val name = input(getString(R.string.name))
         val quantity = input(getString(R.string.quantity))
+        val section = sectionInput(category.id)
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.add_to_category, categoryName(category)))
-            .setView(padded(name, quantity))
+            .setView(padded(name, quantity, section))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.add) { _, _ ->
-                state.book.remember(name.text.toString(), category.id, quantity.text.toString())
+                state.book.remember(name.text.toString(), category.id, quantity.text.toString(), section.text.toString())
                 state.save()
             }
             .show()

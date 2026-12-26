@@ -21,6 +21,7 @@ object Codec {
                     JSONObject().put("id", it.id).put("order", it.order).put("name", reg(it.name))
                         .put("quantity", reg(it.quantity)).put("checked", reg(it.checked))
                         .put("removed", reg(it.removed)).put("actor", reg(it.actor))
+                        .put("section", reg(it.section))
                 )
             }
         })
@@ -30,6 +31,7 @@ object Codec {
             Entry(
                 it.getString("id"), it.getLong("order"), string(it, "name"), string(it, "quantity"),
                 bool(it, "checked"), bool(it, "removed"), string(it, "actor"),
+                if (it.has("section")) string(it, "section") else Reg("", Stamp(0, "")),
             )
         }.associateBy { it.id }
         return Doc(
@@ -40,12 +42,12 @@ object Codec {
 
     private fun items(items: Collection<Item>) = JSONArray().also { a ->
         items.forEach {
-            a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity).put("uses", it.uses))
+            a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity).put("uses", it.uses).put("section", it.section))
         }
     }
 
     private fun read(a: JSONArray, into: MutableMap<String, Item>) = a.objects().forEach {
-        val item = Item(it.getString("name"), it.getString("category"), it.getString("quantity"), it.getInt("uses"))
+        val item = Item(it.getString("name"), it.getString("category"), it.getString("quantity"), it.getInt("uses"), it.optString("section"))
         into[item.category + "\n" + Names.key(item.name)] = item
     }
 
@@ -58,6 +60,7 @@ object Codec {
         .put("categories", JSONArray().also { a ->
             b.categories.values.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name)) }
         })
+        .put("sortOf", JSONObject().also { s -> b.sortOf.forEach { (k, v) -> s.put(k, v.name) } })
         .put("groupOf", JSONObject().also { g -> b.groupOf.forEach { (k, v) -> g.put(k, v) } })
         .toString()
 
@@ -73,6 +76,9 @@ object Codec {
         read(o.getJSONArray("items"), b.items)
         o.optJSONArray("itemTrash")?.let { read(it, b.itemTrash) }
         o.optJSONArray("purged")?.let { a -> (0 until a.length()).forEach { b.purged.add(a.getString(it)) } }
+        o.optJSONObject("sortOf")?.let { s ->
+            s.keys().forEach { k -> Sort.entries.firstOrNull { it.name == s.getString(k) }?.let { b.sortOf[k] = it } }
+        }
         val g = o.getJSONObject("groupOf")
         g.keys().forEach { b.groupOf[it] = g.getString(it) }
         return b

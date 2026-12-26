@@ -1,6 +1,5 @@
 package io.github.vipemee.frogtick.core
 
-import io.github.vipemee.frogtick.core.Markdown.Line
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,7 +10,7 @@ class MarkdownTest {
     private fun template(book: Book, name: String) = book.visible(Kind.TEMPLATE).single { it.name.value == name }
 
     private fun lines(book: Book, name: String) =
-        template(book, name).active().sortedWith(compareBy({ it.order }, { it.id })).map { Line(it.name.value, it.quantity.value) }
+        template(book, name).active().sortedWith(compareBy({ it.order }, { it.id })).map { Draft(it.name.value, it.quantity.value, it.section.value) }
 
     @Test fun roundTripKeepsTemplatesItemsAndCategories() {
         val a = Book()
@@ -24,7 +23,7 @@ class MarkdownTest {
         val b = Book()
         read(b, Markdown.export(a))
 
-        assertEquals(listOf(Line("Seeds", "3 bags"), Line("Gloves (old)")), lines(b, "Spring"))
+        assertEquals(listOf(Draft("Seeds", "3 bags"), Draft("Gloves (old)")), lines(b, "Spring"))
         assertEquals("Garden", b.categories.getValue(template(b, "Spring").category.value).name)
         assertEquals("1 l", b.items.values.single { it.name == "Milk" }.quantity)
         assertEquals(3, b.items.size)
@@ -58,10 +57,22 @@ class MarkdownTest {
         val t = b.create(Kind.TEMPLATE, "Bag", "sport")
         b.add(t.id, "Towel", "2")
         read(b, "# bag\nCatégorie: Sport\n- towel × 5\n- Shoes\n")
-        assertEquals(listOf(Line("Towel", "2"), Line("Shoes")), lines(b, "Bag"))
+        assertEquals(listOf(Draft("Towel", "2", "After the session"), Draft("Shoes")), lines(b, "Bag"))
     }
 
     @Test fun headingsWithoutEntriesAreSkipped() {
         assertTrue(Markdown.parse("# Title\n\n## Empty\n", "f").isEmpty())
+    }
+
+    @Test fun sectionsGoThereAndBack() {
+        val a = Book()
+        val t = a.create(Kind.TEMPLATE, "Week", "shopping")
+        a.add(t.id, "Soap", section = "Corner shop")
+        a.add(t.id, "Bread")
+        a.add(t.id, "Thing")
+        val b = Book()
+        read(b, Markdown.export(a))
+        assertEquals(listOf(Draft("Soap", section = "Corner shop"), Draft("Bread", section = "Bakery"), Draft("Thing")).toSet(), lines(b, "Week").toSet())
+        assertEquals(1, b.visible(Kind.TEMPLATE).size)
     }
 }

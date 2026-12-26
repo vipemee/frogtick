@@ -23,6 +23,8 @@ data class Entry(
     val removed: Reg<Boolean>,
     /** Member who last added or ticked it (shown as an animal). */
     val actor: Reg<String>,
+    /** Aisle or moment ("Bakery", "Just before leaving"); empty when none. */
+    val section: Reg<String> = Reg("", Stamp(0, "")),
 ) {
     fun merge(o: Entry) = copy(
         order = minOf(order, o.order),
@@ -31,6 +33,7 @@ data class Entry(
         checked = checked.merge(o.checked),
         removed = removed.merge(o.removed),
         actor = actor.merge(o.actor),
+        section = section.merge(o.section),
     )
 }
 
@@ -66,11 +69,33 @@ data class Doc(
     /** Unticked, in list order. */
     fun toPick(): List<Entry> = active().filter { !it.checked.value }.sortedWith(compareBy({ it.order }, { it.id }))
 
+    /**
+     * [entries] (in list order) as shown: groups of header to entries. The header is empty for
+     * entries without a section, and always for the sorts that ignore sections.
+     */
+    fun arrange(entries: List<Entry>, sort: Sort): List<Pair<String, List<Entry>>> {
+        val ordered = if (sort == Sort.AZ || sort == Sort.SECTION_AZ) entries.sortedBy { Names.key(it.name.value) } else entries
+        if (entries.isEmpty()) return emptyList()
+        if (sort == Sort.ADDED || sort == Sort.AZ) return listOf("" to ordered)
+        // Sections keep their place whatever the sort inside them and whatever is ticked.
+        val first = HashMap<String, Long>()
+        active().forEach { e -> Names.key(e.section.value).let { k -> first[k] = minOf(first[k] ?: e.order, e.order) } }
+        return ordered.groupBy { Names.key(it.section.value) }.entries
+            .sortedWith(compareBy({ Sections.rank(it.key) }, { first[it.key] ?: 0L }, { it.key }))
+            .map { (_, list) -> list.first().section.value to list }
+    }
+
     /** Ticked, most recently ticked first. */
     fun picked(): List<Entry> = active().filter { it.checked.value }.sortedByDescending { it.checked.stamp }
 }
 
-data class Item(val name: String, val category: String, val quantity: String = "", val uses: Int = 1)
+data class Item(val name: String, val category: String, val quantity: String = "", val uses: Int = 1, val section: String = "")
+
+/** An entry about to be written: what a template, a selection of items or an imported file holds. */
+data class Draft(val name: String, val quantity: String = "", val section: String = "")
+
+/** How one phone displays one list or template. */
+enum class Sort { SECTION, SECTION_AZ, ADDED, AZ }
 
 data class Category(val id: String, val name: String)
 

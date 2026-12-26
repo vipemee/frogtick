@@ -1,6 +1,9 @@
 # FrogTick - what's new
 
 ## 0.1.0-beta3 (2026-12-26)
+- A guided tour at the first start (and from Settings): what the app does, the Murena account, privacy, sharing and export, and what each permission is for.
+- Sections in a list or template (aisles such as Bakery, or "Just before leaving"), filled in for the provided templates and remembered per item.
+- Choose how each list or template is sorted: by section, by section then A to Z, order added, or A to Z.
 - Deleted templates and items go to a trash, from where they can be restored (button at the bottom of Templates and Items).
 - Every removal can be undone for a few seconds (6 by default, see Settings).
 

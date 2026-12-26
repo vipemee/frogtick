@@ -3,6 +3,7 @@ package io.github.vipemee.frogtick
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +24,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Doc
 import io.github.vipemee.frogtick.core.Entry
 import io.github.vipemee.frogtick.core.Kind
+import io.github.vipemee.frogtick.core.Sort
+import io.github.vipemee.frogtick.core.Names
+import io.github.vipemee.frogtick.core.Draft
 
 /** One list or template. */
 class DocActivity : AppCompatActivity() {
@@ -127,26 +131,39 @@ class DocActivity : AppCompatActivity() {
         fun put(v: View) = content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         if (d.kind == Kind.TEMPLATE) {
             put(button(getString(R.string.use_template)) {
-                val entries = d.active().sortedBy { it.order }.map { it.name.value to it.quantity.value }
+                val entries = d.active().sortedBy { it.order }.map { Draft(it.name.value, it.quantity.value, it.section.value) }
                 askQuantities(entries) { chosen ->
                     val list = state.book.create(Kind.LIST, d.name.value, d.category.value)
-                    chosen.forEach { state.book.add(list.id, it.first, it.second) }
+                    chosen.forEach { state.book.add(list.id, it.name, it.quantity, it.section) }
+                    state.book.sortOf[d.id]?.let { state.book.sortOf[list.id] = it }
                     state.save()
                     open(this, list.id)
                 }
             })
-            d.active().sortedBy { it.order }.forEach { put(row(d, it, tickable = false)) }
+            arranged(d, d.active().sortedWith(compareBy({ it.order }, { it.id })), tickable = false, ::put)
             return
         }
-        d.toPick().forEach { put(row(d, it, tickable = true)) }
+        arranged(d, d.toPick(), tickable = true, ::put)
         val picked = d.picked()
         if (picked.isNotEmpty()) {
             put(label(getString(R.string.picked), muted = true, size = 13f))
-            picked.forEach { put(row(d, it, tickable = true)) }
+            // Ticked entries: no headers; alphabetical if that is the chosen order, else latest first.
+            val sort = sortOf(d)
+            val shown = if (sort == Sort.AZ || sort == Sort.SECTION_AZ) picked.sortedBy { Names.key(it.name.value) } else picked
+            shown.forEach { put(row(d, it, tickable = true)) }
             put(button(getString(R.string.untick_all), outlined = true) {
                 state.book.untickAll(d.id)
                 state.save()
             })
+        }
+    }
+
+    private fun sortOf(d: Doc) = state.book.sortOf[d.id] ?: Sort.SECTION
+
+    private fun arranged(d: Doc, entries: List<Entry>, tickable: Boolean, put: (View) -> Unit) {
+        for ((header, list) in d.arrange(entries, sortOf(d))) {
+            if (header.isNotEmpty()) put(label(header, size = 14f).apply { setTypeface(typeface, Typeface.BOLD) })
+            list.forEach { put(row(d, it, tickable)) }
         }
     }
 
@@ -179,11 +196,13 @@ class DocActivity : AppCompatActivity() {
     private fun edit(d: Doc, e: Entry) {
         val name = input(getString(R.string.name), e.name.value)
         val quantity = input(getString(R.string.quantity), e.quantity.value)
+        val section = sectionInput(d.category.value, e.section.value)
         MaterialAlertDialogBuilder(this)
-            .setView(padded(name, quantity))
+            .setView(padded(name, quantity, section))
             .setPositiveButton(R.string.save) { _, _ ->
                 if (name.text.toString().trim() != e.name.value) state.book.setName(d.id, e.id, name.text.toString())
                 if (quantity.text.toString().trim() != e.quantity.value) state.book.setQuantity(d.id, e.id, quantity.text.toString())
+                if (section.text.toString().trim() != e.section.value) state.book.setSection(d.id, e.id, section.text.toString())
                 state.save()
             }
             .setNeutralButton(R.string.remove) { _, _ ->
@@ -198,6 +217,7 @@ class DocActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val d = doc ?: return false
+        menu.add(0, SORT, 0, R.string.sort)
         menu.add(0, RENAME, 0, R.string.rename)
         if (d.kind == Kind.LIST) menu.add(0, TEMPLATE, 1, R.string.save_as_template)
         menu.add(0, SHARE, 2, if (state.book.groupOf.containsKey(d.id)) R.string.stop_sharing else R.string.share_with)
@@ -209,6 +229,13 @@ class DocActivity : AppCompatActivity() {
         val d = doc ?: return super.onOptionsItemSelected(item)
         val book = state.book
         when (item.itemId) {
+            SORT -> {
+                val labels = listOf(R.string.sort_section, R.string.sort_section_az, R.string.sort_added, R.string.sort_az).map { getString(it) }
+                choose(getString(R.string.sort), labels) {
+                    book.sortOf[d.id] = Sort.entries[it]
+                    state.save()
+                }
+            }
             RENAME -> ask(getString(R.string.rename), getString(R.string.name), d.name.value) {
                 book.rename(d.id, it)
                 state.save()
@@ -275,6 +302,7 @@ class DocActivity : AppCompatActivity() {
         private const val TEMPLATE = 2
         private const val SHARE = 3
         private const val DELETE = 4
+        private const val SORT = 5
 
         fun open(context: Context, id: String) =
             context.startActivity(Intent(context, DocActivity::class.java).putExtra(EXTRA_DOC, id))

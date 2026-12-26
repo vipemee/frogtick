@@ -8,6 +8,8 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -22,6 +24,10 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import io.github.vipemee.frogtick.core.Category
+import io.github.vipemee.frogtick.core.Sections
+import io.github.vipemee.frogtick.core.Provided
+import io.github.vipemee.frogtick.core.Names
+import io.github.vipemee.frogtick.core.Draft
 
 fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -167,13 +173,13 @@ fun Context.ask(
  * Before a list is made from known entries (name to quantity): each quantity can be given or changed,
  * none has to be. Nothing is asked when there are no entries.
  */
-fun Context.askQuantities(entries: List<Pair<String, String>>, onDone: (List<Pair<String, String>>) -> Unit) {
+fun Context.askQuantities(entries: List<Draft>, onDone: (List<Draft>) -> Unit) {
     if (entries.isEmpty()) return onDone(entries)
     val column = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(24), dp(8), dp(24), 0)
     }
-    val fields = entries.map { (name, quantity) ->
+    val fields = entries.map { (name, quantity, _) ->
         val field = input(getString(R.string.quantity_short), quantity, InputType.TYPE_CLASS_TEXT)
         field.contentDescription = getString(R.string.quantity_of, name)
         val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -185,9 +191,29 @@ fun Context.askQuantities(entries: List<Pair<String, String>>, onDone: (List<Pai
     MaterialAlertDialogBuilder(this).setTitle(R.string.quantities_title)
         .setView(ScrollView(this).apply { addView(column) })
         .setPositiveButton(R.string.create) { _, _ ->
-            onDone(entries.mapIndexed { i, (name, _) -> name to fields[i].text.toString().trim() })
+            onDone(entries.mapIndexed { i, e -> e.copy(quantity = fields[i].text.toString().trim()) })
         }
         .setNegativeButton(R.string.cancel, null).show()
+}
+
+/** A section field that proposes the sections already used in this category, and the usual ones. */
+fun Context.sectionInput(category: String, value: String = ""): AutoCompleteTextView {
+    val book = state.book
+    val used = book.docs.values.filter { !it.deleted.value && it.category.value == category }
+        .flatMap { d -> d.active().map { it.section.value } } + book.items.values.filter { it.category == category }.map { it.section }
+    val usual = Provided.templates.filter { it.category == category }.flatMap { t -> t.sections.map { it.label(language) } }
+    val choices = (used + usual).filter { it.isNotBlank() }.distinctBy { Names.key(it) }.sortedBy { Sections.rank(Names.key(it)) }
+    return AutoCompleteTextView(this).apply {
+        hint = getString(R.string.section)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        setSingleLine()
+        setText(value)
+        threshold = 0
+        // The whole list opens on a tap, not only words that start like what is there.
+        setAdapter(ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, choices))
+        setOnClickListener { showDropDown() }
+        setOnFocusChangeListener { _, focused -> if (focused && text.isEmpty() && isAttachedToWindow) showDropDown() }
+    }
 }
 
 fun Context.choose(title: String, choices: List<String>, onChoice: (Int) -> Unit) {

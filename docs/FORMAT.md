@@ -20,6 +20,7 @@ Type: items
 ```
 
 - One `#` heading per template.
+- A `##` heading under it is a section; lines before the first `##` have none.
 - `Category:` is Shopping, Travel, Sport, Other or your own name (`Catégorie:` and the French names are read too). Without it: Other.
 - A quantity follows ` × ` (space, multiplication sign, space).
 - `Type: items` marks a section that fills the item library instead of making a template.
@@ -29,7 +30,8 @@ Type: items
 - Any bullet (`-`, `*`, `+`, `•`), numbered or checkbox list is read; ticks are ignored.
 - A file without any list is read as one item per line.
 - Without a heading, the template takes the file name.
-- Each heading that has entries becomes its own template, sub-headings included.
+- Each first-level heading that has entries becomes its own template; its sub-headings become sections.
+- A file that only has lower-level headings gives one template per heading.
 - When a file has lists, other text is ignored.
 
 ## What import does
