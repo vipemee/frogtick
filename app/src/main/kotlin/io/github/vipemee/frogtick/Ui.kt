@@ -3,6 +3,7 @@ package io.github.vipemee.frogtick
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -19,6 +20,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import io.github.vipemee.frogtick.core.Category
 
 fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -26,12 +28,14 @@ fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 fun Context.color(id: Int) = ContextCompat.getColor(this, id)
 
 /** A screen: HopMap's dark top bar, a scrolling column, and optionally something pinned below. */
-class Page(val activity: AppCompatActivity, title: String, back: Boolean, bottom: View? = null) {
+class Page(val activity: AppCompatActivity, title: String, back: Boolean, private val bottom: View? = null) {
     val bar = Toolbar(activity)
     val column = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(24))
     }
+
+    private val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
 
     init {
         bar.setBackgroundColor(activity.color(R.color.hm_topbar))
@@ -41,7 +45,6 @@ class Page(val activity: AppCompatActivity, title: String, back: Boolean, bottom
         activity.supportActionBar?.setDisplayHomeAsUpEnabled(back)
         bar.navigationIcon?.setTint(activity.color(R.color.hm_on_topbar))
         bar.setNavigationOnClickListener { activity.finish() }
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
         root.addView(ScrollView(activity).apply { addView(column) }, LinearLayout.LayoutParams(-1, 0, 1f))
         bottom?.let { root.addView(it) }
@@ -55,6 +58,23 @@ class Page(val activity: AppCompatActivity, title: String, back: Boolean, bottom
     }
 
     fun clear() = column.removeAllViews()
+
+    /** The "Undo" bar for the last removal, for the time it has left. */
+    fun showUndo() {
+        val state = activity.state
+        val undo = state.undo ?: return
+        val left = (undo.until - SystemClock.elapsedRealtime()).toInt()
+        if (left <= 0) return
+        val bar = Snackbar.make(root, undo.message, Snackbar.LENGTH_LONG).setDuration(left)
+        bar.setAction(R.string.undo) {
+            if (state.undo !== undo) return@setAction
+            state.undo = null
+            undo.action()
+            state.save()
+        }
+        bottom?.let { bar.anchorView = it }
+        bar.show()
+    }
 
     fun add(view: View, top: Int = 0) {
         val p = LinearLayout.LayoutParams(-1, -2)

@@ -84,6 +84,11 @@ class DocActivity : AppCompatActivity() {
         timer.post(tick)
     }
 
+    override fun onResume() {
+        super.onResume()
+        page.showUndo()
+    }
+
     override fun onStop() {
         state.unlisten(redraw)
         timer.removeCallbacks(tick)
@@ -183,7 +188,9 @@ class DocActivity : AppCompatActivity() {
             }
             .setNeutralButton(R.string.remove) { _, _ ->
                 state.book.remove(d.id, e.id)
+                state.offerUndo(getString(R.string.removed, e.name.value)) { state.book.restoreEntry(d.id, e.id) }
                 state.save()
+                page.showUndo()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -215,11 +222,21 @@ class DocActivity : AppCompatActivity() {
             SHARE -> share(d)
             DELETE -> {
                 val shared = book.groupOf.containsKey(d.id)
-                val message = getString(if (shared) R.string.delete_shared_text else R.string.delete_text, d.name.value)
-                confirm(message, getString(R.string.delete)) {
+                fun delete() {
                     book.delete(d.id)
+                    // Offered on the screen we return to.
+                    state.offerUndo(getString(R.string.deleted, d.name.value)) {
+                        state.book.restore(d.id)
+                        if (shared) state.sync()
+                    }
                     state.save()
                     if (shared) state.sync()
+                }
+                // A private template goes to the trash: nothing to confirm.
+                when {
+                    shared -> confirm(getString(R.string.delete_shared_text, d.name.value), getString(R.string.delete)) { delete() }
+                    d.kind == Kind.LIST -> confirm(getString(R.string.delete_text, d.name.value), getString(R.string.delete)) { delete() }
+                    else -> delete()
                 }
             }
             else -> return super.onOptionsItemSelected(item)

@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Codec
@@ -79,6 +80,15 @@ class State(private val context: Context) {
     val notices = ArrayList<String>()
 
     private val listeners = LinkedHashSet<() -> Unit>()
+
+    /** The last removal, offered for cancelling on whichever screen shows until [Undo.until]. */
+    class Undo(val message: String, val until: Long, val action: () -> Unit)
+
+    var undo: Undo? = null
+
+    fun offerUndo(message: String, action: () -> Unit) {
+        undo = Undo(message, SystemClock.elapsedRealtime() + Setting.UNDO_S.get(context) * 1000L, action)
+    }
 
     init {
         groupsFile.read()?.let { text ->

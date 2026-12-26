@@ -65,6 +65,11 @@ class MainActivity : AppCompatActivity() {
         state.sync()
     }
 
+    override fun onResume() {
+        super.onResume()
+        page.showUndo()
+    }
+
     override fun onStop() {
         state.unlisten(redraw)
         super.onStop()
@@ -120,6 +125,7 @@ class MainActivity : AppCompatActivity() {
             page.add(card(d.name.value, "${categoryName(d.category.value)} · $who · $count", onClick = { DocActivity.open(this, d.id) }))
         }
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
+        if (kind == Kind.TEMPLATE) trashButton()
     }
 
     /** With [picked], the new list or template holds those items; else it may start from a template. */
@@ -134,7 +140,7 @@ class MainActivity : AppCompatActivity() {
         )
         val newCategory = input(getString(R.string.new_category))
         // Items may come from several categories: propose the most frequent one.
-        picked?.groupingBy { it.category }?.eachCount()?.maxByOrNull { it.value }?.let { most ->
+        picked?.groupBy { it.category }?.maxByOrNull { it.value.size }?.let { most ->
             category.setSelection(categories.indexOfFirst { it.id == most.key }.coerceAtLeast(0))
         }
         val from = Spinner(this)
@@ -202,6 +208,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        trashButton()
+    }
+
+    private fun trashButton() {
+        val count = state.book.trashedTemplates().size + state.book.itemTrash.size
+        if (count > 0) page.button(getString(R.string.trash_count, count), outlined = true) {
+            startActivity(Intent(this, TrashActivity::class.java))
+        }
     }
 
     private fun itemRow(key: String, item: Item): View {
@@ -219,10 +233,10 @@ class MainActivity : AppCompatActivity() {
             minHeight = dp(48)
             contentDescription = getString(R.string.delete_text, item.name)
             setOnClickListener {
-                confirm(getString(R.string.delete_text, item.name), getString(R.string.delete)) {
-                    state.book.forget(item)
-                    state.save()
-                }
+                val removed = state.book.forget(item)
+                state.offerUndo(getString(R.string.deleted, item.name)) { state.book.restoreItem(removed) }
+                state.save()
+                page.showUndo()
             }
         }
         return card(item.name, item.quantity, box, delete) { box.performClick() }

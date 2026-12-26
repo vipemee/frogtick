@@ -54,7 +54,12 @@ object Backup {
     /** Adds the lists, templates and items of [from]; what exists on both sides is merged. New lists are private. */
     fun restore(into: Book, from: Book) {
         from.categories.values.forEach { into.categories.putIfAbsent(it.id, it) }
-        from.items.forEach { (k, v) -> into.items.putIfAbsent(k, v) }
+        from.items.forEach { (k, v) ->
+            into.itemTrash.remove(k)
+            into.items.putIfAbsent(k, v)
+        }
+        from.itemTrash.forEach { (k, v) -> if (k !in into.items) into.itemTrash.putIfAbsent(k, v) }
+        into.purged.addAll(from.purged)
         from.docs.values.forEach { d -> into.docs[d.id] = into.docs[d.id]?.merge(d) ?: d }
         into.clock = maxOf(into.clock, from.clock)
     }

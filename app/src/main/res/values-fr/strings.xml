@@ -112,4 +112,15 @@
     <string name="quantity_short">Qté</string>
     <string name="quantities_title">Quantités (facultatif)</string>
     <string name="quantity_of">Quantité de %1$s</string>
+    <string name="undo">Annuler</string>
+    <string name="deleted">« %1$s » supprimé</string>
+    <string name="removed">« %1$s » retiré</string>
+    <string name="trash">Corbeille</string>
+    <string name="trash_count">Corbeille (%1$d)</string>
+    <string name="trash_empty">La corbeille est vide.</string>
+    <string name="restore">Restaurer</string>
+    <string name="restore_named">Restaurer %1$s</string>
+    <string name="empty_trash">Vider la corbeille</string>
+    <string name="empty_trash_text">Supprimer définitivement tout le contenu de la corbeille ?</string>
+    <string name="set_undo">Délai pour annuler une suppression (secondes)</string>
 </resources>

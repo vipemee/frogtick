@@ -38,14 +38,23 @@ object Codec {
         )
     }
 
+    private fun items(items: Collection<Item>) = JSONArray().also { a ->
+        items.forEach {
+            a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity).put("uses", it.uses))
+        }
+    }
+
+    private fun read(a: JSONArray, into: MutableMap<String, Item>) = a.objects().forEach {
+        val item = Item(it.getString("name"), it.getString("category"), it.getString("quantity"), it.getInt("uses"))
+        into[item.category + "\n" + Names.key(item.name)] = item
+    }
+
     fun book(b: Book): String = JSONObject()
         .put("v", 1).put("memberId", b.memberId).put("clock", b.clock)
         .put("docs", JSONArray().also { a -> b.docs.values.forEach { a.put(doc(it)) } })
-        .put("items", JSONArray().also { a ->
-            b.items.values.forEach {
-                a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity).put("uses", it.uses))
-            }
-        })
+        .put("items", items(b.items.values))
+        .put("itemTrash", items(b.itemTrash.values))
+        .put("purged", JSONArray(b.purged.sorted()))
         .put("categories", JSONArray().also { a ->
             b.categories.values.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name)) }
         })
@@ -61,10 +70,9 @@ object Codec {
             b.categories[it.getString("id")] = Category(it.getString("id"), it.getString("name"))
         }
         o.getJSONArray("docs").objects().map { doc(it) }.forEach { b.docs[it.id] = it }
-        o.getJSONArray("items").objects().forEach {
-            val item = Item(it.getString("name"), it.getString("category"), it.getString("quantity"), it.getInt("uses"))
-            b.items[item.category + "\n" + Names.key(item.name)] = item
-        }
+        read(o.getJSONArray("items"), b.items)
+        o.optJSONArray("itemTrash")?.let { read(it, b.itemTrash) }
+        o.optJSONArray("purged")?.let { a -> (0 until a.length()).forEach { b.purged.add(a.getString(it)) } }
         val g = o.getJSONObject("groupOf")
         g.keys().forEach { b.groupOf[it] = g.getString(it) }
         return b

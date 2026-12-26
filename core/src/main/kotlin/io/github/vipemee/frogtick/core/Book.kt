@@ -11,6 +11,12 @@ class Book(
     val docs = LinkedHashMap<String, Doc>()
     val items = LinkedHashMap<String, Item>()
     val categories = LinkedHashMap<String, Category>()
+
+    /** Deleted items, kept until restored or the trash is emptied. Same keys as [items]. */
+    val itemTrash = LinkedHashMap<String, Item>()
+
+    /** Deleted documents no longer offered in the trash. The deletion marker itself stays, for sync. */
+    val purged = HashSet<String>()
     val groupOf = HashMap<String, String>()
     var clock = 0L
 
@@ -59,6 +65,19 @@ class Book(
 
     fun delete(docId: String) = update(docId) { it.copy(deleted = reg(true)) }
 
+    fun restore(docId: String) {
+        purged.remove(docId)
+        update(docId) { it.copy(deleted = reg(false)) }
+    }
+
+    fun trashedTemplates(): List<Doc> =
+        docs.values.filter { it.kind == Kind.TEMPLATE && it.deleted.value && it.id !in purged }
+
+    fun emptyTrash() {
+        purged.addAll(trashedTemplates().map { it.id })
+        itemTrash.clear()
+    }
+
     fun visible(kind: Kind): List<Doc> = docs.values.filter { it.kind == kind && !it.deleted.value }
 
     // ── provided templates ─────────────────────────────────────────────────
@@ -77,6 +96,7 @@ class Book(
     /** Puts the provided templates back as they were, undoing changes, renaming and deletion. */
     fun restoreProvided(lang: String) {
         Provided.templates.forEach { t ->
+            purged.remove(t.id)
             val fresh = provided(t, lang, ::tick)
             val extra = docs[t.id]?.entries.orEmpty()
                 .filterKeys { it !in fresh.entries }
@@ -136,6 +156,8 @@ class Book(
 
     fun remove(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(true)) }
 
+    fun restoreEntry(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(false)) }
+
     fun untickAll(docId: String) =
         docs.getValue(docId).picked().forEach { setChecked(docId, it.id, false) }
 
@@ -156,13 +178,22 @@ class Book(
     fun remember(name: String, category: String, quantity: String) {
         if (Names.key(name).isEmpty()) return
         val k = itemKey(category, name)
-        val old = items[k]
+        // Using a deleted item again brings it back.
+        val old = items[k] ?: itemTrash[k]
+        itemTrash.remove(k)
         items[k] = if (old == null) Item(name.trim(), category, quantity.trim())
         else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity })
     }
 
-    fun forget(item: Item) {
-        items.remove(itemKey(item.category, item.name))
+    /** Moves an item to the trash; returns its key, for [restoreItem]. */
+    fun forget(item: Item): String {
+        val k = itemKey(item.category, item.name)
+        items.remove(k)?.let { itemTrash[k] = it }
+        return k
+    }
+
+    fun restoreItem(key: String) {
+        itemTrash.remove(key)?.let { items[key] = it }
     }
 
     /** Items of the SAME category whose name (or one of its words) starts with [typed]; most used first. */
@@ -196,7 +227,8 @@ class Book(
         val cat = merged.category.value
         if (cat !in categories) categories[cat] = Category(cat, merged.categoryName.value)
         merged.active().forEach {
-            if (itemKey(cat, it.name.value) !in items) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value)
+            val k = itemKey(cat, it.name.value)
+            if (k !in items && k !in itemTrash) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value)
         }
         if (merged.unshared.value) groupOf.remove(merged.id)
         return true
@@ -212,6 +244,7 @@ class Book(
             id = newId()
             docs[id] = docs.getValue(docId).copy(id = id)
             delete(docId)
+            purged.add(docId) // replaced by the copy, not something the user threw away
         }
         update(id) { it.copy(unshared = reg(false)) }
         groupOf[id] = groupId

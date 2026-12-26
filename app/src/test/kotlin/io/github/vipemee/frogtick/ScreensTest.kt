@@ -197,6 +197,37 @@ class ScreensTest {
         assertEquals("", fields[1].text.toString())
     }
 
+    private fun idle() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+    private fun itemsTab(): View {
+        val root = open<MainActivity>().window.decorView
+        all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 103
+        return root
+    }
+
+    @Test fun deletingAnItemCanBeUndone() {
+        app.state.book.remember("Socks", "travel", "")
+        val root = itemsTab()
+        all(root, TextView::class.java).single { it.text.toString() == "✕" }.performClick()
+        idle()
+        assertTrue(app.state.book.items.isEmpty())
+        assertTrue("Trash (1)" in texts(root))
+        all(root, TextView::class.java).single { it.text.toString() == "Undo" }.performClick()
+        idle()
+        assertEquals("Socks", app.state.book.items.values.single().name)
+        assertTrue(app.state.book.itemTrash.isEmpty())
+    }
+
+    @Test fun theTrashRestoresATemplate() {
+        val template = app.state.book.create(Kind.TEMPLATE, "Camp", "travel")
+        app.state.book.delete(template.id)
+        app.state.save()
+        val root = open<TrashActivity>().window.decorView
+        all(root, TextView::class.java).single { it.contentDescription == "Restore Camp" }.performClick()
+        assertTrue(app.state.book.trashedTemplates().isEmpty())
+        assertTrue("The trash is empty." in texts(root))
+    }
+
     @Test fun groupsScreenAsksToSignIn() {
         assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
     }

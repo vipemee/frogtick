@@ -112,4 +112,15 @@
     <string name="quantity_short">Qty</string>
     <string name="quantities_title">Quantities (optional)</string>
     <string name="quantity_of">Quantity of %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="deleted">“%1$s” deleted</string>
+    <string name="removed">“%1$s” removed</string>
+    <string name="trash">Trash</string>
+    <string name="trash_count">Trash (%1$d)</string>
+    <string name="trash_empty">The trash is empty.</string>
+    <string name="restore">Restore</string>
+    <string name="restore_named">Restore %1$s</string>
+    <string name="empty_trash">Empty the trash</string>
+    <string name="empty_trash_text">Delete everything in the trash for good?</string>
+    <string name="set_undo">Time to undo a removal (seconds)</string>
 </resources>

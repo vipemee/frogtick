@@ -1,5 +1,9 @@
 # FrogTick - what's new
 
+## 0.1.0-beta3 (2026-12-26)
+- Deleted templates and items go to a trash, from where they can be restored (button at the bottom of Templates and Items).
+- Every removal can be undone for a few seconds (6 by default, see Settings).
+
 ## 0.1.0-beta2 (2026-12-26)
 - The provided templates (travel, weekly shopping, sport bag) can now be edited, renamed and deleted.
 - Settings, "Restore the provided templates" brings the originals back.
