@@ -6,7 +6,7 @@
 
 ## Try the first build (0.1.0-beta1-dev1, a test build signed with the PC's debug key)
 
-The file is `app/build/outputs/apk/debug/app-debug.apk`. It has never run on a phone. Replacing it later with a published beta means removing it first, which erases its data: use Settings, Export if you want to keep it.
+The file is `C:\\data\\vincent\\github\\frogtick\\FrogTick-0.1.0-beta1-dev1.apk`. It has never run on a phone. Replacing it later with a published beta means removing it first, which erases its data: use Settings, Export if you want to keep it.
 
 - [ ] **ft4** Install on the beta phone. Without signing in: make a shopping list, add items, tick and untick, save it as a template, use a provided template, close the app and reopen it.
 - [ ] **ft5** Settings, Export, then Import the file again. Look at the app in French and in the dark theme.
