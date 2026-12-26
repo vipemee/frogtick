@@ -1,0 +1,195 @@
+package io.github.vipemee.frogtick.core
+
+import java.security.MessageDigest
+import java.util.UUID
+
+/** Everything one phone holds. [groupOf] (document to group) never leaves the phone. */
+class Book(
+    var memberId: String = newId(),
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    val docs = LinkedHashMap<String, Doc>()
+    val items = LinkedHashMap<String, Item>()
+    val categories = LinkedHashMap<String, Category>()
+    val groupOf = HashMap<String, String>()
+    var clock = 0L
+
+    init {
+        BUILT_IN.forEach { categories[it] = Category(it, it) }
+    }
+
+    fun tick(): Stamp {
+        clock = maxOf(now(), clock + 1)
+        return Stamp(clock, memberId)
+    }
+
+    private fun <T> reg(value: T) = Reg(value, tick())
+
+    fun addCategory(name: String): Category {
+        val key = Names.key(name)
+        require(key.isNotEmpty())
+        categories.values.firstOrNull { Names.key(it.name) == key }?.let { return it }
+        return Category("c:$key", name.trim()).also { categories[it.id] = it }
+    }
+
+    // ── lists and templates ────────────────────────────────────────────────
+
+    fun create(kind: Kind, name: String, category: String, from: Doc? = null): Doc {
+        require(name.isNotBlank())
+        val doc = Doc(
+            id = newId(), kind = kind, name = reg(name.trim()), category = reg(category),
+            categoryName = reg(categories[category]?.name ?: category),
+            deleted = reg(false), unshared = reg(false),
+        )
+        docs[doc.id] = doc
+        from?.active()?.sortedBy { it.order }?.forEach { add(doc.id, it.name.value, it.quantity.value) }
+        return docs.getValue(doc.id)
+    }
+
+    /** A copy as a template, without the ticks. */
+    fun saveAsTemplate(docId: String, name: String): Doc {
+        val d = docs.getValue(docId)
+        return create(Kind.TEMPLATE, name, d.category.value, d)
+    }
+
+    fun rename(docId: String, name: String) {
+        if (name.isBlank()) return
+        update(docId) { it.copy(name = reg(name.trim())) }
+    }
+
+    fun delete(docId: String) = update(docId) { it.copy(deleted = reg(true)) }
+
+    fun visible(kind: Kind): List<Doc> = docs.values.filter { it.kind == kind && !it.deleted.value }
+
+    // ── entries ────────────────────────────────────────────────────────────
+
+    /** Adds [name]; the same name added on two phones becomes one entry. Also feeds the item library. */
+    fun add(docId: String, name: String, quantity: String = ""): Entry? {
+        val clean = name.trim()
+        if (clean.isEmpty()) return null
+        val doc = docs.getValue(docId)
+        val key = Names.key(clean)
+        val same = doc.active().firstOrNull { Names.key(it.name.value) == key }
+        remember(clean, doc.category.value, quantity)
+        if (same != null) {
+            // Already there: adding it again means it is wanted again.
+            if (same.checked.value) setChecked(docId, same.id, false)
+            if (quantity.isNotBlank()) setQuantity(docId, same.id, quantity)
+            return docs.getValue(docId).entries.getValue(same.id)
+        }
+        var id = entryId(docId, key)
+        val old = doc.entries[id]
+        if (old != null && Names.key(old.name.value) != key) id = newId() // that slot was renamed
+        val previous = doc.entries[id]
+        val entry = Entry(
+            id = id, order = previous?.order ?: tick().at, name = reg(clean), quantity = reg(quantity.trim()),
+            checked = reg(false), removed = reg(false), actor = reg(memberId),
+        )
+        update(docId) { it.copy(entries = it.entries + (id to entry)) }
+        return entry
+    }
+
+    fun setChecked(docId: String, entryId: String, checked: Boolean) =
+        entry(docId, entryId) { it.copy(checked = reg(checked), actor = reg(memberId)) }
+
+    fun setName(docId: String, entryId: String, name: String) {
+        if (name.isBlank()) return
+        entry(docId, entryId) { it.copy(name = reg(name.trim())) }
+        remember(name.trim(), docs.getValue(docId).category.value, "")
+    }
+
+    fun setQuantity(docId: String, entryId: String, quantity: String) =
+        entry(docId, entryId) { it.copy(quantity = reg(quantity.trim())) }
+
+    fun remove(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(true)) }
+
+    fun untickAll(docId: String) =
+        docs.getValue(docId).picked().forEach { setChecked(docId, it.id, false) }
+
+    private fun entry(docId: String, entryId: String, change: (Entry) -> Entry) =
+        update(docId) { d ->
+            val e = d.entries[entryId] ?: return@update d
+            d.copy(entries = d.entries + (entryId to change(e)))
+        }
+
+    private fun update(docId: String, change: (Doc) -> Doc) {
+        docs[docId] = change(docs.getValue(docId))
+    }
+
+    // ── item library ───────────────────────────────────────────────────────
+
+    private fun itemKey(category: String, name: String) = category + "\n" + Names.key(name)
+
+    fun remember(name: String, category: String, quantity: String) {
+        if (Names.key(name).isEmpty()) return
+        val k = itemKey(category, name)
+        val old = items[k]
+        items[k] = if (old == null) Item(name.trim(), category, quantity.trim())
+        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity })
+    }
+
+    fun forget(item: Item) {
+        items.remove(itemKey(item.category, item.name))
+    }
+
+    /** Items of the SAME category whose name (or one of its words) starts with [typed]; most used first. */
+    fun suggestions(category: String, typed: String, limit: Int): List<Item> {
+        val t = Names.key(typed)
+        if (t.isEmpty()) return emptyList()
+        return items.values.filter { it.category == category }
+            .filter { i -> Names.key(i.name).let { k -> k.startsWith(t) || k.split(' ').any { w -> w.startsWith(t) } } }
+            .sortedWith(compareByDescending<Item> { it.uses }.thenBy { Names.key(it.name) })
+            .take(limit)
+    }
+
+    // ── merging what others wrote ──────────────────────────────────────────
+
+    /** Merges a copy received from [groupId]. Returns true when something changed here. */
+    fun receive(remote: Doc, groupId: String): Boolean {
+        val local = docs[remote.id]
+        // A document already private, or shared with another group, is never overwritten.
+        if (local != null && groupOf[remote.id] != groupId) return false
+        if (local == null && (remote.unshared.value || remote.deleted.value)) return false
+        val merged = local?.merge(remote) ?: remote
+        val stamps = listOf(merged.name.stamp, merged.category.stamp) +
+            merged.entries.values.flatMap { listOf(it.name.stamp, it.quantity.stamp, it.checked.stamp, it.removed.stamp) }
+        clock = maxOf(clock, stamps.maxOf { it.at })
+        if (merged == local) return false
+        docs[merged.id] = merged
+        groupOf[merged.id] = groupId
+        val cat = merged.category.value
+        if (cat !in categories) categories[cat] = Category(cat, merged.categoryName.value)
+        merged.active().forEach {
+            if (itemKey(cat, it.name.value) !in items) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value)
+        }
+        if (merged.unshared.value) groupOf.remove(merged.id)
+        return true
+    }
+
+    fun share(docId: String, groupId: String) {
+        update(docId) { it.copy(unshared = reg(false)) }
+        groupOf[docId] = groupId
+    }
+
+    /** Marks the shared copy as withdrawn; the next sync uploads it once and makes it private. */
+    fun withdraw(docId: String) = update(docId) { it.copy(unshared = reg(true)) }
+
+    fun makePrivate(docId: String) {
+        groupOf.remove(docId)
+    }
+
+    /** Leaving a group keeps the copies, private. */
+    fun leaveGroup(groupId: String) {
+        groupOf.entries.removeAll { it.value == groupId }
+    }
+
+    companion object {
+        val BUILT_IN = listOf("shopping", "travel", "sport", "other")
+
+        fun newId(): String = UUID.randomUUID().toString().replace("-", "")
+
+        private fun entryId(docId: String, nameKey: String): String =
+            MessageDigest.getInstance("SHA-256").digest("$docId\n$nameKey".toByteArray())
+                .take(16).joinToString("") { "%02x".format(it) }
+    }
+}

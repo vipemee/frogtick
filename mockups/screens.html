@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrogTick screen mock-ups</title>
+<style>
+:root{--bg:#eef3ea;--surf:#fff;--var:#e4f0e0;--ink:#223a2c;--muted:#5d7466;--line:#d3e0cc;--pri:#247a4c;--onpri:#fff;--cont:#cfe9d6;--oncont:#10281a;--top:#173324;--ontop:#e6f0e4}
+body.dark{--bg:#10281a;--surf:#173324;--var:#1f4331;--ink:#e6f0e4;--muted:#9fb8a8;--line:#2f5a43;--pri:#5fae7a;--onpri:#10281a;--cont:#1f4331;--oncont:#cfe9d6;--top:#10281a}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#dfe7da;font:14px/1.35 system-ui,sans-serif;color:#223a2c}
+body.dark{background:#08150d;color:#e6f0e4}
+h1{margin:0 0 4px;font-size:22px}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+figure{margin:0;width:300px}
+figcaption{margin-top:8px;max-width:300px}
+.phone{width:300px;height:600px;border:8px solid #111;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+.top{background:var(--top);color:var(--ontop);padding:14px 14px;display:flex;gap:12px;align-items:center;font-size:18px}
+.top b{flex:1;font-weight:500}
+.body{flex:1;overflow:auto;padding:12px}
+.card,.row{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px}
+.row span.n{flex:1}
+.muted{color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:4px 10px;background:var(--surf);font-size:13px}
+.chip.on{background:var(--cont);color:var(--oncont);border-color:var(--pri)}
+.box{width:22px;height:22px;flex:none;border:2px solid var(--pri);border-radius:6px;display:grid;place-items:center;background:none;color:var(--onpri);padding:0;cursor:pointer;font-size:15px}
+.row.done{opacity:.55}.row.done .n{text-decoration:line-through}.row.done .box{background:var(--pri)}
+.field{border:1px solid var(--pri);border-radius:10px;background:var(--surf);padding:10px 12px;margin-bottom:8px}
+.btn{display:block;text-align:center;background:var(--pri);color:var(--onpri);border-radius:22px;padding:10px;margin-top:10px}
+.btn.line{background:none;color:var(--pri);border:1px solid var(--pri)}
+.bar{display:flex;border-top:1px solid var(--line);background:var(--surf)}
+.bar div{flex:1;text-align:center;padding:12px 0;color:var(--muted)}
+.bar div.on{color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--pri)}
+h3{font-size:13px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+svg.a{flex:none}
+.toggle{margin-top:8px;padding:6px 14px;border-radius:20px;border:1px solid #247a4c;background:#247a4c;color:#fff;cursor:pointer}
+.code{font:18px ui-monospace,monospace;letter-spacing:2px;text-align:center}
+</style></head><body>
+<h1>FrogTick: screen mock-ups</h1>
+<div>Draft of 2026-12-26, HopMap "Pond" colours. Names and numbers are invented. On screen 2, tap a box.</div>
+<button class="toggle" onclick="document.body.classList.toggle('dark')">Light / dark</button>
+
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="frog" viewBox="-18 -14 36 32"><g fill="#3cb371" stroke="#1d6b42" stroke-width="2"><ellipse cy="4" rx="14" ry="9"/><circle cx="-7" cy="-6" r="5"/><circle cx="7" cy="-6" r="5"/></g><g fill="#fff"><circle cx="-7" cy="-7" r="2"/><circle cx="7" cy="-7" r="2"/></g><g fill="#111"><circle cx="-7" cy="-7" r="1"/><circle cx="7" cy="-7" r="1"/></g></symbol>
+  <symbol id="toad" viewBox="-18 -14 36 32"><g fill="#d99a2b" stroke="#8a5a07" stroke-width="2"><ellipse cy="5" rx="16" ry="9"/><circle cx="-9" cy="-2" r="4.5"/><circle cx="9" cy="-2" r="4.5"/></g><g fill="#111"><circle cx="-9" cy="-3" r="1.5"/><circle cx="9" cy="-3" r="1.5"/></g></symbol>
+  <symbol id="group" viewBox="0 0 24 24"><path fill="currentColor" d="M16,11c1.66,0 3,-1.34 3,-3s-1.34,-3 -3,-3 -3,1.34 -3,3 1.34,3 3,3zM8,11c1.66,0 3,-1.34 3,-3S9.66,5 8,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5V19h14v-2.5C15,14.17 10.33,13 8,13zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45V19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><path fill="currentColor" d="M12,12a4,4 0 1,0 0,-8 4,4 0 0,0 0,8zM4,20v-2c0,-2.66 5.33,-4 8,-4s8,1.34 8,4v2z"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap">
+
+<figure><div class="phone">
+ <div class="top"><svg class="a" width="28" height="25"><use href="#frog"/></svg><b>FrogTick</b><svg class="a" width="22" height="22"><use href="#group"/></svg><svg class="a" width="22" height="22"><use href="#person"/></svg></div>
+ <div class="body">
+  <div class="card"><b>Weekly shopping</b><div class="muted">Shopping · shared with Family · 1 of 5 ticked</div></div>
+  <div class="card"><b>Week in Brittany</b><div class="muted">Travel · private · 0 of 18 ticked</div></div>
+  <div class="card"><b>Swimming bag</b><div class="muted">Sport · private · all ticked</div></div>
+  <div class="btn">+ New list</div>
+ </div>
+ <div class="bar"><div class="on">Lists</div><div>Templates</div><div>Items</div></div>
+</div><figcaption><b>1. Lists.</b> Each card says its category, who sees it and how far you are.</figcaption></figure>
+
+<figure><div class="phone">
+ <div class="top">←<b>Weekly shopping</b><svg class="a" width="22" height="22"><use href="#group"/></svg>⋮</div>
+ <div class="body" id="list">
+  <div class="field muted">Add an item…</div>
+  <div id="todo">
+   <div class="row"><button class="box" aria-label="Tick Potatoes"></button><span class="n">Potatoes <span class="muted">× 2 kg</span></span><svg class="a" width="22" height="20"><use href="#toad"/></svg></div>
+   <div class="row"><button class="box" aria-label="Tick Milk"></button><span class="n">Milk <span class="muted">× 3</span></span><svg class="a" width="22" height="20"><use href="#frog"/></svg></div>
+   <div class="row"><button class="box" aria-label="Tick Bread"></button><span class="n">Bread</span><svg class="a" width="22" height="20"><use href="#frog"/></svg></div>
+   <div class="row"><button class="box" aria-label="Tick Apples"></button><span class="n">Apples <span class="muted">× 6</span></span><svg class="a" width="22" height="20"><use href="#toad"/></svg></div>
+  </div>
+  <h3>Picked</h3>
+  <div id="done"><div class="row done"><button class="box" aria-label="Untick Coffee">✓</button><span class="n">Coffee</span><svg class="a" width="22" height="20"><use href="#toad"/></svg></div></div>
+  <div class="btn line">Untick all</div>
+ </div>
+</div><figcaption><b>2. A list.</b> Picked entries go down. The animal shows who added or picked it. The ⋮ menu holds "Save as template" and "Share with…".</figcaption></figure>
+
+<figure><div class="phone">
+ <div class="top">←<b>New list</b></div>
+ <div class="body">
+  <div class="field">Week in Brittany</div>
+  <h3>Category</h3><div class="chips"><span class="chip">Shopping</span><span class="chip on">Travel</span><span class="chip">Sport</span><span class="chip">+</span></div>
+  <h3>Start from</h3>
+  <div class="row"><span class="n">Empty list</span>○</div>
+  <div class="row"><span class="n">Travel <span class="muted">provided · 18 items</span></span>●</div>
+  <div class="row"><span class="n">Camping <span class="muted">mine · 25 items</span></span>○</div>
+  <h3>Who sees it</h3><div class="chips"><span class="chip on">Only me</span><span class="chip">Family</span></div>
+  <div class="btn">Create</div>
+ </div>
+</div><figcaption><b>3. New list.</b> A template is optional; only those of the chosen category are offered.</figcaption></figure>
+
+<figure><div class="phone">
+ <div class="top">←<b>Template: Camping</b>⋮</div>
+ <div class="body">
+  <div class="field">so<span style="color:var(--pri)">|</span></div>
+  <div class="card"><div>Socks</div><div>Soap</div><div>Solar charger</div><div class="muted">Travel items only</div></div>
+  <div class="row"><span class="n">Tent</span>✕</div>
+  <div class="row"><span class="n">Sleeping bag <span class="muted">× 2</span></span>✕</div>
+  <div class="row"><span class="n">Headlamp</span>✕</div>
+  <div class="btn">Use this template</div>
+ </div>
+</div><figcaption><b>4. Template editor.</b> Suggestions come from the same category, so potatoes never appear here.</figcaption></figure>
+
+<figure><div class="phone">
+ <div class="top">←<b>Family</b></div>
+ <div class="body">
+  <h3>Members</h3>
+  <div class="row"><svg class="a" width="30" height="27"><use href="#frog"/></svg><span class="n">You <span class="muted">creator</span></span></div>
+  <div class="row"><svg class="a" width="30" height="27"><use href="#toad"/></svg><span class="n">Alex <span class="muted">✓ verified</span></span><span class="muted">Exclude</span></div>
+  <div class="btn line">Invite a Murena account</div>
+  <h3>Verify members</h3>
+  <div class="card"><div class="muted">Compare on both phones</div><div class="code">48213 90557</div></div>
+  <h3>Encrypted</h3>
+  <div class="card muted">Only members can read shared lists. FrogTick uses its own /FrogTick folder.</div>
+ </div>
+</div><figcaption><b>5. Group.</b> Same steps and words as HopMap.</figcaption></figure>
+
+<figure><div class="phone" style="justify-content:center;align-items:center">
+ <svg width="168" height="168" viewBox="0 0 108 108" role="img" aria-label="FrogTick icon">
+  <rect width="108" height="108" rx="24" fill="#1d6b42"/>
+  <ellipse cx="54" cy="80" rx="24" ry="8" fill="#5fae7a"/>
+  <g fill="#3cb371" stroke="#e4f0e0" stroke-width="2.5"><ellipse cx="54" cy="64" rx="20" ry="14"/><circle cx="42" cy="44" r="9"/><circle cx="66" cy="44" r="9"/></g>
+  <g fill="#fff"><circle cx="42" cy="43" r="4.5"/><circle cx="66" cy="43" r="4.5"/></g><g fill="#111"><circle cx="42" cy="43" r="2"/><circle cx="66" cy="43" r="2"/></g>
+  <circle cx="79" cy="77" r="15" fill="#fff"/><path d="M71 77 l6 6 l11 -12" fill="none" stroke="#247a4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+ <div style="margin-top:14px;font-size:22px">FrogTick</div>
+</div><figcaption><b>6. Icon.</b> HopMap's frog and lily pad, plus a tick.</figcaption></figure>
+
+</div>
+<script>
+document.getElementById('list').addEventListener('click',e=>{
+ const b=e.target.closest('.box'); if(!b) return;
+ const row=b.parentElement, done=row.classList.toggle('done');
+ b.textContent=done?'✓':'';
+ b.setAttribute('aria-label',b.getAttribute('aria-label').replace(done?'Tick':'Untick',done?'Untick':'Tick'));
+ if(done) document.getElementById('done').prepend(row);
+ else {const todo=document.getElementById('todo');
+  const next=[...todo.children].find(r=>+r.dataset.i>+row.dataset.i); todo.insertBefore(row,next||null);}
+});
+[...document.querySelectorAll('#todo .row')].forEach((r,i)=>r.dataset.i=i);
+document.querySelector('#done .row').dataset.i=99;
+</script>
+</body></html>
