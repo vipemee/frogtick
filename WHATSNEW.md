@@ -6,6 +6,7 @@
 - Export and import templates and items as Markdown checklists, to exchange with other apps (not encrypted).
 - Items: add items to any category, and tick some to make a list or a template from them.
 - Optional quantities: next to "Add an item", and when creating a list from a template or from items.
+- New icon: a frog peeking over a ticked list.
 - They are written in the phone's language when first created; restoring rewrites them in the current one.
 
 ## 0.1.0-beta1 (2026-12-26, first beta)

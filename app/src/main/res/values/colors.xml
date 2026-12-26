@@ -50,5 +50,5 @@
     <!-- Existing names, now on the pond palette -->
     <color name="sharing_on_color">@color/pond_g600</color>
     <color name="sharing_off_color">#FF607D8B</color>
-    <color name="ic_launcher_background">@color/pond_g700</color>
+    <color name="ic_launcher_background">#12545C</color>
 </resources>
