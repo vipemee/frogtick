@@ -1,5 +1,8 @@
 # FrogTick - what's new
 
+## 0.1.0-beta5 (2026-12-26)
+- Transfer an item from a list to another one, or to a new one (tap the item): for what was not found in this shop.
+
 ## 0.1.0-beta4 (2026-12-26)
 - Items: long press to edit the name, subcategory, quantity and categories (an item can be in several).
 - Items: search by name; add the ticked items to an existing list, without duplicates.

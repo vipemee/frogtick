@@ -21,3 +21,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft14** (beta3) Make a list from the shopping and travel templates: check the sections, change one by tapping an item, try each sort (menu, Sort by).
 - [ ] **ft15** (beta3) Read the guided tour (first start, or Settings) in French and say what to change.
 - [ ] **ft16** (beta4) Items: long press to rename and put in two categories; search; add ticked items to a list that already has one of them. In a list, add an item with a subcategory.
+- [ ] **ft17** (beta5) In a list, tap an item, Transfer to another list: once to a new list, once to an existing one that already has it; try Undo. With two phones, transfer from a shared list and check both see it.

@@ -208,12 +208,16 @@ class DocActivity : AppCompatActivity() {
         val name = input(getString(R.string.name), e.name.value)
         val quantity = input(getString(R.string.quantity), e.quantity.value)
         val section = sectionInput(d.category.value, e.section.value)
-        MaterialAlertDialogBuilder(this)
-            .setView(padded(name, quantity, section))
+        fun apply() {
+            if (name.text.toString().trim() != e.name.value) state.book.setName(d.id, e.id, name.text.toString())
+            if (quantity.text.toString().trim() != e.quantity.value) state.book.setQuantity(d.id, e.id, quantity.text.toString())
+            if (section.text.toString().trim() != e.section.value) state.book.setSection(d.id, e.id, section.text.toString())
+        }
+        val fields = padded(name, quantity, section)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(fields)
             .setPositiveButton(R.string.save) { _, _ ->
-                if (name.text.toString().trim() != e.name.value) state.book.setName(d.id, e.id, name.text.toString())
-                if (quantity.text.toString().trim() != e.quantity.value) state.book.setQuantity(d.id, e.id, quantity.text.toString())
-                if (section.text.toString().trim() != e.section.value) state.book.setSection(d.id, e.id, section.text.toString())
+                apply()
                 state.save()
             }
             .setNeutralButton(R.string.remove) { _, _ ->
@@ -223,7 +227,51 @@ class DocActivity : AppCompatActivity() {
                 page.showUndo()
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create()
+        // A dialog has three buttons: the fourth choice sits under the fields.
+        if (d.kind == Kind.LIST) fields.addView(button(getString(R.string.transfer), outlined = true) {
+            dialog.dismiss()
+            apply()
+            state.save()
+            chooseDestination(d.id, e.id)
+        })
+        dialog.show()
+    }
+
+    /** Another list, or a new one, for what was not found here. */
+    private fun chooseDestination(fromId: String, entryId: String) {
+        val book = state.book
+        val from = book.docs[fromId] ?: return
+        val lists = book.visible(Kind.LIST).filter { it.id != fromId }.sortedByDescending { it.name.stamp.at }
+        val labels = listOf(getString(R.string.new_list)) + lists.map { it.name.value }
+        choose(getString(R.string.transfer_to), labels) { index ->
+            if (index > 0) {
+                move(fromId, entryId, lists[index - 1].id, created = false)
+            } else {
+                ask(getString(R.string.new_list), getString(R.string.name)) { title ->
+                    val list = book.create(Kind.LIST, title.ifBlank { categoryName(from.category.value) }, from.category.value)
+                    // Shared like the list it comes from, so that the group still sees these items.
+                    book.groupOf[fromId]?.let { book.share(list.id, it) }
+                    move(fromId, entryId, list.id, created = true)
+                }
+            }
+        }
+    }
+
+    private fun move(fromId: String, entryId: String, toId: String, created: Boolean) {
+        val book = state.book
+        val name = book.docs[fromId]?.entries?.get(entryId)?.name?.value ?: return
+        val to = book.docs[toId] ?: return
+        val shared = book.groupOf.containsKey(fromId) || book.groupOf.containsKey(toId)
+        val back = book.transfer(fromId, entryId, toId)
+        state.offerUndo(getString(R.string.moved, name, to.name.value)) {
+            back()
+            if (created) book.delete(toId)
+            if (shared) state.sync()
+        }
+        state.save()
+        page.showUndo()
+        if (shared) state.sync()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

@@ -28,6 +28,34 @@ class TrashTest {
         assertEquals(listOf("milk" to 2), b.items.values.map { it.name to it.uses })
     }
 
+    @Test fun anEntryMovesToAnotherListAndBack() {
+        val b = Book()
+        val a = b.create(Kind.LIST, "Shop A", "shopping")
+        val other = b.create(Kind.LIST, "Shop B", "shopping")
+        val milk = b.add(a.id, "Milk", "2")!!
+        val undo = b.transfer(a.id, milk.id, other.id)
+        assertTrue(b.docs.getValue(a.id).active().isEmpty())
+        assertEquals(listOf("Milk" to "2"), b.docs.getValue(other.id).active().map { it.name.value to it.quantity.value })
+        undo()
+        assertEquals(1, b.docs.getValue(a.id).active().size)
+        assertTrue(b.docs.getValue(other.id).active().isEmpty())
+    }
+
+    @Test fun movingWhatIsAlreadyThereDoesNotDuplicateIt() {
+        val b = Book()
+        val a = b.create(Kind.LIST, "Shop A", "shopping")
+        val other = b.create(Kind.LIST, "Shop B", "shopping")
+        val there = b.add(other.id, "milk", "6")!!
+        b.setChecked(other.id, there.id, true)
+        val milk = b.add(a.id, "Milk", "2")!!
+        val undo = b.transfer(a.id, milk.id, other.id)
+        val entry = b.docs.getValue(other.id).active().single()
+        assertEquals("6" to false, entry.quantity.value to entry.checked.value)
+        undo()
+        assertEquals(true, b.docs.getValue(other.id).active().single().checked.value)
+        assertEquals(1, b.docs.getValue(a.id).active().size)
+    }
+
     @Test fun aDeletedTemplateWaitsInTheTrash() {
         val b = Book()
         val t = b.create(Kind.TEMPLATE, "Camp", "travel")

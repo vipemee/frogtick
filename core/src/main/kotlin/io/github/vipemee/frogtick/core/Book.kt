@@ -190,6 +190,32 @@ class Book(
 
     fun remove(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(true)) }
 
+    /**
+     * Moves an entry to another list. One already there is not written twice: it is unticked and
+     * keeps its own quantity and subcategory. Returns what undoes the move.
+     */
+    fun transfer(fromId: String, entryId: String, toId: String): () -> Unit {
+        val nothing = {}
+        if (fromId == toId) return nothing
+        val e = docs.getValue(fromId).entries[entryId]?.takeIf { !it.removed.value } ?: return nothing
+        val present = docs.getValue(toId).active().firstOrNull { Names.key(it.name.value) == Names.key(e.name.value) }
+        val target = add(
+            toId, e.name.value,
+            if (present?.quantity?.value.isNullOrEmpty()) e.quantity.value else "",
+            if (present?.section?.value.isNullOrEmpty()) e.section.value else "",
+        ) ?: return nothing
+        remove(fromId, entryId)
+        return {
+            restoreEntry(fromId, entryId)
+            if (present == null) {
+                remove(toId, target.id)
+            } else {
+                setChecked(toId, present.id, present.checked.value)
+                setQuantity(toId, present.id, present.quantity.value)
+            }
+        }
+    }
+
     fun restoreEntry(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(false)) }
 
     fun untickAll(docId: String) =

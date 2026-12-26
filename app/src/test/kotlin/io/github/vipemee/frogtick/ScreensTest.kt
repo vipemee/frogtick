@@ -296,6 +296,28 @@ class ScreensTest {
         assertEquals("1 l", entries.single { it.name.value == "Milk" }.quantity.value)
     }
 
+    private fun latestDialog() = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+
+    @Test fun anItemIsTransferredToANewList() {
+        val list = app.state.book.create(Kind.LIST, "Shop A", "shopping")
+        app.state.book.add(list.id, "Milk", "2")
+        app.state.save()
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
+        val row = all(screen.window.decorView, TextView::class.java).single { it.text.toString() == "Milk" }.parent.parent as View
+        row.performClick()
+        idle()
+        all(latestDialog().window!!.decorView, TextView::class.java).single { it.text.toString() == "Transfer to another list…" }.performClick()
+        idle()
+        org.robolectric.Shadows.shadowOf(latestDialog().listView).performItemClick(0)
+        idle()
+        all(latestDialog().window!!.decorView, android.widget.EditText::class.java).single().setText("Shop B")
+        press(latestDialog())
+        val book = app.state.book
+        assertTrue(book.docs.getValue(list.id).active().isEmpty())
+        val other = book.visible(Kind.LIST).single { it.name.value == "Shop B" }
+        assertEquals(listOf("Milk" to "2"), other.active().map { it.name.value to it.quantity.value })
+    }
+
     @Test fun groupsScreenAsksToSignIn() {
         assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
     }
