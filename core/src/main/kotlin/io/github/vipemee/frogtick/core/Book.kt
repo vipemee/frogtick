@@ -24,6 +24,21 @@ class Book(
     /** The sort chosen for a document, on this phone only. */
     val sortOf = HashMap<String, Sort>()
     val groupOf = HashMap<String, String>()
+
+    /** When a document last went into a group, or came out of one. */
+    val since = HashMap<String, Stamp>()
+
+    /**
+     * Copies of lists that another phone of this account shares with a group this phone is not in: id of the
+     * copy to id of the shared list. They come from the backup ([Saved]) and never go to a group by themselves.
+     */
+    val copyOf = HashMap<String, String>()
+
+    /** The copies changed on this phone, or on another one that is not in the group either. */
+    val touched = HashSet<String>()
+
+    /** Items that are neither in the library nor in the trash any more. Same keys as [items]. */
+    val itemsGone = HashMap<String, Stamp>()
     var clock = 0L
 
     init {
@@ -61,7 +76,7 @@ class Book(
 
     /** A copy as a template, without the ticks. */
     fun saveAsTemplate(docId: String, name: String): Doc {
-        val d = docs.getValue(docId)
+        val d = docs.getValue(here(docId))
         return create(Kind.TEMPLATE, name, d.category.value, d)
     }
 
@@ -70,7 +85,10 @@ class Book(
         update(docId) { it.copy(name = reg(name.trim())) }
     }
 
-    fun delete(docId: String) = update(docId) { it.copy(deleted = reg(true)) }
+    fun delete(docId: String) {
+        val id = here(docId)
+        docs[id]?.let { docs[id] = it.copy(deleted = reg(true)) }
+    }
 
     fun restore(docId: String) {
         purged.remove(docId)
@@ -82,6 +100,7 @@ class Book(
 
     fun emptyTrash() {
         purged.addAll(trashedTemplates().map { it.id })
+        itemTrash.keys.forEach { itemsGone[it] = tick() }
         itemTrash.clear()
     }
 
@@ -140,9 +159,10 @@ class Book(
      * Adds [name]; the same name added on two phones becomes one entry. Also feeds the item library.
      * Without a [section], the entry takes the one this item had last, or that of the provided templates.
      */
-    fun add(docId: String, name: String, quantity: String = "", section: String = ""): Entry? {
+    fun add(toId: String, name: String, quantity: String = "", section: String = ""): Entry? {
         val clean = name.trim()
         if (clean.isEmpty()) return null
+        val docId = here(toId)
         val doc = docs.getValue(docId)
         val key = Names.key(clean)
         val same = doc.active().firstOrNull { Names.key(it.name.value) == key }
@@ -158,7 +178,7 @@ class Book(
             if (section.isNotBlank()) setSection(docId, same.id, section)
             return docs.getValue(docId).entries.getValue(same.id)
         }
-        var id = entryId(docId, key)
+        var id = entryId(copyOf[docId] ?: docId, key) // the same as in the original
         val old = doc.entries[id]
         if (old != null && Names.key(old.name.value) != key) id = newId() // that slot was renamed
         val previous = doc.entries[id]
@@ -176,7 +196,7 @@ class Book(
     fun setName(docId: String, entryId: String, name: String) {
         if (name.isBlank()) return
         entry(docId, entryId) { it.copy(name = reg(name.trim())) }
-        remember(name.trim(), docs.getValue(docId).category.value, "")
+        remember(name.trim(), docs.getValue(here(docId)).category.value, "")
     }
 
     fun setQuantity(docId: String, entryId: String, quantity: String) =
@@ -185,10 +205,10 @@ class Book(
     /** Also remembered for the item, for the next time it is added. */
     fun setSection(docId: String, entryId: String, section: String) {
         entry(docId, entryId) { it.copy(section = reg(section.trim())) }
-        val d = docs.getValue(docId)
+        val d = docs.getValue(here(docId))
         val name = d.entries[entryId]?.name?.value ?: return
         val k = itemKey(d.category.value, name)
-        items[k]?.let { items[k] = it.copy(section = section.trim()) }
+        items[k]?.let { items[k] = it.copy(section = section.trim(), stamp = tick()) }
     }
 
     fun remove(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(true)) }
@@ -197,8 +217,10 @@ class Book(
      * Moves an entry to another list. One already there is not written twice: it is unticked and
      * keeps its own quantity and subcategory. Returns what undoes the move.
      */
-    fun transfer(fromId: String, entryId: String, toId: String): () -> Unit {
+    fun transfer(from: String, entryId: String, to: String): () -> Unit {
         val nothing = {}
+        val fromId = here(from)
+        val toId = here(to)
         if (fromId == toId) return nothing
         val e = docs.getValue(fromId).entries[entryId]?.takeIf { !it.removed.value } ?: return nothing
         val present = docs.getValue(toId).active().firstOrNull { Names.key(it.name.value) == Names.key(e.name.value) }
@@ -222,7 +244,7 @@ class Book(
     fun restoreEntry(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(false)) }
 
     fun untickAll(docId: String) =
-        docs.getValue(docId).picked().forEach { setChecked(docId, it.id, false) }
+        docs.getValue(here(docId)).picked().forEach { setChecked(docId, it.id, false) }
 
     private fun entry(docId: String, entryId: String, change: (Entry) -> Entry) =
         update(docId) { d ->
@@ -231,12 +253,14 @@ class Book(
         }
 
     private fun update(docId: String, change: (Doc) -> Doc) {
-        docs[docId] = change(docs.getValue(docId))
+        val id = here(docId)
+        docs[id] = change(docs[id] ?: return)
+        if (id in copyOf) touched.add(id)
     }
 
     // ── item library ───────────────────────────────────────────────────────
 
-    private fun itemKey(category: String, name: String) = category + "\n" + Names.key(name)
+    internal fun itemKey(category: String, name: String) = category + "\n" + Names.key(name)
 
     fun remember(name: String, category: String, quantity: String, section: String = "") {
         if (Names.key(name).isEmpty()) return
@@ -244,15 +268,16 @@ class Book(
         // Using a deleted item again brings it back.
         val old = items[k] ?: itemTrash[k]
         itemTrash.remove(k)
+        itemsGone.remove(k)
         val place = section.trim().ifEmpty { old?.section.orEmpty() }.ifEmpty { Sections.of(category, name) }
-        items[k] = if (old == null) Item(name.trim(), category, quantity.trim(), section = place)
-        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity }, section = place)
+        items[k] = if (old == null) Item(name.trim(), category, quantity.trim(), section = place, stamp = tick())
+        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity }, section = place, stamp = tick())
     }
 
     /** Moves an item to the trash; returns its key, for [restoreItem]. */
     fun forget(item: Item): String {
         val k = itemKey(item.category, item.name)
-        items.remove(k)?.let { itemTrash[k] = it }
+        items.remove(k)?.let { itemTrash[k] = it.copy(stamp = tick()) }
         return k
     }
 
@@ -269,25 +294,30 @@ class Book(
         val clean = name.trim()
         if (Names.key(clean).isEmpty() || categories.isEmpty()) return emptyList()
         val before = items.values.filter { Names.key(it.name) == Names.key(item.name) }.associateBy { it.category }
-        before.keys.forEach { items.remove(itemKey(it, item.name)) }
+        before.keys.map { itemKey(it, item.name) }.forEach {
+            items.remove(it)
+            itemsGone[it] = tick()
+        }
         return categories.map { c ->
             val k = itemKey(c, clean)
             val old = before[c]
             val other = items[k] // the new name may already be an item: the two become one
             val edited = c == item.category
             itemTrash.remove(k)
+            itemsGone.remove(k)
             items[k] = Item(
                 clean, c,
                 quantity = if (edited) quantity.trim() else old?.quantity ?: other?.quantity ?: quantity.trim(),
                 uses = maxOf(1, (old?.uses ?: 0) + (other?.uses ?: 0)),
                 section = if (edited) section.trim() else old?.section ?: other?.section ?: Sections.of(c, clean),
+                stamp = tick(),
             )
             k
         }
     }
 
     fun restoreItem(key: String) {
-        itemTrash.remove(key)?.let { items[key] = it }
+        itemTrash.remove(key)?.let { items[key] = it.copy(stamp = tick()) }
     }
 
     /** Items of the SAME category whose name (or one of its words) starts with [typed]; most used first. */
@@ -305,12 +335,14 @@ class Book(
     /** Merges a copy received from [groupId]. Returns true when something changed here. */
     fun receive(remote: Doc, groupId: String): Boolean {
         val known = docs[remote.id]
-        // A copy that came from an export gives its id back to the shared one.
+        // A private document gives its id back to the shared one: it came from an export or the backup, or this
+        // phone had left the group. No other one, nor one that was withdrawn: older copies of it may still be in the group.
         val copy = known?.takeIf {
-            remote.id in imported && remote.id !in groupOf && !remote.unshared.value && !remote.deleted.value
+            remote.id !in groupOf && !remote.unshared.value && !remote.deleted.value && !isProvided(remote.id) &&
+                (remote.id in imported || !it.unshared.value && (remote.unshared.stamp > it.unshared.stamp || remote.id in since))
         }
         val local = if (copy == null) known else null
-        // A document already private, or shared with another group, is never overwritten.
+        // A document shared with another group is never overwritten.
         // Exception: a list its owner stopped sharing and now shares again.
         val sharedAgain = local != null && groupOf[remote.id] == null && local.unshared.value &&
             !remote.unshared.value && remote.unshared.stamp > local.unshared.stamp
@@ -324,32 +356,36 @@ class Book(
         if (copy != null) {
             imported.remove(copy.id)
             // Kept as a private list only when it says something the shared one does not.
-            if (!copy.deleted.value && copy.merge(remote) != remote) {
-                val id = newId()
-                docs[id] = copy.copy(id = id)
-                sortOf[copy.id]?.let { sortOf[id] = it }
-            }
+            if (!copy.deleted.value && !remote.covers(copy)) keep(copy, copy.id)
         }
         docs[merged.id] = merged
-        groupOf[merged.id] = groupId
+        if (groupOf.put(merged.id, groupId) == null) cross(merged.id, merged.unshared.stamp)
+        // The copy the backup had brought here has done its time; changes made to it stay, as a private list.
+        val saved = copyId(merged.id)
+        if (saved in copyOf) {
+            val mine = docs.getValue(saved)
+            if (saved in touched && !mine.deleted.value && !merged.covers(mine)) detach(saved) else dropCopy(saved)
+        }
         val cat = merged.category.value
         if (cat !in categories) categories[cat] = Category(cat, merged.categoryName.value)
         merged.active().forEach {
             val k = itemKey(cat, it.name.value)
-            if (k !in items && k !in itemTrash) items[itemKey(cat, it.name.value)] = Item(it.name.value, cat, it.quantity.value, section = it.section.value)
+            val at = it.name.stamp
+            if (k !in items && k !in itemTrash && (itemsGone[k] ?: NEVER) <= at) items[k] = Item(it.name.value, cat, it.quantity.value, section = it.section.value, stamp = at)
         }
-        if (merged.unshared.value) groupOf.remove(merged.id)
+        if (merged.unshared.value) makePrivate(merged.id)
         return true
     }
 
     /**
      * Returns the id under which the document is shared. A provided template is shared as a copy with
      * an id of its own: its fixed id exists on every phone, and restoring it must not reach the group.
-     * So is an imported document: the phone it came from has it too, and would refuse the shared one.
+     * So is an imported document, or the copy of a list shared elsewhere: others may have it too.
      */
-    fun share(docId: String, groupId: String): String {
+    fun share(oldId: String, groupId: String): String {
+        val docId = here(oldId)
         var id = docId
-        if (docId in imported || Provided.templates.any { it.id == docId }) {
+        if (docId in imported || docId in copyOf || isProvided(docId)) {
             id = newId()
             docs[id] = docs.getValue(docId).copy(id = id)
             sortOf[docId]?.let { sortOf[id] = it }
@@ -358,6 +394,7 @@ class Book(
         }
         update(id) { it.copy(unshared = reg(false)) }
         groupOf[id] = groupId
+        cross(id, docs.getValue(id).unshared.stamp)
         return id
     }
 
@@ -365,21 +402,63 @@ class Book(
     fun withdraw(docId: String) = update(docId) { it.copy(unshared = reg(true)) }
 
     fun makePrivate(docId: String) {
-        groupOf.remove(docId)
+        if (groupOf.remove(docId) == null) return
+        cross(docId, docs[docId]?.unshared?.takeIf { it.value }?.stamp ?: NEVER)
+    }
+
+    /** The same time on every phone when it is known, else now. */
+    private fun cross(docId: String, at: Stamp) {
+        since[docId] = if (at > (since[docId] ?: NEVER)) at else tick()
+    }
+
+    private fun isProvided(docId: String) = Provided.templates.any { it.id == docId }
+
+    // ── copies of shared lists, see Saved ──────────────────────────────────
+
+    /** Keeps [doc] as an ordinary private list. Its id is the same whenever and wherever this is done. */
+    private fun keep(doc: Doc, original: String) {
+        val id = doc.newest().let { digest("kept\n$original\n${it.at}\n${it.by}") }
+        docs[id] = doc.copy(id = id)
+        sortOf[doc.id]?.let { sortOf[id] = it }
+        moved[doc.id] = id
+    }
+
+    internal fun detach(copyId: String) {
+        keep(docs.getValue(copyId), copyOf.getValue(copyId))
+        dropCopy(copyId)
+    }
+
+    internal fun dropCopy(copyId: String) {
+        moved.putIfAbsent(copyId, copyOf.getValue(copyId))
+        listOf(docs, sortOf, copyOf).forEach { it.remove(copyId) }
+        touched.remove(copyId)
+        purged.remove(copyId)
+    }
+
+    /** Documents that took another id since the app started: a screen or a question may still name the former one. */
+    internal val moved = HashMap<String, String>()
+
+    /** The id under which [docId] is known now. */
+    fun here(docId: String): String {
+        var id = docId
+        repeat(moved.size) { if (id !in docs) id = moved[id] ?: return id }
+        return id
     }
 
     /** Leaving a group keeps the copies, private. */
-    fun leaveGroup(groupId: String) {
-        groupOf.entries.removeAll { it.value == groupId }
-    }
+    fun leaveGroup(groupId: String) = groupOf.filterValues { it == groupId }.keys.forEach { makePrivate(it) }
 
     companion object {
         val BUILT_IN = listOf("shopping", "travel", "sport", "other")
 
         fun newId(): String = UUID.randomUUID().toString().replace("-", "")
 
-        private fun entryId(docId: String, nameKey: String): String =
-            MessageDigest.getInstance("SHA-256").digest("$docId\n$nameKey".toByteArray())
+        private fun entryId(docId: String, nameKey: String): String = digest("$docId\n$nameKey")
+
+        internal fun copyId(docId: String) = digest("copy\n$docId")
+
+        internal fun digest(text: String): String =
+            MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
                 .take(16).joinToString("") { "%02x".format(it) }
     }
 }

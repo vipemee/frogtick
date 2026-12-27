@@ -1,5 +1,7 @@
 package io.github.vipemee.frogtick.core
 
+import java.text.Normalizer
+
 /**
  * Templates and items as Markdown checklists, to exchange with other apps (docs/FORMAT.md).
  * Reading is lenient: any bullet, numbered or checkbox list, or plain text with one item per line.
@@ -14,35 +16,45 @@ object Markdown {
     private val FRENCH = mapOf("courses" to "shopping", "voyage" to "travel", "sport" to "sport", "autre" to "other")
     private const val QUANTITY = " × "
 
-    fun export(book: Book): String {
+    /** One template. Exports up to 0.1.0-beta9 held all of them, and the items: [parse] still reads both. */
+    fun export(book: Book, t: Doc): String {
         val out = StringBuilder()
-        fun categoryName(id: String) = ENGLISH[id] ?: book.categories[id]?.name ?: id
-        fun block(name: String, category: String, items: Boolean, lines: List<Draft>) {
-            if (out.isNotEmpty()) out.append('\n')
-            out.append("# ").append(oneLine(name)).append("\n\n")
-            out.append("Category: ").append(oneLine(categoryName(category))).append('\n')
-            if (items) out.append("Type: items\n")
-            // Lines without a section first, then one sub-heading per section.
-            lines.groupBy { oneLine(it.section) }.entries.sortedBy { Sections.rank(Names.key(it.key)) }.forEach { (place, inPlace) ->
+        val category = t.category.value
+        out.append("# ").append(oneLine(t.name.value)).append("\n\n")
+        out.append("Category: ").append(oneLine(ENGLISH[category] ?: book.categories[category]?.name ?: category)).append('\n')
+        // Lines without a section first, then one sub-heading per section.
+        t.active().sortedWith(compareBy({ it.order }, { it.id })).groupBy { oneLine(it.section.value) }
+            .entries.sortedBy { Sections.rank(Names.key(it.key)) }.forEach { (place, inPlace) ->
                 out.append('\n')
                 if (place.isNotEmpty()) out.append("## ").append(place).append("\n\n")
                 inPlace.forEach {
-                    out.append(if (items) "- " else "- [ ] ").append(oneLine(it.name))
-                    if (it.quantity.isNotEmpty()) out.append(QUANTITY).append(oneLine(it.quantity))
+                    out.append("- [ ] ").append(oneLine(it.name.value))
+                    if (it.quantity.value.isNotEmpty()) out.append(QUANTITY).append(oneLine(it.quantity.value))
                     out.append('\n')
                 }
             }
-        }
-        book.visible(Kind.TEMPLATE).sortedBy { Names.key(it.name.value) }.forEach { t ->
-            val lines = t.active().sortedWith(compareBy({ it.order }, { it.id })).map { Draft(it.name.value, it.quantity.value, it.section.value) }
-            block(t.name.value, t.category.value, false, lines)
-        }
-        book.items.values.groupBy { it.category }.toSortedMap().forEach { (category, items) ->
-            val lines = items.sortedBy { Names.key(it.name) }.map { Draft(it.name, it.quantity, it.section) }
-            block("Items: ${categoryName(category)}", category, true, lines)
-        }
         return out.toString()
     }
+
+    /**
+     * A file name for each of [names], without what some systems refuse, and different from each other and from
+     * those [taken] (whatever the case: some storages do not tell "Bag" from "bag").
+     */
+    fun fileNames(names: List<String>, taken: Collection<String>): List<String> {
+        fun same(name: String) = Normalizer.normalize(name, Normalizer.Form.NFC).lowercase()
+        val used = taken.mapTo(HashSet(), ::same)
+        return names.map { name ->
+            var base = Normalizer.normalize(name, Normalizer.Form.NFC).map { if (it.isISOControl() || it in "/\\:*?\"<>|") '-' else it }
+                .joinToString("").take(LONGEST_NAME)
+            if (base.lastOrNull()?.isHighSurrogate() == true) base = base.dropLast(1)
+            base = base.trim { it.isWhitespace() || it == '.' }.ifEmpty { "template" }
+            if (RESERVED.matches(base)) base = "_$base"
+            generateSequence(1) { it + 1 }.map { if (it == 1) "$base.md" else "$base ($it).md" }.first { used.add(same(it)) }
+        }
+    }
+
+    private const val LONGEST_NAME = 80
+    private val RESERVED = Regex("(?i)(con|prn|aux|nul|com\\d|lpt\\d)(\\..*)?")
 
     private fun oneLine(text: String) = text.replace('\n', ' ').replace('\r', ' ').trim()
 

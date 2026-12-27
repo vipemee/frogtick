@@ -1,6 +1,6 @@
 # FrogTick
 
-Lists for shopping, travel or sport, alone or shared with a group of Murena users, end-to-end encrypted. No Google services, no ads, no trackers. A sibling of [HopMap](https://github.com/vipemee/hopmap).
+Lists for shopping, travel or sport, alone or shared with a group of Murena users. Exchanges within a group are end-to-end encrypted. No Google services, no ads, no trackers. A sibling of [HopMap](https://github.com/vipemee/hopmap).
 
 **Early beta: not yet proven on real phones or a real Murena server. Do not rely on it alone for anything important.**
 
@@ -12,8 +12,9 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
 - Items are remembered per category and suggested while you type; add your own, and tick some to make a list or a template.
 - Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group. Pull a screen down to get the latest changes.
-- Works offline. Export and import everything as one readable [JSON file](docs/FORMAT.md), not encrypted.
-- Templates and items can also be exchanged as [Markdown checklists](docs/FORMAT.md).
+- Works offline. Once signed in, lists, templates and items are saved in your own Murena space and come back on a new phone. **That backup is not end-to-end encrypted**, see below.
+- Templates are exported as [Markdown checklists](docs/FORMAT.md), one file each; such lists can be imported.
+- Export and import everything as one readable [JSON file](docs/FORMAT.md), not encrypted (advanced settings).
 - English and French, light and dark.
 
 ## Install
@@ -21,7 +22,9 @@ Android 8 or later. Download the APK from [Releases](https://github.com/vipemee/
 
 ## Privacy and security
 - Without an account the app makes no network connection.
-- The server only stores encrypted content. It still sees member accounts, who a folder is shared with, addresses, file sizes and times.
+- Exchanges within a group are end-to-end encrypted between its members. The server still sees member accounts, who a folder is shared with, addresses, file sizes and times.
+- The backup of each signed-in user, in their own Murena space (`FrogTick/backup`), is stored like any Murena file: **Murena could technically read it**. It holds their lists, templates and items, with a copy of the lists shared with a group. Other people never see it. Nothing is saved before the user has been told.
+- So a list shared with a group can also be in the readable backup of every member who has 0.1.0-beta10 or later.
 - The Murena app password gives technical access to your whole account: Nextcloud cannot limit it to a folder. The app only ever uses its own `FrogTick` folder and the group folders shared with it.
 - A group member can read and keep everything shared with the group.
 

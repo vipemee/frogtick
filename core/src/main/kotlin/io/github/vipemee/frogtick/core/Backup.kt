@@ -43,19 +43,24 @@ object Backup {
     /** Throws when it is not UTF-8. */
     private fun text(data: ByteArray) = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(data)).toString()
 
-    private fun Doc.times(): List<Long> = (
-        listOf(name, category, categoryName, deleted, unshared) +
-            entries.values.flatMap { listOf(it.name, it.quantity, it.checked, it.removed, it.actor, it.section) }
-        ).map { it.stamp.at }
+    private fun Doc.times(): List<Long> =
+        (listOf(name, category, categoryName, deleted, unshared) + entries.values.flatMap { it.regs() }).map { it.stamp.at }
 
     /** Anyone may have written the file: refuses what could harm the lists already here. */
     private fun checked(book: Book): Book {
-        for (d in book.docs.values) {
-            require(ID.matches(d.id) || Provided.templates.any { it.id == d.id }) { "bad id" }
-            require(d.times().all { it in 0..LAST_TIME }) { "bad time" }
-        }
+        book.docs.values.forEach { checked(it) }
         return book
     }
+
+    internal fun checked(d: Doc): Doc {
+        checkedId(d.id)
+        d.times().forEach { checkedTime(it) }
+        return d
+    }
+
+    internal fun checkedId(id: String) = id.also { require(ID.matches(it)) { "bad id" } }
+
+    internal fun checkedTime(at: Long) = at.also { require(it in 0..LAST_TIME) { "bad time" } }
 
     /**
      * Adds the lists, templates and items of [from]; what exists on both sides is merged. New lists are
@@ -66,13 +71,15 @@ object Backup {
         from.categories.values.forEach { into.categories.putIfAbsent(it.id, it) }
         from.items.forEach { (k, v) ->
             into.itemTrash.remove(k)
-            into.items.putIfAbsent(k, v)
+            if (k !in into.items) into.items[k] = v.copy(stamp = into.tick())
         }
-        from.itemTrash.forEach { (k, v) -> if (k !in into.items) into.itemTrash.putIfAbsent(k, v) }
+        from.itemTrash.forEach { (k, v) -> if (k !in into.items && k !in into.itemTrash) into.itemTrash[k] = v.copy(stamp = into.tick()) }
+        (from.items.keys + from.itemTrash.keys).forEach { into.itemsGone.remove(it) }
         for (d in from.docs.values.filter { it.id !in into.groupOf }) {
             val here = into.docs[d.id]
             if (here == null && ID.matches(d.id)) into.imported.add(d.id)
             into.docs[d.id] = here?.merge(d) ?: d
+            if (d.id in into.copyOf) into.touched.add(d.id)
             into.categories.getOrPut(d.category.value) { Category(d.category.value, d.categoryName.value) }
             if (d.id in from.purged) into.purged.add(d.id)
             into.clock = maxOf(into.clock, d.times().max())

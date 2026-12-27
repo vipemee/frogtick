@@ -5,6 +5,8 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Codec
@@ -62,6 +64,11 @@ open class State(private val context: Context) : PondHost() {
     override val loginPollMs get() = Setting.LOGIN_POLL_S.get(context) * 1000L
     override val loginAttempts get() = Setting.LOGIN_ATTEMPTS.get(context)
 
+    override val syncsWithoutGroup get() = true
+    override fun explain(e: Throwable) = MurenaBackup.explain(context, e)
+
+    val backup = MurenaBackup(context)
+
     val pond = Pond(this)
 
     /** Per group, phone id (as in an entry's actor) to that person's member id. */
@@ -88,11 +95,19 @@ open class State(private val context: Context) : PondHost() {
     /** Writes the lists without redrawing the screens. */
     fun persist() = bookFile.write(Codec.book(book))
 
-    /** Saves after a change made on the main thread and refreshes the screens. */
+    /** Saves after a change made on the main thread, refreshes the screens, and syncs once the user pauses. */
     fun save() {
         persist()
         pond.changed()
+        main.removeCallbacks(syncSoon)
+        if (pond.account != null) main.postDelayed(syncSoon, Setting.SYNC_CHANGE_S.get(context) * 1000L)
     }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val syncSoon = Runnable { pond.sync() }
+
+    /** The list is in a group on another phone of this account, not on this one. */
+    fun isCopy(docId: String): Boolean = docId in book.copyOf
 
     fun groupName(id: String?): String? = pond.views.firstOrNull { it.id == id }?.name
 
@@ -119,10 +134,17 @@ open class State(private val context: Context) : PondHost() {
 
     override fun failed(where: String, e: Throwable) = AppLog.error(where, e)
 
-    override fun signedIn() = schedule(replace = true)
+    override fun signedIn() {
+        backup.signedIn()
+        schedule(replace = true)
+    }
 
     /** The lists still belong to their groups, which are only paused. */
-    override fun signedOut(groups: List<GroupView>) = context.getSystemService(JobScheduler::class.java).cancel(JOB)
+    override fun signedOut(groups: List<GroupView>) {
+        backup.signedOut()
+        main.removeCallbacks(syncSoon)
+        context.getSystemService(JobScheduler::class.java).cancel(JOB)
+    }
 
     override fun groupGone(group: GroupView, left: Boolean) {
         // Another account of this phone may still be in it.
@@ -146,6 +168,7 @@ open class State(private val context: Context) : PondHost() {
         private val copy by lazy { Codec.book(text) }
         private var before: Map<String, String>? = null
         private val fresh = HashMap<String, SyncMemory>()
+        private val saving = backup.Round(pond.views.mapTo(HashSet()) { it.id }, rootFolder)
 
         override fun exchange(session: Pond.Session, group: GroupState) {
             if (before == null) before = HashMap(copy.groupOf)
@@ -154,9 +177,16 @@ open class State(private val context: Context) : PondHost() {
             fresh[group.groupId] = memory
         }
 
-        /** What this round received, and what it finished withdrawing. */
+        /** After the groups, with what they brought. */
+        override fun own(session: Pond.Session) = saving.run(session, copy)
+
         override fun merge() {
-            val before = before ?: return // no group to exchange with
+            before?.let { mergeGroups(it) }
+            saving.merge(book, ::persist)
+        }
+
+        /** What this round received, and what it finished withdrawing. */
+        private fun mergeGroups(before: Map<String, String>) {
             copy.docs.values.forEach { d ->
                 val g = copy.groupOf[d.id] ?: before[d.id]
                 if (g != null && g in fresh) book.receive(d, g)

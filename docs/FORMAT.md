@@ -1,11 +1,11 @@
 # File formats
 
-Two files can be exported from Settings. **Neither is encrypted.**
+Two kinds of files can be exported from Settings, and one is saved in Murena. **None is encrypted.**
 
-| | Everything (JSON) | Templates and items (Markdown) |
-|---|---|---|
-| For | A copy, another phone, another FrogTick user | Notes and list apps |
-| Holds | Lists with their ticks, templates, items, categories, trash | Templates and items |
+| | Everything (JSON) | Template (Markdown) | Backup in Murena |
+|---|---|---|---|
+| For | A copy, another FrogTick user | Notes and list apps | A new phone, two phones of one account |
+| Holds | Lists with their ticks, templates, items, categories, trash | One template a file | The same as "everything", and what merging needs |
 
 # Everything (JSON)
 
@@ -19,9 +19,21 @@ Import adds what is missing and merges what is on both sides. A list shared with
 
 Up to 0.1.0-beta6 this export was encrypted (`.ftx`, starting with `FROGTICK1`). Such a file can still be imported, with its passphrase.
 
-# Templates and items (Markdown)
+# Backup in Murena
 
-A UTF-8 Markdown file (`.md`), made of checklists.
+`FrogTick/backup/frogtick-backup.json`: `"format": "FrogTick backup"`, `"v": 1`. Written by the app only; fields of a list are as above.
+
+- `private`: each private list or template, with `since`, when it last went into a group or came out of one. `gone` in place of `doc`: deleted for good, at that time. Neither: it went into a group.
+- `shared`: the copy of each list shared with a group, with nothing about the group. `gone`: deleted for the group.
+- `edits`: what was changed in such a copy on a phone that is not in the group.
+- `items`, `itemTrash`: each with the `time` of its last change. `itemsGone`: items deleted for good, by a digest of their name.
+- `categories`: the user's own.
+
+A file with another `v` is not touched. To go back to an earlier state, restore an earlier version of the file in Murena; the phones then add what they still have.
+
+# Template (Markdown)
+
+A UTF-8 Markdown file (`.md`), one for each template, named after it. Characters some systems refuse become `-`; a name already taken gets ` (2)`: no file is ever replaced.
 
 ```markdown
 # Travel
@@ -31,20 +43,17 @@ Category: Travel
 - [ ] Socks × 3
 - [ ] Passport
 
-# Items: Shopping
+## Just before leaving
 
-Category: Shopping
-Type: items
-
-- Milk × 1 l
-- Bread
+- [ ] Phone charger
 ```
 
-- One `#` heading per template.
+- The `#` heading is the name of the template.
 - A `##` heading under it is a section; lines before the first `##` have none.
 - `Category:` is Shopping, Travel, Sport, Other or your own name (`Catégorie:` and the French names are read too). Without it: Other.
 - A quantity follows ` × ` (space, multiplication sign, space).
-- `Type: items` marks a section that fills the item library instead of making a template.
+
+Up to 0.1.0-beta9 one file held all templates, then the items under headings with `Type: items`. Such files can still be imported, items included.
 
 ## Reading files from other apps
 

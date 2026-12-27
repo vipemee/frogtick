@@ -1,6 +1,18 @@
 # FrogTick - what's new
 
-## 0.1.0-beta9 (not released)
+## 0.1.0-beta10 (not released)
+- **Backup.** Once you are signed in to Murena, your lists, templates and items are saved in your own Murena space, with or without a group, and come back when you sign in on another phone. Two phones signed in to the same account hold the same private lists.
+- **This backup is not end-to-end encrypted**: like your ordinary Murena files, Murena could technically read it, including the copy it holds of the lists shared with a group. What the phones of a group exchange stays end-to-end encrypted, and other people never see your backup. Nothing is saved before the app has told you: when you sign in, or with a notice if you already were.
+- **To members who still have beta9 or older:** your app says that Murena cannot read shared lists. Once another member has beta10, their own backup also holds a copy of the lists you share with them.
+- On a phone that is not in the group, a shared list appears as "copy of a shared list". Changes made to it stay private.
+- Two signs on the main screen, as in HopMap: signed in or not, in a group or not. Tap them to know more.
+- Three-dot menu: guided tour and About.
+- Settings: "Export templates" and "Restore templates"; the rest is under "Show advanced settings".
+- "Export templates" writes one Markdown file for each template you choose, in a folder you choose, and never replaces a file. Items are no longer in it; earlier exports can still be imported, several files at once.
+- Guided tour brought up to date.
+- After leaving a group and joining it again, its lists are shown again.
+
+## 0.1.0-beta9 (2026-12-27)
 - Fixed: signing out lost your groups for good. They are now paused: sign in again to the same account on this phone and they come back, with their members, their lists and what changed meanwhile.
 - While signed out, group lists stay usable and are marked "shared, paused". Your changes reach the group once you are back.
 - Signing in to another account neither shows nor touches the groups of the first one.

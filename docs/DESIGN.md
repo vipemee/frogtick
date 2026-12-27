@@ -7,7 +7,7 @@ Status: **approved by the owner on 2026-12-26** and written in 0.1.0-beta1-dev1;
 Lists (shopping, travel, sport, ...) for one person or a group of Murena users. Sibling of HopMap.
 
 - Open source, AGPLv3 (proposed, as HopMap). No Google services. F-Droid compatible dependencies only.
-- End-to-end encrypted: the server stores only encrypted content.
+- Exchanges within a group are end-to-end encrypted. The user's own backup is not (owner, 2026-12-27, see 7.1).
 - Works offline; the phone's copy is the working copy.
 - Same coding rule as HopMap: every threshold, interval or timeout is a user setting, not a constant.
 
@@ -27,7 +27,7 @@ Lists (shopping, travel, sport, ...) for one person or a group of Murena users. 
 | Object | Fields |
 |---|---|
 | Category | id, name, icon. Built in: Shopping, Travel, Sport, Other (proposed). Users add more. |
-| Item | id, name, category, default quantity. A personal library, never uploaded as a whole. |
+| Item | id, name, category, default quantity. A personal library, never shared with a group as a whole. |
 | Template | id, name, category, entries (name, quantity), private or group |
 | List | id, name, category, entries (id, name, quantity, checked), private or group |
 
@@ -55,6 +55,8 @@ Items (owner, 2026-12-26): long press to edit (several categories = the same nam
 
 Added on 2026-12-26 (owner): sections inside a list or template with a choice of sort order (per phone); a trash for templates and items, and Undo after every removal (delay in Settings); a guided tour at the first start, as HopMap.
 
+Since beta10 (owner, 2026-12-27): under the bar, two signs as in HopMap, signed in or not, in a group or not; a tap says it in words. The three-dot menu holds the guided tour and About. Settings show the templates; the rest is under "advanced".
+
 See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (proposed). Group icon top right, as HopMap.
 
 ## 5. Visual identity
@@ -67,7 +69,7 @@ See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (
 ## 6. Security
 
 ### 6.1 What the server sees
-It cannot read list names, entries, categories, the group name. It **can** see: member accounts, which folder is shared with whom, network addresses, random file names, sizes, times and the number of files.
+In the group folders it cannot read list names, entries, categories, the group name. In the backup (7.1) it could read the lists, templates and items of each signed-in user, **including their copy of the lists shared with a group**. It also sees: member accounts, which folder is shared with whom, network addresses, random file names, sizes, times and the number of files.
 
 ### 6.2 Sign-in and folder guard, the same rule for HopMap and FrogTick
 One Murena account per person. Each app signs in (Login Flow v2) and keeps its own app password, which can be revoked alone in Murena's security settings. Each member only receives the shared group folder, which **the server** enforces.
@@ -82,16 +84,19 @@ Separate app, app password, keys, root folder (`/FrogTick`), link scheme (`frogt
 ### 6.4 On the phone
 Database encrypted with an Android Keystore key; `allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission. The full export is not encrypted (section 7); it holds no account, app password, group name, group id or key.
 
+The backup in Murena (7.1) is not encrypted either; it holds none of these.
+
 **After signing out, the keys of the groups stay on the phone**, encrypted in the same way, with the server and the account they belong to. The app password is revoked and deleted, so nothing of the group can be fetched until the same account signs in again. Someone who can open the unlocked phone sees the group lists it already had, as before. Leaving a group, or removing the app, deletes its keys.
 
 ### 6.5 Limits to tell users
 - A member can read, copy and keep everything shared with the group. Removing them only protects what is written afterwards.
 - A member has write access to the group folder, so can delete or damage files. Phones keep their local copy and can write it again.
+- Each member's own backup holds a readable copy of the shared lists. Members who still have beta9 or older were not told so by their app.
 - A shared group key proves "written by a member", not by which one, unless each change is signed (see 9).
 
 ## 7. Modes and sync
 
-**Solo:** no account, no network. Data is only on the phone, so a full export file is needed to change phones. It is plain JSON, without encryption or passphrase: lists, templates and items are not sensitive and are meant to be passed on (owner, 2026-12-27). See `FORMAT.md`.
+**Without an account:** no network. Data is only on the phone, so a full export file is needed to change phones. It is plain JSON, without encryption or passphrase: lists, templates and items are not sensitive and are meant to be passed on (owner, 2026-12-27). See `FORMAT.md`.
 
 **Group:** as HopMap. The creator signs in with their Murena account (Login Flow v2), the group folder is shared to each member's account, the creator approves join requests, and members check safety numbers. The invitation carries no password. Excluding a member removes their share and their key.
 
@@ -117,6 +122,26 @@ FrogTick/<groupId>/
 **Signing out:** pauses the groups, does not leave them (owner, 2026-12-27). Their lists stay usable and keep their group; when the same account signs in again, both sides merge as after a time without network. The account is recognised by its server and its user id, not only by the name typed. A list of a paused group never goes to the groups of another account.
 
 **Importing and groups:** an import never changes a list shared with a group on this phone. An imported list is private. If a group then shares the same list, the shared one takes its place; a private copy is kept only when it holds something the shared one does not. Sharing an imported list shares a copy with an id of its own, so that the phone it came from can receive it.
+
+### 7.1 Backup in the user's own Murena (owner, 2026-12-27)
+
+`FrogTick/backup/frogtick-backup.json`, once signed in, with or without a group. **Not end-to-end encrypted**, by the owner's decision: a new phone gets everything back with the sign-in alone, no code to keep. Format in `FORMAT.md`; code in `core/Saved.kt` and `MurenaBackup.kt`.
+
+- **Content.** Private lists and templates, items, trash, own categories, and a copy of the lists shared with a group. No account, e-mail address, group, member or key. Times of change carry the random number of the phone that made them, also those of other members in a shared list.
+- **When.** A few seconds after a change (a setting), at each sync, when a screen is pulled down. Signed out: nothing. The file is only read when its version changed, only written when something is new.
+- **Merging.** As in a group: the latest change of each field wins. Items carry the time of their last change since beta10. So two phones of one account hold the same private lists. A phone reads first, then writes, so a new one never empties the backup. With equal times (the provided templates) each side keeps its own.
+- **Never destroyed.** The file is replaced only in the version that was read (`If-Match`, else `If-None-Match: *`); after a conflict it is read again. A damaged file, or one of a newer version, is left alone and the user is told. A server error, or a server that shows nothing of the account, is not an empty backup.
+- **The folder.** `backup` can never be a group folder (those are named with 32 hex digits), and the app refuses to share it. Before each read and write the app checks that `FrogTick`, `backup` and the file belong to the user and are shared with nobody: someone could have sent them a folder named `FrogTick`.
+- **Deleted for good.** What leaves the trash leaves the file too, words included. Murena keeps earlier versions of files, and its own trash, for a while: a list deleted there can still be readable in them.
+
+**Copies of shared lists.** The group stays the reference. A phone in the group writes the copy and never reads it. A phone of the same account that is not in the group shows it as "copy of a shared list": it follows the group's list, can be changed, and its changes stay private. They are kept apart in the file, so they never pass for the group's. Deleting a copy only concerns that phone.
+
+- *The phone joins the group and gets the list:* it takes the place of the copy. If the copy had been changed, those changes stay as an ordinary private list next to it; nothing goes to the group by itself.
+- *Shared by my other phone:* the private list becomes such a copy here, offline changes included.
+- *Private again* (withdrawn, group left or deleted, excluded): the phone keeps its list as before, now private; it is one list on all phones of the account, with the changes made to the copies. A phone that stays in the group keeps the group's list.
+- *Deleted for the group:* copies go too, unless they were changed.
+
+**Telling the user.** The sign-in text says it. Whoever was already signed in when beta10 arrives gets a notice, and nothing is read or sent before the answer; "Not now" can be changed by tapping the account sign. When the lists were last saved in another account, the app asks before mixing them with those of the new one. Lists of the other account's groups are left out.
 
 ## 8. Shared library
 
