@@ -1,7 +1,7 @@
 # FrogTick - what's new
 
-## Next version (not released)
-- The account and groups screens now come from pond-kit 0.2.0, the library HopMap will use too. Your account, groups and lists are kept.
+## 0.1.0-beta8 (2026-12-27)
+- The account and groups screens now come from pond-kit 0.2.0, the library HopMap uses too. Your account, groups and lists are kept.
 - Groups: you can invite your own account, to use a group on a second phone.
 - Groups: after comparing the safety numbers, press "The numbers match": the members are marked verified, and you are warned if a number changes later.
 - Fixed: a network failure while admitting or excluding someone could leave the group's phones unable to read each other. What could not be sent is now kept and sent again.
