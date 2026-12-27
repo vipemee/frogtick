@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## Next version (not released)
+## 0.1.0-beta7 (2026-12-27)
 - "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step: no passphrase, no encryption. "Import everything" reads it in one step too.
 - The encrypted exports of beta1 to beta6 can still be imported, with their passphrase.
 - A wrong or damaged file is refused and changes nothing.
