@@ -118,6 +118,12 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         state.notices.forEach { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
         state.notices.clear()
+        // While items are searched only the results change: the keyboard stays open.
+        if (tab == TAB_ITEMS && search.parent != null) {
+            showItems()
+            showSelection()
+            return
+        }
         page.clear()
         when (tab) {
             TAB_ITEMS -> items()

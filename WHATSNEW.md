@@ -7,7 +7,18 @@
 - Fixed: a network failure while admitting or excluding someone could leave the group's phones unable to read each other. What could not be sent is now kept and sent again.
 - Fixed: some group files were downloaded again at every sync.
 - The invitation of a group you left is no longer offered; a new one is.
+- An account whose sign-in name is not its user id on the server (an e-mail address, for example) can now use groups.
+- Fixed: after signing in again without signing out, the former password was used until the app restarted.
 - Signing out tells you when the server could not be reached to cancel the app password.
+
+## 0.1.0-beta7 (2026-12-27)
+- "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step: no passphrase, no encryption. "Import everything" reads it in one step too.
+- The encrypted exports of beta1 to beta6 can still be imported, with their passphrase.
+- A wrong or damaged file is refused and changes nothing.
+- Fixed: a list imported from a file could never be received from a group afterwards. Importing no longer changes lists shared with a group.
+- The Markdown buttons for templates and items now say so.
+- Pull any screen down from its top to get the latest changes of your groups. On the Groups screen it also looks for invitations.
+- Items: the keyboard no longer closes when changes arrive while you search.
 
 ## 0.1.0-beta6 (2026-12-27)
 - Fixed: invitations to a group never appeared on the invited phone.

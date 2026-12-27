@@ -27,7 +27,24 @@ Design approved by the owner on 2026-12-26 (`docs/DESIGN.md`). "[x]" means writt
 - [x] CI release signing with a dedicated key; pre-release installable with Obtainium
 - [ ] Owner tests on two phones
 
-## 5. Account and groups shared with HopMap (owner, 2026-12-27)
+## 5. Export without encryption (owner, 2026-12-27)
+Lists, templates and items are not sensitive: the full export is a plain file, with no passphrase.
+- [x] Export everything as readable JSON, in one step; nothing about the account or the groups in it
+- [x] Import it in one step, checked first: a wrong or damaged file changes nothing
+- [x] Encrypted exports of beta1 to beta6 can still be imported, with their passphrase
+- [x] An imported list does not hide or change the one a group shares
+- [x] Words (English, French), guided tour, documents, tests
+
+## 6. Pull down to refresh (owner, 2026-12-27)
+Pulling any screen down from its top gets what the groups changed, as usual on Android. Not in the guided tour nor the sign-in page.
+- [x] The gesture in the shared page helper, so on every screen; on Groups it also looks for invitations
+- [x] The spinner lasts as long as the round it asked for, even while others are asked for; it stops when the screen is left
+- [x] Not signed in, or no group: a short message, no network
+- [x] A redraw keeps the scroll position, the search being typed and Undo
+- [x] Words (English, French), documents, tests
+- [x] The same in pond-kit's page helper and sync, for the shared Groups screen
+
+## 7. Account and groups shared with HopMap (owner, 2026-12-27)
 One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups will be created again, not converted.
 - [x] Move sign-in, account, group storage and background work from FrogTick to pond-kit
 - [x] Move the sign-in and groups screens, their words (English, French), colours and animals
@@ -36,5 +53,7 @@ One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups 
 - [x] A network failure while admitting or excluding loses nothing: what is left to send is kept and sent again, in order
 - [x] Group messages that can never apply are downloaded once, not at every sync
 - [x] Data of beta6 is read as it is (test)
+- [x] Files under the account's user id, asked once: it can differ from the sign-in name
+- [x] Beta7 (plain export, pull down to refresh) brought into this branch
 - [ ] Tag pond-kit v0.2.0 before the next FrogTick release (after merging)
 - [ ] HopMap moves onto it (in HopMap's workplan)

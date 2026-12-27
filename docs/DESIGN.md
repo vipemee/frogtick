@@ -80,7 +80,7 @@ The guard is HopMap's, with the root folder as a parameter and one fix: HopMap a
 Separate app, app password, keys, root folder (`/FrogTick`), link scheme (`frogtick://join`) and MLS groups. Both apps use the same account; the guard keeps each in its own folder, and the other app's files are encrypted with keys it does not have.
 
 ### 6.4 On the phone
-Database encrypted with an Android Keystore key; `allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission.
+Database encrypted with an Android Keystore key; `allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission. The full export is not encrypted (section 7); it holds no account, app password, group name, group id or key.
 
 ### 6.5 Limits to tell users
 - A member can read, copy and keep everything shared with the group. Removing them only protects what is written afterwards.
@@ -89,7 +89,7 @@ Database encrypted with an Android Keystore key; `allowBackup=false`; no list co
 
 ## 7. Modes and sync
 
-**Solo:** no account, no network. Data is only on the phone, so an encrypted export/import file is needed to change phones (proposed).
+**Solo:** no account, no network. Data is only on the phone, so a full export file is needed to change phones. It is plain JSON, without encryption or passphrase: lists, templates and items are not sensitive and are meant to be passed on (owner, 2026-12-27). See `FORMAT.md`.
 
 **Group:** as HopMap. The creator signs in with their Murena account (Login Flow v2), the group folder is shared to each member's account, the creator approves join requests, and members check safety numbers. The invitation carries no password. Excluding a member removes their share and their key.
 
@@ -108,9 +108,11 @@ FrogTick/<groupId>/
 - Every field carries the time and the phone of its last change; the latest wins. Removed entries are kept as markers so they do not come back.
 - Two people adding the same name to a list get one entry.
 - After a membership change each phone writes its files again with the new key.
-- Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). No push.
+- Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). Pulling any screen down syncs at once (owner, 2026-12-27), except the guided tour and the sign-in page. No push.
 
 **Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the encrypted files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
+
+**Importing and groups:** an import never changes a list shared with a group on this phone. An imported list is private. If a group then shares the same list, the shared one takes its place; a private copy is kept only when it holds something the shared one does not. Sharing an imported list shares a copy with an id of its own, so that the phone it came from can receive it.
 
 ## 8. Shared library
 

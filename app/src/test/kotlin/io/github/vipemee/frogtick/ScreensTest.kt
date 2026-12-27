@@ -1,11 +1,16 @@
 package io.github.vipemee.frogtick
 
+import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
+import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
 import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Codec
@@ -21,7 +26,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.Key
@@ -86,6 +94,13 @@ class TestApp : App() {
     override fun onCreate() {
         FakeKeys.install()
         super.onCreate()
+    }
+
+    /** When set, stands for the server. */
+    var cloud: Cloud? = null
+
+    override fun makeState(): State = object : State(this@TestApp) {
+        override fun connect(account: LoginFlow.Account, guard: Confinement) = cloud ?: super.connect(account, guard)
     }
 }
 
@@ -513,8 +528,81 @@ class ScreensTest {
 
     @Test fun settingsScreenStarts() {
         val shown = texts(open<SettingsActivity>().window.decorView)
-        assertTrue("Export (encrypted)" in shown)
+        assertTrue("Export everything (JSON)" in shown)
+        assertTrue("Import everything (JSON)" in shown)
+        assertTrue(shown.none { "assphrase hardening" in it })
         assertTrue("Restore the provided templates" in shown)
-        assertTrue("Import templates and items" in shown)
+        assertTrue("Import templates and items (Markdown)" in shown)
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 20_000
+        while (true) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (condition()) return
+            assertTrue("still waiting: $what; last said: ${ShadowToast.getTextOfLatestToast()}", System.currentTimeMillis() < end)
+            Thread.sleep(5)
+        }
+    }
+
+    /** Presses [button], then picks [file] in Android's file chooser. Returns what the app asked the chooser. */
+    private fun pick(screen: SettingsActivity, button: String, file: java.io.File): Intent {
+        ShadowToast.reset()
+        all(screen.window.decorView, TextView::class.java).first { it.text.toString() == button }.performClick()
+        val asked = shadowOf(screen).nextStartedActivityForResult
+        shadowOf(screen).receiveResult(asked.intent, android.app.Activity.RESULT_OK, Intent().setData(Uri.fromFile(file)))
+        return asked.intent
+    }
+
+    private fun said(text: String) = waitFor(text) { ShadowToast.getTextOfLatestToast() == text }
+
+    @Test fun exportAndImportTakeOneStep() {
+        val book = app.state.book
+        val list = book.create(Kind.LIST, "Trip", "travel")
+        book.add(list.id, "Socks")
+        val screen = open<SettingsActivity>()
+        val file = java.io.File(app.filesDir, "export.json")
+        // The simulated Android cannot open a real file for writing on this Java version.
+        shadowOf(app.contentResolver).registerOutputStream(Uri.fromFile(file), file.outputStream())
+        val asked = pick(screen, "Export everything (JSON)", file)
+        assertEquals("application/json", asked.type)
+        assertEquals("frogtick.json", asked.getStringExtra(Intent.EXTRA_TITLE))
+        said("Export saved.")
+        assertTrue("Socks" in file.readText())
+
+        book.docs.remove(list.id)
+        pick(screen, "Import everything (JSON)", file)
+        said("Import done.")
+        assertEquals("Socks", book.docs.getValue(list.id).active().single().name.value)
+
+        val before = Codec.book(book)
+        file.writeText(file.readText().dropLast(50))
+        pick(screen, "Import everything (JSON)", file)
+        said("Nothing was imported: this is not a full FrogTick export, or it is damaged or too large.")
+        Setting.BACKUP_MAX_MB.set(app, 4)
+        file.writeBytes(ByteArray(5 * 1024 * 1024))
+        pick(screen, "Import everything (JSON)", file)
+        said("Nothing was imported: this is not a full FrogTick export, or it is damaged or too large.")
+        assertEquals(before, Codec.book(book))
+    }
+
+    @Test fun onlyAnEncryptedExportOfBeta6AsksForItsPassphrase() {
+        val screen = open<SettingsActivity>()
+        val file = java.io.File("../core/src/test/resources/beta6-export.ftx").absoluteFile
+        fun answer(typed: String) {
+            val last = ShadowDialog.getLatestDialog()
+            waitFor("question") { ShadowDialog.getLatestDialog()?.isShowing == true }
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            all(dialog.window!!.decorView, EditText::class.java).single().setText(typed)
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+            waitFor("answer taken") { !dialog.isShowing || last !== dialog }
+        }
+        pick(screen, "Import everything (JSON)", file)
+        answer("wrong")
+        said("Wrong passphrase, or damaged file. Nothing was imported.")
+        assertTrue(app.state.book.visible(Kind.LIST).isEmpty())
+        answer("old passphrase")
+        said("Import done.")
+        assertEquals(setOf("Été", "Week"), app.state.book.visible(Kind.LIST).map { it.name.value }.toSet())
     }
 }

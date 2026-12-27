@@ -11,8 +11,8 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 - Removals can be undone; deleted templates and items wait in a trash.
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
 - Items are remembered per category and suggested while you type; add your own, and tick some to make a list or a template.
-- Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group.
-- Works offline. Encrypted export and import.
+- Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group. Pull a screen down to get the latest changes.
+- Works offline. Export and import everything as one readable [JSON file](docs/FORMAT.md), not encrypted.
 - Templates and items can also be exchanged as [Markdown checklists](docs/FORMAT.md).
 - English and French, light and dark.
 
@@ -36,7 +36,7 @@ Needs JDK 17, Android SDK 37 and [pond-kit](https://github.com/vipemee/pond-kit)
 Set the version in `app/build.gradle.kts` and `WHATSNEW.md`, then push a tag such as `v0.1.0-beta1`: CI tests, signs and publishes a pre-release.
 
 ## Layout
-- `core/`: lists, merging, encrypted sync and export (plain Kotlin)
+- `core/`: lists, merging, encrypted sync, export (plain Kotlin)
 - `app/`: the Android app
 - `docs/DESIGN.md`: design
 
