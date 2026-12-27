@@ -55,5 +55,14 @@ One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups 
 - [x] Data of beta6 is read as it is (test)
 - [x] Files under the account's user id, asked once: it can differ from the sign-in name
 - [x] Beta7 (plain export, pull down to refresh) brought into this branch
-- [ ] Tag pond-kit v0.2.0 before the next FrogTick release (after merging)
-- [ ] HopMap moves onto it (in HopMap's workplan)
+- [x] Tag pond-kit v0.2.0 before the next FrogTick release (after merging)
+- [x] HopMap moves onto it (in HopMap's workplan)
+
+## 8. Signing out keeps the groups (owner's phone test, 2026-12-27)
+Signing out and in again lost the groups for good. Signing out now pauses them; only leaving or deleting gives one up.
+- [x] pond-kit 0.2.1: the groups stay on the phone, encrypted, bound to the server and the account; the same account gets them back, another one neither sees nor touches them
+- [x] Lists stay in their group while signed out, are marked as paused, and merge afterwards like offline changes
+- [x] A server that shows nothing of the account is not taken for a deleted group
+- [x] Data of beta8 is read as it is (test)
+- [x] Words (English, French), documents, tests
+- [ ] Tag pond-kit v0.2.1 before the release (after merging)

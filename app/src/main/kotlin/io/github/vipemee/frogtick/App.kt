@@ -19,6 +19,7 @@ import io.github.vipemee.pond.GroupView
 import io.github.vipemee.pond.Pond
 import io.github.vipemee.pond.PondHost
 import io.github.vipemee.pond.PondOwner
+import io.github.vipemee.pond.PondStorage
 import io.github.vipemee.pond.SecretFile
 import io.github.vipemee.pond.SyncWork
 import org.json.JSONObject
@@ -56,7 +57,7 @@ open class State(private val context: Context) : PondHost() {
     override val rootFolder get() = "FrogTick"
     override val linkScheme get() = "frogtick"
     override val userAgent get() = "FrogTick/0.1 (Android)"
-    override val storage = FileStorage(context, KEY_ALIAS)
+    override val storage: PondStorage = FileStorage(context, KEY_ALIAS)
     override val httpTimeoutMs get() = Setting.HTTP_TIMEOUT_S.get(context) * 1000L
     override val loginPollMs get() = Setting.LOGIN_POLL_S.get(context) * 1000L
     override val loginAttempts get() = Setting.LOGIN_ATTEMPTS.get(context)
@@ -79,7 +80,9 @@ open class State(private val context: Context) : PondHost() {
     }
 
     init {
-        if (book.seedProvided(context.language)) persist()
+        // A group this phone no longer has anything of: its lists would wait for it for ever.
+        val lost = book.groupOf.values.toSet().filterNot { pond.keeps(it) }.onEach { book.leaveGroup(it) }
+        if (book.seedProvided(context.language) || lost.isNotEmpty()) persist()
     }
 
     /** Writes the lists without redrawing the screens. */
@@ -92,6 +95,9 @@ open class State(private val context: Context) : PondHost() {
     }
 
     fun groupName(id: String?): String? = pond.views.firstOrNull { it.id == id }?.name
+
+    /** Its list goes on here like without a network, until this phone signs in again to the account that is in the group. */
+    fun isPaused(docId: String): Boolean = book.groupOf[docId]?.let { groupName(it) == null } == true
 
     /** The animal of whoever last touched an entry: the same one as next to their name in the group. */
     fun animalOf(docId: String, actor: String): Int? {
@@ -115,14 +121,12 @@ open class State(private val context: Context) : PondHost() {
 
     override fun signedIn() = schedule(replace = true)
 
-    override fun signedOut(groups: List<GroupView>) {
-        context.getSystemService(JobScheduler::class.java).cancel(JOB)
-        groups.forEach { book.leaveGroup(it.id) }
-        persist()
-    }
+    /** The lists still belong to their groups, which are only paused. */
+    override fun signedOut(groups: List<GroupView>) = context.getSystemService(JobScheduler::class.java).cancel(JOB)
 
     override fun groupGone(group: GroupView, left: Boolean) {
-        book.leaveGroup(group.id)
+        // Another account of this phone may still be in it.
+        if (!pond.keeps(group.id)) book.leaveGroup(group.id)
         if (!left) notices.add(context.getString(R.string.group_gone, group.name))
         persist()
     }

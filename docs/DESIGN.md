@@ -82,6 +82,8 @@ Separate app, app password, keys, root folder (`/FrogTick`), link scheme (`frogt
 ### 6.4 On the phone
 Database encrypted with an Android Keystore key; `allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission. The full export is not encrypted (section 7); it holds no account, app password, group name, group id or key.
 
+**After signing out, the keys of the groups stay on the phone**, encrypted in the same way, with the server and the account they belong to. The app password is revoked and deleted, so nothing of the group can be fetched until the same account signs in again. Someone who can open the unlocked phone sees the group lists it already had, as before. Leaving a group, or removing the app, deletes its keys.
+
 ### 6.5 Limits to tell users
 - A member can read, copy and keep everything shared with the group. Removing them only protects what is written afterwards.
 - A member has write access to the group folder, so can delete or damage files. Phones keep their local copy and can write it again.
@@ -112,6 +114,8 @@ FrogTick/<groupId>/
 
 **Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the encrypted files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
 
+**Signing out:** pauses the groups, does not leave them (owner, 2026-12-27). Their lists stay usable and keep their group; when the same account signs in again, both sides merge as after a time without network. The account is recognised by its server and its user id, not only by the name typed. A list of a paused group never goes to the groups of another account.
+
 **Importing and groups:** an import never changes a list shared with a group on this phone. An imported list is private. If a group then shares the same list, the shared one takes its place; a private copy is kept only when it holds something the shared one does not. Sharing an imported list shares a copy with an id of its own, so that the phone it came from can receive it.
 
 ## 8. Shared library
@@ -120,7 +124,7 @@ FrogTick/<groupId>/
 
 FrogTick keeps the lists and their sync, which plug into it (`State` in `App.kt`). It replaces a few of the library's sentences by defining the same names in its own `strings.xml`.
 
-**HopMap does not use it yet**: it will move onto it next, and its groups will be created again, not converted.
+HopMap uses it since its version 0.1.0-beta43.
 
 ## 9. Open points
 

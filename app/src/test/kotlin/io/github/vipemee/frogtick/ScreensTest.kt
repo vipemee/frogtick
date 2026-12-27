@@ -485,6 +485,134 @@ class ScreensTest {
         waitFor { ended }
     }
 
+    /** Kept while the app is started again: Windows cannot replace a file here. */
+    private class Kept : io.github.vipemee.pond.PondStorage {
+        var account: LoginFlow.Account? = null
+        @Volatile var groups: String? = null
+        override fun loadAccount() = account
+        override fun saveAccount(account: LoginFlow.Account?) { this.account = account }
+        override fun loadGroups() = groups
+        override fun saveGroups(text: String?) { groups = text }
+    }
+
+    private fun started(folder: String, server: MemoryServer, kept: Kept): State {
+        val dir = java.io.File(app.filesDir, folder).apply { mkdirs() }
+        val context = object : android.content.ContextWrapper(app) {
+            override fun getFilesDir() = dir
+        }
+        return object : State(context) {
+            override val storage get() = kept
+            override fun connect(account: LoginFlow.Account, guard: Confinement) = server.cloud(account.login, guard)
+        }
+    }
+
+    private fun State.signIn(login: String): State {
+        pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", login, "secret"))
+        waitFor { pond.ready }
+        return this
+    }
+
+    private fun State.signOut() {
+        var ended = false
+        pond.signOut { ended = true }
+        waitFor { ended }
+    }
+
+    private fun State.entries(id: String) = book.docs.getValue(id).entries.values.filter { !it.removed.value }
+        .associate { it.name.value to it.checked.value }
+
+    /** [pausesAsCreator]: who signs out. The lists go on on both sides, and meet again. */
+    private fun pausedAndBack(pausesAsCreator: Boolean) {
+        val server = MemoryServer()
+        val kept = mapOf("alice" to Kept(), "bob" to Kept())
+        val phones = kept.mapValues { (name, k) -> started(name, server, k).signIn(name) }.toMutableMap()
+        val alice = phones.getValue("alice")
+        val id = alice.now { create("Family") }
+        alice.now { invite(id, "bob") }
+        phones.getValue("bob").now { join(invitations().single()) }
+        alice.syncNow()
+        phones.getValue("bob").syncNow()
+        val list = alice.book.create(Kind.LIST, "Week", "shopping")
+        for (name in listOf("Milk", "Bread", "Eggs")) alice.book.add(list.id, name)
+        val doc = alice.book.share(list.id, id)
+        alice.syncNow()
+        phones.getValue("bob").syncNow()
+
+        val me = if (pausesAsCreator) "alice" else "bob"
+        val there = phones.getValue(if (pausesAsCreator) "bob" else "alice")
+        fun entry(s: State, name: String) = s.book.docs.getValue(doc).entries.values.single { it.name.value == name }.id
+        phones.getValue(me).signOut()
+        assertTrue(phones.getValue(me).isPaused(doc))
+        // Another account: the list stays out of its groups, though the phone goes on with it.
+        phones.getValue(me).signIn("eve")
+        val eves = phones.getValue(me).now { create("Eve's") }
+        phones.getValue(me).syncNow()
+        assertTrue(server.files.keys.none { it.startsWith("eve:") && doc in it })
+        assertTrue(phones.getValue(me).isPaused(doc))
+        phones.getValue(me).signOut()
+
+        java.io.File(app.filesDir, "$me/book.bin").delete()
+        phones.getValue(me).persist()
+        val here = started(me, server, kept.getValue(me))
+        assertEquals(id, here.book.groupOf[doc])
+        here.book.setChecked(doc, entry(here, "Milk"), true)
+        here.book.add(doc, "Tea")
+        here.save()
+        there.book.setChecked(doc, entry(there, "Bread"), true)
+        there.book.remove(doc, entry(there, "Eggs"))
+        there.syncNow()
+
+        here.signIn(me)
+        assertEquals("Family", here.groupName(here.book.groupOf[doc]))
+        assertTrue(!here.pond.views.any { it.id == eves })
+        here.syncNow()
+        there.syncNow()
+        val expected = mapOf("Milk" to true, "Bread" to true, "Tea" to false)
+        assertEquals(expected, here.entries(doc))
+        assertEquals(expected, there.entries(doc))
+        for (s in listOf(here, there)) {
+            assertEquals(1, s.book.visible(Kind.LIST).size)
+            assertEquals(id, s.book.groupOf[doc])
+            assertTrue(s.notices.isEmpty())
+        }
+    }
+
+    @Test fun aMemberWhoSignsInAgainFindsTheListsInTheirGroup() = pausedAndBack(pausesAsCreator = false)
+
+    @Test fun theCreatorWhoSignsInAgainFindsTheListsInTheirGroup() = pausedAndBack(pausesAsCreator = true)
+
+    @Test fun listsBecomePrivateWhenTheGroupIsDeletedWhileSignedOut() {
+        val server = MemoryServer()
+        val alice = started("alice", server, Kept()).signIn("alice")
+        val bob = started("bob", server, Kept()).signIn("bob")
+        val id = alice.now { create("Family") }
+        alice.now { invite(id, "bob") }
+        bob.now { join(invitations().single()) }
+        val doc = alice.book.share(alice.book.create(Kind.LIST, "Week", "shopping").id, id)
+        alice.syncNow()
+        bob.syncNow()
+        bob.signOut()
+        alice.now { leave(id) }
+        bob.signIn("bob")
+        bob.syncNow()
+        assertTrue(doc !in bob.book.groupOf)
+        assertEquals("Week", bob.book.docs.getValue(doc).name.value)
+        assertTrue(bob.notices.single().startsWith("The group “Family” is no longer available."))
+    }
+
+    @Test fun aPausedListSaysSo() {
+        val server = MemoryServer()
+        app.cloud = server.cloud("alice", Confinement("FrogTick") { emptyList() })
+        app.state.pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", "alice", "secret"))
+        val id = app.state.now { create("Family") }
+        app.state.book.share(app.state.book.create(Kind.LIST, "Week", "shopping").id, id)
+        app.state.save()
+        fun shown() = texts(open<MainActivity>().window.decorView)
+        assertTrue(shown().any { "shared with Family" in it })
+        app.state.signOut()
+        assertTrue(shown().toString(), shown().any { "shared, paused (signed out)" in it })
+    }
+
     @Test fun aListIsSharedThroughAGroup() {
         val server = MemoryServer()
         val alice = phone("alice", server)
@@ -522,7 +650,7 @@ class ScreensTest {
         val second = alice.now { create("Work") }
         val other = alice.book.share(alice.book.create(Kind.LIST, "Desk", "other").id, second)
         alice.pond.signOut()
-        assertTrue(other !in alice.book.groupOf)
+        assertTrue(alice.isPaused(other))
         assertTrue(alice.pond.views.isEmpty())
     }
 
