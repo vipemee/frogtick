@@ -7,7 +7,9 @@ import javax.crypto.spec.PBEKeySpec
 
 /**
  * The full export: lists, templates and items as plain JSON (docs/FORMAT.md). Encrypted exports, written
- * up to 0.1.0-beta6, are still read: "FROGTICK1" | iterations (4) | salt (16) | AES-256-GCM.
+ * up to 0.1.0-beta6 as `.ftx`, are still read: "FROGTICK1" | iterations (4) | salt (16) | nonce (12) | AES-256-GCM.
+ * The key is PBKDF2-HMAC-SHA256 of the passphrase, 256 bits; all that comes before the nonce is authenticated.
+ * Inside is the whole book as [Codec.book] writes it.
  */
 object Backup {
     private const val FORMAT = "FrogTick export"

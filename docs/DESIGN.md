@@ -7,7 +7,6 @@ Status: **approved by the owner on 2026-12-26** and written in 0.1.0-beta1-dev1;
 Lists (shopping, travel, sport, ...) for one person or a group of Murena users. Sibling of HopMap.
 
 - Open source, AGPLv3 (proposed, as HopMap). No Google services. F-Droid compatible dependencies only.
-- Exchanges within a group are end-to-end encrypted. The user's own backup is not (owner, 2026-12-27, see 7.1).
 - Works offline; the phone's copy is the working copy.
 - Same coding rule as HopMap: every threshold, interval or timeout is a user setting, not a constant.
 
@@ -69,7 +68,7 @@ See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (
 ## 6. Security
 
 ### 6.1 What the server sees
-In the group folders it cannot read list names, entries, categories, the group name. In the backup (7.1) it could read the lists, templates and items of each signed-in user, **including their copy of the lists shared with a group**. It also sees: member accounts, which folder is shared with whom, network addresses, random file names, sizes, times and the number of files.
+In the backup (7.1) it could read the lists, templates and items of each signed-in user, **including their copy of the lists shared with a group**. It also sees: member accounts, which folder is shared with whom, network addresses, random file names, sizes, times and the number of files.
 
 ### 6.2 Sign-in and folder guard, the same rule for HopMap and FrogTick
 One Murena account per person. Each app signs in (Login Flow v2) and keeps its own app password, which can be revoked alone in Murena's security settings. Each member only receives the shared group folder, which **the server** enforces.
@@ -79,14 +78,14 @@ The app password itself opens the **whole** account: Nextcloud cannot limit it t
 The guard is HopMap's, with the root folder as a parameter and one fix: HopMap accepts any 32-hex folder name as a group share; the shared guard accepts only the exact paths recorded for this app's own groups. Also: no redirect to another host or path, `MOVE` destinations checked, shares created only under `/FrogTick/`, a test for every refusal, and no other code making network requests to the account. Listing the shares received (to find invitations) returns the names of all of them: the app keeps only its own and logs none of the others.
 
 ### 6.3 Separation from HopMap
-Separate app, app password, keys, root folder (`/FrogTick`), link scheme (`frogtick://join`) and MLS groups. Both apps use the same account; the guard keeps each in its own folder, and the other app's files are encrypted with keys it does not have.
+Separate app, app password, keys, root folder (`/FrogTick`), link scheme (`frogtick://join`) and groups. Both apps use the same account; the guard keeps each in its own folder.
 
 ### 6.4 On the phone
-Database encrypted with an Android Keystore key; `allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission. The full export is not encrypted (section 7); it holds no account, app password, group name, group id or key.
+`allowBackup=false`; no list content in logs or notifications; no location, contacts or storage permission. The full export (section 7) holds no account, app password, group name, group id or key.
 
-The backup in Murena (7.1) is not encrypted either; it holds none of these.
+The backup in Murena (7.1) holds none of these either.
 
-**After signing out, the keys of the groups stay on the phone**, encrypted in the same way, with the server and the account they belong to. The app password is revoked and deleted, so nothing of the group can be fetched until the same account signs in again. Someone who can open the unlocked phone sees the group lists it already had, as before. Leaving a group, or removing the app, deletes its keys.
+**After signing out, the keys of the groups stay on the phone**, with the server and the account they belong to. The app password is revoked and deleted, so nothing of the group can be fetched until the same account signs in again. Someone who can open the unlocked phone sees the group lists it already had, as before. Leaving a group, or removing the app, deletes its keys.
 
 ### 6.5 Limits to tell users
 - A member can read, copy and keep everything shared with the group. Removing them only protects what is written afterwards.
@@ -96,7 +95,7 @@ The backup in Murena (7.1) is not encrypted either; it holds none of these.
 
 ## 7. Modes and sync
 
-**Without an account:** no network. Data is only on the phone, so a full export file is needed to change phones. It is plain JSON, without encryption or passphrase: lists, templates and items are not sensitive and are meant to be passed on (owner, 2026-12-27). See `FORMAT.md`.
+**Without an account:** no network. Data is only on the phone, so a full export file is needed to change phones. It is plain JSON, without a passphrase: lists, templates and items are not sensitive and are meant to be passed on (owner, 2026-12-27). See `FORMAT.md`.
 
 **Group:** as HopMap. The creator signs in with their Murena account (Login Flow v2), the group folder is shared to each member's account, the creator approves join requests, and members check safety numbers. The invitation carries no password. Excluding a member removes their share and their key.
 
@@ -104,20 +103,19 @@ Folder layout:
 
 ```
 FrogTick/<groupId>/
-  config.bin                       group name, members (encrypted)
+  config.bin                       group name, members
   keypackages/                     join requests
-  mls/                             key agreement messages
   objects/<docId>/<memberId>.bin   one member's version of one list or template
 ```
 
 - Each phone writes only its own files, so uploads never conflict. A file holds the whole list, so there is no change log to compact.
-- Files are AES-256-GCM with a key derived from the group (MLS exporter secret), one per key period; group, path and period are authenticated.
+- The full layout of the folder and of its files is described in the code (`core/ListSync.kt`).
 - Every field carries the time and the phone of its last change; the latest wins. Removed entries are kept as markers so they do not come back.
 - Two people adding the same name to a list get one entry.
 - After a membership change each phone writes its files again with the new key.
 - Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). Pulling any screen down syncs at once (owner, 2026-12-27), except the guided tour and the sign-in page. No push.
 
-**Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the encrypted files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
+**Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
 
 **Signing out:** pauses the groups, does not leave them (owner, 2026-12-27). Their lists stay usable and keep their group; when the same account signs in again, both sides merge as after a time without network. The account is recognised by its server and its user id, not only by the name typed. A list of a paused group never goes to the groups of another account.
 
@@ -125,7 +123,7 @@ FrogTick/<groupId>/
 
 ### 7.1 Backup in the user's own Murena (owner, 2026-12-27)
 
-`FrogTick/backup/frogtick-backup.json`, once signed in, with or without a group. **Not end-to-end encrypted**, by the owner's decision: a new phone gets everything back with the sign-in alone, no code to keep. Format in `FORMAT.md`; code in `core/Saved.kt` and `MurenaBackup.kt`.
+`FrogTick/backup/frogtick-backup.json`, once signed in, with or without a group. Stored like any Murena file, so Murena could technically read it, by the owner's decision: a new phone gets everything back with the sign-in alone, no code to keep. Format in `FORMAT.md`; code in `core/Saved.kt` and `MurenaBackup.kt`.
 
 - **Content.** Private lists and templates, items, trash, own categories, and a copy of the lists shared with a group. No account, e-mail address, group, member or key. Times of change carry the random number of the phone that made them, also those of other members in a shared list.
 - **When.** A few seconds after a change (a setting), at each sync, when a screen is pulled down. Signed out: nothing. The file is only read when its version changed, only written when something is new.
@@ -145,7 +143,7 @@ FrogTick/<groupId>/
 
 ## 8. Shared library
 
-`pond-kit`, its own repository next to this one, included as a Gradle composite build. It holds the MLS engine, join authentication, safety numbers, the storage client with the stricter guard (6.2), Murena sign-in and group management. Since 0.2.0 it also holds what the apps show and keep of them: the account, the groups and their encrypted storage, the background work, the sign-in and groups screens with their words, theme, colours and animals.
+`pond-kit`, its own repository next to this one, included as a Gradle composite build. It holds the group engine, join authentication, safety numbers, the storage client with the stricter guard (6.2), Murena sign-in and group management. Since 0.2.0 it also holds what the apps show and keep of them: the account, the groups and their storage, the background work, the sign-in and groups screens with their words, theme, colours and animals.
 
 FrogTick keeps the lists and their sync, which plug into it (`State` in `App.kt`). It replaces a few of the library's sentences by defining the same names in its own `strings.xml`.
 

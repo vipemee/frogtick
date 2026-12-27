@@ -43,7 +43,7 @@
     <string name="export">Export everything (JSON)</string>
     <string name="import_file">Import everything (JSON)</string>
     <string name="passphrase">Passphrase</string>
-    <string name="export_explain">One file with all your lists, templates and items, to give them to someone or keep a copy. It is not encrypted. It holds nothing about your account or groups. Import adds to what is here; lists shared with a group are not changed. A protected export of an earlier version can still be imported with its passphrase.</string>
+    <string name="export_explain">One file with all your lists, templates and items, to give them to someone or keep a copy. It holds nothing about your account or groups. Import adds to what is here; lists shared with a group are not changed.</string>
     <string name="backup">Full copy</string>
     <string name="passphrase_old">This export from an earlier version is protected</string>
     <string name="passphrase_wrong">Wrong passphrase, or damaged file. Nothing was imported.</string>
@@ -109,7 +109,7 @@
     <string name="tour_privacy_title">Who can see what?</string>
     <string name="tour_privacy_intro">No Google service, no advertising, no statistics. Tap a question to see the answer.</string>
     <string name="tour_who_murena">Can Murena read my lists?</string>
-    <string name="tour_who_murena_text">What the phones of a group exchange: no, it is end-to-end encrypted. Your backup: technically yes. Once you are signed in, your Murena space holds a copy of your lists, templates and items, including the lists shared with a group, stored like your ordinary Murena files. Murena also sees who a folder is shared with, when files change and how big they are. Without an account, nothing is sent.</string>
+    <string name="tour_who_murena_text">Yes, technically, for what is saved there. Once you are signed in, your Murena space holds a copy of your lists, templates and items, including the lists shared with a group, stored like your ordinary Murena files. Murena also sees who a folder is shared with, when files change and how big they are. Without an account, nothing is sent.</string>
     <string name="tour_who_group">What do the members of my group see?</string>
     <string name="tour_who_group_text">Only what you share with that group, never your backup. They can keep a copy of it, even after leaving.</string>
     <string name="tour_who_account">Can the app see my other Murena files?</string>
@@ -118,19 +118,11 @@
     <string name="tour_who_authors_text">Nothing. There is no FrogTick server. The program is open source, so anyone can check.</string>
     <string name="tour_share_title">Share and exchange</string>
     <string name="tour_share_group">With your group</string>
-    <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top right is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.\n\nWhat the phones exchange is end-to-end encrypted. But from version beta10 on, the Murena backup of each signed-in member also holds a copy of the shared lists, which Murena could technically read. A member who still has an older version has not been told this.</string>
+    <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top right is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.</string>
     <string name="tour_share_files">With other apps</string>
-    <string name="tour_share_files_text">“Export templates”, in Settings, writes one Markdown file for each template you choose: a standard text format that notes apps and editors read. The advanced settings import such files. They are not encrypted.</string>
+    <string name="tour_share_files_text">“Export templates”, in Settings, writes one Markdown file for each template you choose: a standard text format that notes apps and editors read. The advanced settings import such files.</string>
     <string name="tour_share_backup">Everything in one file</string>
-    <string name="tour_share_backup_text">“Export everything”, in the advanced settings, writes all your lists, templates and items to one JSON file, to keep a copy or give them to someone who uses FrogTick. It is not encrypted.</string>
-    <string name="tour_perm_title">What FrogTick asks Android, and why</string>
-    <string name="tour_perm_intro">Android grants the following 3 permissions at installation, without a question. None of them gives access to your data.</string>
-    <string name="tour_perm_network">Internet access</string>
-    <string name="tour_perm_network_why">To reach your Murena storage, for the backup and the group lists. Without an account, nothing is sent.</string>
-    <string name="tour_perm_state">Network state</string>
-    <string name="tour_perm_state_why">So that the background sync waits until there is a connection, instead of trying in vain.</string>
-    <string name="tour_perm_boot">Run after a restart</string>
-    <string name="tour_perm_boot_why">So that the backup and the group lists keep syncing after the phone restarts. Only used once you are signed in.</string>
+    <string name="tour_share_backup_text">“Export everything”, in the advanced settings, writes all your lists, templates and items to one JSON file, to keep a copy or give them to someone who uses FrogTick.</string>
     <string name="tour_ready_title">Ready</string>
     <string name="tour_ready_text">At the bottom: Lists, Templates and Items. At the top, two small signs tell whether you are signed in and whether you are in a group: tap them to know more. The group icon at the top right opens your account and groups, the wheel opens Settings. This tour can be opened again from the three-dot menu.</string>
     <string name="search_items">Search an item…</string>
@@ -191,18 +183,16 @@
     <string name="backup_not_own">the FrogTick folder in Murena is shared with someone, or belongs to someone else. Your lists are not saved there.</string>
     <string name="backup_changed">another phone was saving at the same time. The app will try again.</string>
     <string name="backup_ask_title">Save your lists in Murena?</string>
-    <string name="backup_ask_text">New: FrogTick can save your lists, templates and items in your own Murena space, so that they come back on a new phone.\n\nThey are stored there like your ordinary Murena files: Murena could technically read them. This includes a copy of the lists shared with a group, which this app used to say Murena could not read. What the phones of a group exchange stays end-to-end encrypted, and other people never see your backup.\n\nNothing has been saved there so far.</string>
+    <string name="backup_ask_text">New: FrogTick can save your lists, templates and items in your own Murena space, so that they come back on a new phone.\n\nThey are stored there like your ordinary Murena files: Murena could technically read them. This includes a copy of the lists shared with a group: this app used to say that Murena could not read them, which is no longer so with the backup. Other people do not see your backup.\n\nNothing has been saved there so far.</string>
     <string name="backup_other_title">Save your lists in this account too?</string>
     <string name="backup_other_text">The lists of this phone were saved in another Murena account.\n\nIf you say yes, your private lists, templates and items are also saved in the account you are signed in to now, and those it already holds come to this phone. Lists shared with a group of the other account are left out.\n\nThey are stored like ordinary Murena files: Murena could technically read them.</string>
     <string name="backup_yes">Save in Murena</string>
     <string name="backup_no">Not now</string>
     <string name="tour_shops">One list per shop</string>
     <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: tap it, then “Transfer to another list”.</string>
-    <string name="tour_account_readable">The backup is stored like your ordinary Murena files: Murena could technically read it, shared lists included. Only what the phones of a group exchange is end-to-end encrypted.</string>
-    <string name="tour_crypt">End-to-end encryption</string>
-    <string name="tour_crypt_text">What the phones of a group exchange is end-to-end encrypted between its members: nobody else can read it, not even Murena.\n\nYour own backup in Murena is not. It holds a copy of your lists, templates and items, shared lists included, stored like your ordinary Murena files: Murena could technically read it. Other people do not see it.</string>
+    <string name="tour_account_readable">The backup is stored like your ordinary Murena files: Murena could technically read it, shared lists included.</string>
     <!-- In place of pond-kit's general words. -->
-    <string name="pond_sign_in_why">To save your lists and to share them with a group. FrogTick also works without an account.\n\nOnce you are signed in, the lists, templates and items of this phone are saved in your own Murena space, with a copy of the lists shared with a group. They are stored there like your ordinary Murena files: Murena could technically read them. Only what the phones of a group exchange is end-to-end encrypted.</string>
-    <string name="pond_sign_out_text">Your lists stay on this phone, and what is saved in Murena stays there.\n\nYour groups are paused, not left: they stay on this phone, encrypted, and come back when you sign in again to the same account on this phone. Meanwhile their lists stay usable, and your changes reach the group afterwards. To leave a group for good, leave it before signing out.\n\nIf you sign in to another account, the app asks before saving your lists there.</string>
+    <string name="pond_sign_in_why">To save your lists and to share them with a group. FrogTick also works without an account.\n\nOnce you are signed in, the lists, templates and items of this phone are saved in your own Murena space, with a copy of the lists shared with a group. They are stored there like your ordinary Murena files: Murena could technically read them.</string>
+    <string name="pond_sign_out_text">Your lists stay on this phone, and what is saved in Murena stays there.\n\nYour groups are paused, not left: they stay on this phone and come back when you sign in again to the same account on this phone. Meanwhile their lists stay usable, and your changes reach the group afterwards. To leave a group for good, leave it before signing out.\n\nIf you sign in to another account, the app asks before saving your lists there.</string>
     <string name="pond_leave_text">Shared lists stay on this phone as private lists, saved like your other ones.</string>
 </resources>

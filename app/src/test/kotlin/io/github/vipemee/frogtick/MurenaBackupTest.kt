@@ -286,20 +286,20 @@ class MurenaBackupTest : PhoneTest() {
     }
 
     @Config(qualifiers = "fr")
-    @Test fun theTourSaysWhatIsSavedAndWhatIsEncrypted() {
+    @Test fun theTourSaysWhatIsSavedAndWhoCouldReadIt() {
         val tour = Robolectric.buildActivity(TourActivity::class.java).setup().get()
         val root = tour.window.decorView
         val said = StringBuilder()
-        repeat(6) {
+        repeat(5) {
             said.append(texts(root).joinToString("\n"))
             all(root, TextView::class.java).firstOrNull { it.text.toString() == "Suivant" }?.performClick()
         }
         val all = said.toString()
         for (words in listOf(
             "Des listes par magasin", "peuvent être perdus", "que vous soyez dans un groupe ou non", "Murena pourrait techniquement la lire",
-            "à partir de la version beta10", "Android accorde les 3 autorisations suivantes à l’installation",
+            "Oui, techniquement, pour ce qui y est sauvegardé", "comparer les numéros de sécurité",
         )) assertTrue(words, words in all)
-        for (words in listOf("Une erreur se rattrape", "Jamais demandés", "uniquement sur le téléphone")) assertFalse(words, words in all)
+        for (words in listOf("Une erreur se rattrape", "Jamais demandés", "Android", "à partir de la version beta10", "uniquement sur le téléphone")) assertFalse(words, words in all)
         assertEquals(0, ShadowDialog.getShownDialogs().size)
     }
 }

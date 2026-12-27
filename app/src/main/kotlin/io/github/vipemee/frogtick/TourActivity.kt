@@ -28,10 +28,10 @@ import io.github.vipemee.pond.ui.label
 
 /**
  * The guided tour, at the first start and from the menu, built like HopMap's: one subject a page,
- * Skip or Back and Next, questions that open on their answer, one card per permission.
+ * Skip or Back and Next, questions that open on their answer.
  */
 class TourActivity : AppCompatActivity() {
-    private val pages = listOf(::welcome, ::account, ::privacy, ::share, ::permissions, ::ready)
+    private val pages = listOf(::welcome, ::account, ::privacy, ::share, ::ready)
     private var page = 0
 
     private lateinit var progress: ProgressBar
@@ -142,15 +142,6 @@ class TourActivity : AppCompatActivity() {
         info(R.string.tour_share_group, R.string.tour_share_group_text)
         info(R.string.tour_share_files, R.string.tour_share_files_text)
         info(R.string.tour_share_backup, R.string.tour_share_backup_text)
-    }
-
-    private fun permissions() {
-        heading(R.string.tour_perm_title)
-        text(R.string.tour_perm_intro)
-        info(R.string.tour_perm_network, R.string.tour_perm_network_why)
-        info(R.string.tour_perm_state, R.string.tour_perm_state_why)
-        info(R.string.tour_perm_boot, R.string.tour_perm_boot_why)
-        info(R.string.tour_crypt, R.string.tour_crypt_text)
     }
 
     private fun ready() {

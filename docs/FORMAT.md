@@ -1,6 +1,6 @@
 # File formats
 
-Two kinds of files can be exported from Settings, and one is saved in Murena. **None is encrypted.**
+Two kinds of files can be exported from Settings, and one is saved in Murena.
 
 | | Everything (JSON) | Template (Markdown) | Backup in Murena |
 |---|---|---|---|
@@ -17,7 +17,7 @@ A UTF-8 `.json` file: `"format": "FrogTick export"`, `"v": 1`, then `docs` (list
 
 Import adds what is missing and merges what is on both sides. A list shared with a group on this phone is left as it is. The file is checked before anything is changed: format, version, ids, times, and size (32 MB by default, see Settings).
 
-Up to 0.1.0-beta6 this export was encrypted (`.ftx`, starting with `FROGTICK1`). Such a file can still be imported, with its passphrase.
+The exports of 0.1.0-beta6 and earlier (`.ftx`, starting with `FROGTICK1`) can still be imported, with their passphrase. Their layout is described in `core/Backup.kt`.
 
 # Backup in Murena
 

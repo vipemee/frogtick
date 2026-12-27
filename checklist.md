@@ -37,6 +37,6 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft30** (beta10) Remove the app, or take another phone, and sign in to the same account: lists, ticks, templates, items and trash come back, nothing is doubled. With both phones: change a private list on one, wait a few seconds, pull down on the other. Delete a list on one: it goes on the other.
 - [ ] **ft31** (beta10) Settings, "Export templates": two templates, then all, into the same folder: one file each, nothing replaced. Open one in a notes app. Then advanced settings: import a list written in a notes app.
 - [ ] **ft32** (beta10) The two signs at the top: grey and struck when signed out or in no group, blue otherwise. Tap them. Look also with a large font, in the dark theme, and with TalkBack.
-- [ ] **ft33** (beta10) Read the guided tour (three-dot menu) and the sign-in text in French, and say what to change.
+- [ ] **ft33** (beta11) Read the guided tour (three-dot menu) and the sign-in text in French, and say what to change.
 - [ ] **ft34** (beta10) On a phone signed in to your account but not in the group: a shared list shows as "copy of a shared list". Tick something in it: the group does not see it. Then join the group: the shared list takes its place, and your changes stay as a private list.
 - [ ] **ft35** (beta10, if you have a second Murena account) Sign out, sign in to the other one: the app asks before saving your lists there.
