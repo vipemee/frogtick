@@ -64,7 +64,11 @@ class DocActivity : AppCompatActivity() {
         }
     }
 
-    private val doc: Doc? get() = state.book.docs[docId]?.takeIf { !it.deleted.value }
+    private val doc: Doc?
+        get() {
+            docId = docId?.let { state.book.here(it) } // a list that another phone shared is shown as a copy
+            return state.book.docs[docId]?.takeIf { !it.deleted.value }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -357,6 +361,7 @@ class DocActivity : AppCompatActivity() {
                 }
                 // A private template goes to the trash: nothing to confirm.
                 when {
+                    state.isCopy(d.id) -> confirm(getString(R.string.delete_copy_text, d.name.value), getString(R.string.delete)) { delete() }
                     shared -> confirm(getString(R.string.delete_shared_text, d.name.value), getString(R.string.delete)) { delete() }
                     d.kind == Kind.LIST -> confirm(getString(R.string.delete_text, d.name.value), getString(R.string.delete)) { delete() }
                     else -> delete()

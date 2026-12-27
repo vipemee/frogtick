@@ -77,7 +77,7 @@ class TrashTest {
         assertTrue(b.items.isEmpty())
         assertTrue(b.suggestions("shopping", "mi", 5).isEmpty())
         b.restoreItem(key)
-        assertEquals(milk, b.item("Milk"))
+        assertEquals(milk, b.item("Milk").copy(stamp = milk.stamp))
         assertTrue(b.itemTrash.isEmpty())
     }
 

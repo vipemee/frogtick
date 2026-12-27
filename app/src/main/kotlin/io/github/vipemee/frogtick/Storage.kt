@@ -5,6 +5,7 @@ import android.content.Context
 /** Every tunable value (same rule as HopMap: a setting, not a constant). */
 enum class Setting(val label: Int, val def: Int, val min: Int, val max: Int) {
     SYNC_SCREEN_S(R.string.set_sync_screen, 15, 3, 3600),
+    SYNC_CHANGE_S(R.string.set_sync_change, 5, 1, 600),
     SYNC_BACKGROUND_MIN(R.string.set_sync_background, 30, 15, 1440),
     HTTP_TIMEOUT_S(R.string.set_timeout, 20, 5, 300),
     SUGGESTIONS(R.string.set_suggestions, 5, 0, 30),

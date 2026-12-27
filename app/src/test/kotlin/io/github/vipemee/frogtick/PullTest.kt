@@ -64,6 +64,11 @@ private class SlowCloud : Cloud {
         request()
         synchronized(files) { files[path] = data }
     }
+    override fun putIf(path: String, data: ByteArray, tag: String?): String {
+        put(path, data)
+        return "1"
+    }
+    override fun checkOwn(path: String) = request()
     override fun mkdir(path: String) = request()
     override fun delete(path: String) = request()
     override fun resolve(typed: String): String? = null
@@ -221,7 +226,7 @@ class PullTest {
         checkScreen(screen)
     }
 
-    @Test fun signedOutOrWithoutAGroupItSaysWhy() {
+    @Test fun signedOutItSaysWhyAndWithoutAGroupItSavesTheLists() {
         app.cloud = cloud
         val screens = listOf(start<MainActivity>().get(), start<GroupsActivity>().get(), start<TrashActivity>().get(), start<SettingsActivity>().get())
         for (screen in screens) {
@@ -232,10 +237,11 @@ class PullTest {
         }
         assertEquals(0, cloud.requests.get())
         signIn(withGroup = false)
+        ShadowToast.reset()
         pull(screens[0])
-        assertFalse(screens[0].puller.isRefreshing)
-        assertEquals("Nothing to update: you are in no group.", ShadowToast.getTextOfLatestToast())
-        assertEquals(0, cloud.requests.get())
+        waitFor("stopped") { !screens[0].puller.isRefreshing }
+        assertEquals(null, ShadowToast.getTextOfLatestToast())
+        assertEquals(setOf("FrogTick/backup/frogtick-backup.json"), cloud.files.keys)
     }
 
     @Test fun signingOutOrLeavingTheScreenStopsTheCircle() {
@@ -267,6 +273,9 @@ class PullTest {
 
     @Test fun callsMadeDuringARoundShareOneMoreAndAreAnsweredAtItsEnd() {
         signIn()
+        var quiet = false // the first round also writes the backup
+        app.state.pond.sync { quiet = true }
+        waitFor("quiet") { quiet }
         cloud.gate = CountDownLatch(1)
         val ended = ArrayList<Int>()
         app.state.pond.sync { ended.add(1) }

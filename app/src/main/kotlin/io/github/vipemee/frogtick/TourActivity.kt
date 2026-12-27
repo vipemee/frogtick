@@ -27,7 +27,7 @@ import io.github.vipemee.pond.ui.dp
 import io.github.vipemee.pond.ui.label
 
 /**
- * The guided tour, at the first start and from Settings, built like HopMap's: one subject a page,
+ * The guided tour, at the first start and from the menu, built like HopMap's: one subject a page,
  * Skip or Back and Next, questions that open on their answer, one card per permission.
  */
 class TourActivity : AppCompatActivity() {
@@ -109,7 +109,7 @@ class TourActivity : AppCompatActivity() {
         heading(R.string.tour_welcome_title)
         text(R.string.tour_welcome_text)
         info(R.string.tour_lists, R.string.tour_lists_text)
-        info(R.string.tour_safety, R.string.tour_safety_text)
+        info(R.string.tour_shops, R.string.tour_shops_text)
     }
 
     private fun account() {
@@ -117,9 +117,11 @@ class TourActivity : AppCompatActivity() {
         text(R.string.tour_account_text)
         info(R.string.tour_account_without, R.string.tour_account_without_text)
         info(R.string.tour_account_with, R.string.tour_account_with_text)
+        text(R.string.tour_account_readable)
         val account = pond.account
         if (account != null) {
             add(label("✓  " + getString(PondR.string.pond_signed_in_as, account.login)).apply { setTypeface(typeface, Typeface.BOLD) })
+            add(label((application as App).state.backup.words()))
             add(button(getString(PondR.string.pond_groups)) { startActivity(Intent(this, GroupsActivity::class.java)) })
         } else {
             add(button(getString(PondR.string.pond_sign_in)) { LoginActivity.ask(this) })
@@ -148,7 +150,7 @@ class TourActivity : AppCompatActivity() {
         info(R.string.tour_perm_network, R.string.tour_perm_network_why)
         info(R.string.tour_perm_state, R.string.tour_perm_state_why)
         info(R.string.tour_perm_boot, R.string.tour_perm_boot_why)
-        text(R.string.tour_perm_never)
+        info(R.string.tour_crypt, R.string.tour_crypt_text)
     }
 
     private fun ready() {

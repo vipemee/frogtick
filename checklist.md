@@ -9,21 +9,21 @@
 Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "Include prereleases"). It has never run on a phone.
 
 - [x] **ft4** (OK, owner 2026-12-27) Install on the beta phone. Without signing in: make a shopping list, add items, tick and untick, save it as a template, use a provided template, close the app and reopen it.
-- [ ] **ft5** (beta7) Settings, "Export everything": choose where to save, no passphrase is asked. Open the file in a text viewer, then "Import everything" on this phone and on another one. Look at the app in French and in the dark theme. Export: OK, owner 2026-12-27 (beta7). Still open: import, French, dark theme.
+- [ ] **ft5** (beta7) Settings, advanced settings, "Export everything": choose where to save, no passphrase is asked. Open the file in a text viewer, then "Import everything" on this phone and on another one. Look at the app in French and in the dark theme. Export: OK, owner 2026-12-27 (beta7). Still open: import, French, dark theme.
 - [ ] **ft6** Two phones with two Murena accounts: Groups, sign in, create a group, invite, accept, open the creator's app, compare the numbers, share a list, tick on both sides. Then exclude the second member and check it gets nothing new.
 - [x] **ft7** GitHub repositories created and pushed (2026-12-26).
 - [x] **ft8** Release signing key created by Claude (2026-12-26).
 - [ ] **ft9** Back up the folder `C:\Users\vpave\.frogtick-signing` somewhere safe (not on GitHub). Without it no update of FrogTick can ever be published.
-- [ ] **ft10** (beta2) Settings, Export templates and items; open the file in a notes app. Import a shopping list written in a notes app.
+- [x] **ft10** (replaced by ft31 in beta10: templates are now exported one to a file, without the items) (beta2) Settings, Export templates and items; open the file in a notes app. Import a shopping list written in a notes app.
 - [ ] **ft11** (beta2) Items: add an item to two categories, tick a few, make a list and a template from them.
 - [ ] **ft12** (beta2) Give quantities: while adding an item to a list, and when making a list from a template and from ticked items.
 - [x] **ft13** (OK, owner 2026-12-27) (beta3) Delete a template, an item and an entry of a list: press Undo; delete again, wait, then restore the template and the item from the trash.
 - [ ] **ft14** (beta3) Make a list from the shopping and travel templates: check the sections, change one by tapping an item, try each sort (menu, Sort by).
-- [ ] **ft15** (beta3) Read the guided tour (first start, or Settings) in French and say what to change.
+- [x] **ft15** (replaced by ft33 in beta10: the tour changed) (beta3) Read the guided tour (first start, or Settings) in French and say what to change.
 - [ ] **ft16** (beta4) Items: long press to rename and put in two categories; search; add ticked items to a list that already has one of them. In a list, add an item with a subcategory.
 - [ ] **ft17** (beta5) In a list, tap an item, Transfer to another list: once to a new list, once to an existing one that already has it; try Undo. With two phones, transfer from a shared list and check both see it. One-phone part: OK, owner 2026-12-27. Two-phone part: still open.
 - [x] **ft18** (OK, owner 2026-12-27) (beta6) In a list, check that the line to add an item fits your screen: name, tag (subcategory), quantity, +.
-- [ ] **ft19** (beta6) Invite again from your phone, accept on the other (Groups screen), then open Groups on yours. On both, Settings, Journal: send it to Murena.
+- [ ] **ft19** (beta6) Invite again from your phone, accept on the other (Groups screen), then open Groups on yours. On both, Settings, advanced settings, Journal: send it to Murena.
 - [x] **ft20** (OK, owner 2026-12-27, on beta8) (beta8) Update over beta7 without uninstalling: you are still signed in, and the groups, their members and the lists are all there. Tick something in a shared list on both phones.
 - [ ] **ft21** (beta8) Groups, Verify members: compare, press "The numbers match", check that the members are marked verified and stay so after closing the app.
 - [ ] **ft22** (beta8) Invite your own account, then accept on a second phone signed in to the same account. Share a list, then exclude that phone.
@@ -33,3 +33,10 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft26** (beta9) The same on the phone that created the group: sign out, close the app, open it, sign in again. Then invite someone or exclude a member: it still works.
 - [ ] **ft27** (beta9) If you have a second Murena account: sign out, sign in to the second one. The groups of the first one are not shown. Go back to the first account: they return.
 - [ ] **ft28** (beta9) Sign out on one phone and delete the group on the other. Sign in again: a message says the group is no longer available, and its lists are private.
+- [ ] **ft29** (beta10) Update over beta9 while signed in: a notice asks before saving your lists in Murena. "Not now": in Murena there is no folder FrogTick/backup. Tap the account sign (top, left of the two) and accept: the folder appears. Settings and lists are all kept.
+- [ ] **ft30** (beta10) Remove the app, or take another phone, and sign in to the same account: lists, ticks, templates, items and trash come back, nothing is doubled. With both phones: change a private list on one, wait a few seconds, pull down on the other. Delete a list on one: it goes on the other.
+- [ ] **ft31** (beta10) Settings, "Export templates": two templates, then all, into the same folder: one file each, nothing replaced. Open one in a notes app. Then advanced settings: import a list written in a notes app.
+- [ ] **ft32** (beta10) The two signs at the top: grey and struck when signed out or in no group, blue otherwise. Tap them. Look also with a large font, in the dark theme, and with TalkBack.
+- [ ] **ft33** (beta10) Read the guided tour (three-dot menu) and the sign-in text in French, and say what to change.
+- [ ] **ft34** (beta10) On a phone signed in to your account but not in the group: a shared list shows as "copy of a shared list". Tick something in it: the group does not see it. Then join the group: the shared list takes its place, and your changes stay as a private list.
+- [ ] **ft35** (beta10, if you have a second Murena account) Sign out, sign in to the other one: the app asks before saving your lists there.

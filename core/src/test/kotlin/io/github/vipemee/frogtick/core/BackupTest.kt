@@ -17,6 +17,9 @@ class BackupTest {
     private fun lists(b: Book) = b.visible(Kind.LIST).map { it.name.value }
     private val group = "9".repeat(32)
 
+    /** An export does not tell when an item changed. */
+    private fun Map<String, Item>.plain() = mapValues { it.value.copy(stamp = NEVER) }
+
     @Test fun everythingTravelsInReadableText() {
         val a = book().apply { seedProvided("en") }
         val l = a.create(Kind.LIST, "Été", a.addCategory("Camping").id)
@@ -29,8 +32,8 @@ class BackupTest {
         val b = book('b')
         move(a, b)
         assertEquals(a.docs, b.docs)
-        assertEquals(a.items, b.items)
-        assertEquals(a.itemTrash, b.itemTrash)
+        assertEquals(a.items.plain(), b.items.plain())
+        assertEquals(a.itemTrash.plain(), b.itemTrash.plain())
         assertEquals(a.categories, b.categories)
         assertEquals("b".repeat(32), b.memberId)
         // A second time changes nothing, and what is written next is later than all that came.

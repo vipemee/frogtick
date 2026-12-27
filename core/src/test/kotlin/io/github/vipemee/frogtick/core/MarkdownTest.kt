@@ -1,6 +1,7 @@
 package io.github.vipemee.frogtick.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,7 +13,9 @@ class MarkdownTest {
     private fun lines(book: Book, name: String) =
         template(book, name).active().sortedWith(compareBy({ it.order }, { it.id })).map { Draft(it.name.value, it.quantity.value, it.section.value) }
 
-    @Test fun roundTripKeepsTemplatesItemsAndCategories() {
+    private fun export(book: Book) = book.visible(Kind.TEMPLATE).map { Markdown.export(book, it) }
+
+    @Test fun roundTripKeepsTheTemplateAndItsCategory() {
         val a = Book()
         val garden = a.addCategory("Garden")
         val t = a.create(Kind.TEMPLATE, "Spring", garden.id)
@@ -21,20 +24,21 @@ class MarkdownTest {
         a.remember("Milk", "shopping", "1 l")
 
         val b = Book()
-        read(b, Markdown.export(a))
+        assertFalse("Milk" in export(a).single())
+        read(b, export(a).single())
 
         assertEquals(listOf(Draft("Seeds", "3 bags"), Draft("Gloves (old)")), lines(b, "Spring"))
         assertEquals("Garden", b.categories.getValue(template(b, "Spring").category.value).name)
-        assertEquals("1 l", b.items.values.single { it.name == "Milk" }.quantity)
-        assertEquals(3, b.items.size)
+        assertEquals(2, b.items.size)
         assertEquals(1, b.visible(Kind.TEMPLATE).size)
     }
 
     @Test fun importingTwiceChangesNothing() {
         val a = Book().apply { seedProvided("fr") }
-        val text = Markdown.export(a)
+        val files = export(a)
+        assertEquals(3, files.size)
         val before = a.visible(Kind.TEMPLATE).size
-        assertEquals(Markdown.Imported(0, 0), read(a, text))
+        files.forEach { assertEquals(Markdown.Imported(0, 0), read(a, it)) }
         assertEquals(before, a.visible(Kind.TEMPLATE).size)
     }
 
@@ -60,6 +64,26 @@ class MarkdownTest {
         assertEquals(listOf(Draft("Towel", "2", "After the session"), Draft("Shoes")), lines(b, "Bag"))
     }
 
+    @Test fun anExportOfBeta9WithItemsIsStillRead() {
+        val b = Book()
+        read(b, "# Travel\n\nCategory: Travel\n\n- [ ] Socks × 3\n\n# Bag\n\nCategory: Sport\n\n- [ ] Towel\n\n# Items: Shopping\n\nCategory: Shopping\nType: items\n\n## Dairy\n\n- Milk × 1 l\n")
+        assertEquals(setOf("Travel", "Bag"), b.visible(Kind.TEMPLATE).map { it.name.value }.toSet())
+        assertEquals("1 l", b.items.values.single { it.name == "Milk" }.quantity)
+    }
+
+    @Test fun fileNamesAreSafeAndNeverTheSame() {
+        fun names(vararg names: String, taken: List<String> = emptyList()) = Markdown.fileNames(names.toList(), taken)
+        assertEquals(listOf("Été.md", "Bag.md", "bag (2).md", "Bag (3).md"), names("Été", "Bag", "bag", "Bag"))
+        assertEquals(listOf("Bag (2).md"), names("Bag", taken = listOf("BAG.md", "other")))
+        assertEquals(listOf("Bag (3).md"), names("Bag", taken = listOf("Bag.md", "Bag (2).md")))
+        assertEquals(listOf("a-b-c-.md", "template.md", "template (2).md", "_CON.md", "hidden.md"), names("a/b\\c?", "..", "  ", "CON", ".hidden"))
+        assertEquals("composed or not, the same", 2, names("Été", "E\u0301te\u0301").toSet().size)
+        assertEquals("Été (2).md", names("E\u0301te\u0301", taken = listOf("Été.md")).single())
+        val long = names("😀".repeat(200)).single()
+        assertTrue(long.toByteArray().size < 200)
+        assertFalse(long.removeSuffix(".md").last().isHighSurrogate())
+    }
+
     @Test fun headingsWithoutEntriesAreSkipped() {
         assertTrue(Markdown.parse("# Title\n\n## Empty\n", "f").isEmpty())
     }
@@ -71,7 +95,7 @@ class MarkdownTest {
         a.add(t.id, "Bread")
         a.add(t.id, "Thing")
         val b = Book()
-        read(b, Markdown.export(a))
+        read(b, export(a).single())
         assertEquals(listOf(Draft("Soap", section = "Corner shop"), Draft("Bread", section = "Bakery"), Draft("Thing")).toSet(), lines(b, "Week").toSet())
         assertEquals(1, b.visible(Kind.TEMPLATE).size)
     }

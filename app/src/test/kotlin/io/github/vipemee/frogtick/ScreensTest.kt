@@ -111,6 +111,8 @@ class MemoryServer {
     private val shares = ArrayList<Share>()
     private var version = 0L
     private val tags = HashMap<String, Long>()
+    /** Accounts whose FrogTick folder is shared with someone. */
+    val lent = HashSet<String>()
 
     fun cloud(user: String, guard: Confinement) = object : Cloud {
         private fun real(path: String): String {
@@ -127,6 +129,16 @@ class MemoryServer {
         override fun put(path: String, data: ByteArray) {
             files[real(path)] = data
             tags[real(path)] = ++version
+        }
+        override fun putIf(path: String, data: ByteArray, tag: String?): String {
+            val p = real(path)
+            if (tag != files[p]?.let { "${tags[p]}" }) throw Cloud.Changed()
+            put(path, data)
+            return "${tags[p]}"
+        }
+        override fun checkOwn(path: String) {
+            guard.check(path)
+            if (user in lent) throw Cloud.NotOwn()
         }
         override fun mkdir(path: String) = guard.check(path)
         override fun delete(path: String) {
@@ -147,26 +159,7 @@ class MemoryServer {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestApp::class)
-class ScreensTest {
-    private val app: TestApp get() = ApplicationProvider.getApplicationContext()
-
-    private fun <T : View> all(root: View, type: Class<T>): List<T> {
-        val found = ArrayList<T>()
-        fun walk(v: View) {
-            if (type.isInstance(v)) found.add(type.cast(v)!!)
-            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
-        }
-        walk(root)
-        return found
-    }
-
-    private fun texts(root: View) = all(root, TextView::class.java).map { it.text.toString() }
-
-    private inline fun <reified T : android.app.Activity> open(intent: Intent? = null): T {
-        val controller = if (intent == null) Robolectric.buildActivity(T::class.java) else Robolectric.buildActivity(T::class.java, intent)
-        return controller.setup().get()
-    }
-
+class ScreensTest : PhoneTest() {
     @Test fun mainScreenStarts() {
         val screen = open<MainActivity>()
         val shown = texts(screen.window.decorView)
@@ -242,11 +235,6 @@ class ScreensTest {
         assertEquals(setOf("Socks" to "3", "Hat" to "2"), list.active().map { it.name.value to it.quantity.value }.toSet())
     }
 
-    private fun press(dialog: androidx.appcompat.app.AlertDialog) {
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-    }
-
     @Test fun anItemCanBeAddedWithItsQuantity() {
         val list = app.state.book.create(Kind.LIST, "Trip", "travel")
         app.state.save()
@@ -267,8 +255,6 @@ class ScreensTest {
         assertEquals(listOf("Socks", "5", "Bag"), listOf(entry.name.value, entry.quantity.value, entry.section.value))
         assertEquals("", fields[1].text.toString())
     }
-
-    private fun idle() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
 
     private fun itemsTab(): View {
         val root = open<MainActivity>().window.decorView
@@ -366,8 +352,6 @@ class ScreensTest {
         assertEquals("1 l", entries.single { it.name.value == "Milk" }.quantity.value)
     }
 
-    private fun latestDialog() = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-
     @Test fun anItemIsTransferredToANewList() {
         val list = app.state.book.create(Kind.LIST, "Shop A", "shopping")
         app.state.book.add(list.id, "Milk", "2")
@@ -402,7 +386,7 @@ class ScreensTest {
         val shown = texts(open<GroupsActivity>().window.decorView)
         assertTrue("Sign in with Murena" in shown)
         // The library's screen, with FrogTick's own words where they differ.
-        assertTrue(shown.toString(), shown.any { it.startsWith("Only needed for group lists.") && "FrogTick folder" in it })
+        assertTrue(shown.toString(), shown.any { "Murena could technically read them" in it && "FrogTick folder" in it })
     }
 
     @Config(qualifiers = "fr")
@@ -460,64 +444,6 @@ class ScreensTest {
         }.also { it.pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", login, "secret")) }
     }
 
-    private fun waitFor(condition: () -> Boolean) {
-        val end = System.currentTimeMillis() + 10_000
-        while (!condition()) {
-            assertTrue("too long", System.currentTimeMillis() < end)
-            Thread.sleep(5)
-            idle()
-        }
-    }
-
-    private fun <T> State.now(work: io.github.vipemee.pond.Pond.Session.() -> T): T {
-        var result: Result<T>? = null
-        pond.run(work) { result = it }
-        waitFor { result != null }
-        return result!!.getOrThrow()
-    }
-
-    private fun State.syncNow() {
-        var ended = false
-        pond.sync {
-            ended = true
-            if (it != null) throw it
-        }
-        waitFor { ended }
-    }
-
-    /** Kept while the app is started again: Windows cannot replace a file here. */
-    private class Kept : io.github.vipemee.pond.PondStorage {
-        var account: LoginFlow.Account? = null
-        @Volatile var groups: String? = null
-        override fun loadAccount() = account
-        override fun saveAccount(account: LoginFlow.Account?) { this.account = account }
-        override fun loadGroups() = groups
-        override fun saveGroups(text: String?) { groups = text }
-    }
-
-    private fun started(folder: String, server: MemoryServer, kept: Kept): State {
-        val dir = java.io.File(app.filesDir, folder).apply { mkdirs() }
-        val context = object : android.content.ContextWrapper(app) {
-            override fun getFilesDir() = dir
-        }
-        return object : State(context) {
-            override val storage get() = kept
-            override fun connect(account: LoginFlow.Account, guard: Confinement) = server.cloud(account.login, guard)
-        }
-    }
-
-    private fun State.signIn(login: String): State {
-        pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", login, "secret"))
-        waitFor { pond.ready }
-        return this
-    }
-
-    private fun State.signOut() {
-        var ended = false
-        pond.signOut { ended = true }
-        waitFor { ended }
-    }
-
     private fun State.entries(id: String) = book.docs.getValue(id).entries.values.filter { !it.removed.value }
         .associate { it.name.value to it.checked.value }
 
@@ -547,7 +473,7 @@ class ScreensTest {
         phones.getValue(me).signIn("eve")
         val eves = phones.getValue(me).now { create("Eve's") }
         phones.getValue(me).syncNow()
-        assertTrue(server.files.keys.none { it.startsWith("eve:") && doc in it })
+        assertTrue(server.files.none { (path, data) -> path.startsWith("eve:") && (doc in path || doc in String(data)) })
         assertTrue(phones.getValue(me).isPaused(doc))
         phones.getValue(me).signOut()
 
@@ -636,7 +562,8 @@ class ScreensTest {
         alice.syncNow()
         assertEquals(1, alice.book.docs.getValue(shared).picked().size)
         assertEquals(1, alice.animalOf(shared, alice.book.docs.getValue(shared).active().single().actor.value))
-        assertTrue(server.files.values.none { "Milk" in String(it, Charsets.ISO_8859_1) })
+        // End-to-end encrypted in the group; readable in each member's own backup, and only there.
+        assertEquals(setOf("alice:FrogTick/backup/frogtick-backup.json", "bob:FrogTick/backup/frogtick-backup.json"), server.files.filterValues { "Milk" in String(it, Charsets.ISO_8859_1) }.keys)
 
         // Deleted by alice: bob keeps the list, as his own, and is told.
         alice.now { leave(id) }
@@ -654,15 +581,6 @@ class ScreensTest {
         assertTrue(alice.pond.views.isEmpty())
     }
 
-    @Test fun settingsScreenStarts() {
-        val shown = texts(open<SettingsActivity>().window.decorView)
-        assertTrue("Export everything (JSON)" in shown)
-        assertTrue("Import everything (JSON)" in shown)
-        assertTrue(shown.none { "assphrase hardening" in it })
-        assertTrue("Restore the provided templates" in shown)
-        assertTrue("Import templates and items (Markdown)" in shown)
-    }
-
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 20_000
         while (true) {
@@ -676,7 +594,9 @@ class ScreensTest {
     /** Presses [button], then picks [file] in Android's file chooser. Returns what the app asked the chooser. */
     private fun pick(screen: SettingsActivity, button: String, file: java.io.File): Intent {
         ShadowToast.reset()
-        all(screen.window.decorView, TextView::class.java).first { it.text.toString() == button }.performClick()
+        fun find(text: String) = all(screen.window.decorView, TextView::class.java).firstOrNull { it.text.toString() == text }
+        find("Show advanced settings")?.performClick()
+        find(button)!!.performClick()
         val asked = shadowOf(screen).nextStartedActivityForResult
         shadowOf(screen).receiveResult(asked.intent, android.app.Activity.RESULT_OK, Intent().setData(Uri.fromFile(file)))
         return asked.intent

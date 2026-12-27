@@ -7,6 +7,10 @@ import org.json.JSONObject
 object Codec {
     private fun reg(r: Reg<*>) = JSONArray().put(r.value).put(r.stamp.at).put(r.stamp.by)
     private fun stamp(a: JSONArray) = Stamp(a.getLong(1), a.getString(2))
+    fun time(s: Stamp): JSONArray = JSONArray().put(s.at).put(s.by)
+    fun time(a: JSONArray) = Stamp(a.getLong(0), a.getString(1))
+    fun times(m: Map<String, Stamp>) = JSONObject().also { o -> m.forEach { (k, v) -> o.put(k, time(v)) } }
+    fun times(o: JSONObject?, into: MutableMap<String, Stamp>) = o?.keys()?.forEach { into[it] = time(o.getJSONArray(it)) }
     private fun string(o: JSONObject, k: String) = o.getJSONArray(k).let { Reg(it.getString(0), stamp(it)) }
     private fun bool(o: JSONObject, k: String) = o.getJSONArray(k).let { Reg(it.getBoolean(0), stamp(it)) }
     private fun strings(a: JSONArray, into: MutableSet<String>) = (0 until a.length()).forEach { into.add(a.getString(it)) }
@@ -67,6 +71,11 @@ object Codec {
         .put("imported", JSONArray(b.imported.sorted()))
         .put("sortOf", JSONObject().also { s -> b.sortOf.forEach { (k, v) -> s.put(k, v.name) } })
         .put("groupOf", JSONObject().also { g -> b.groupOf.forEach { (k, v) -> g.put(k, v) } })
+        .put("since", times(b.since))
+        .put("copyOf", JSONObject().also { c -> b.copyOf.forEach { (k, v) -> c.put(k, v) } })
+        .put("touched", JSONArray(b.touched.sorted()))
+        .put("itemTimes", times((b.items + b.itemTrash).mapValues { it.value.stamp }.filterValues { it != NEVER }))
+        .put("itemsGone", times(b.itemsGone))
         .toString()
 
     /** Reads what [content] wrote into [b]. */
@@ -92,6 +101,12 @@ object Codec {
         }
         val g = o.getJSONObject("groupOf")
         g.keys().forEach { b.groupOf[it] = g.getString(it) }
+        times(o.optJSONObject("since"), b.since)
+        o.optJSONObject("copyOf")?.let { c -> c.keys().forEach { b.copyOf[it] = c.getString(it) } }
+        o.optJSONArray("touched")?.let { strings(it, b.touched) }
+        times(o.optJSONObject("itemsGone"), b.itemsGone)
+        val times = HashMap<String, Stamp>().also { times(o.optJSONObject("itemTimes"), it) }
+        for (items in listOf(b.items, b.itemTrash)) items.entries.forEach { e -> times[e.key]?.let { e.setValue(e.value.copy(stamp = it)) } }
         return b
     }
 }

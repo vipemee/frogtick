@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.vipemee.frogtick"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.1.0-beta9"
+        versionCode = 10
+        versionName = "0.1.0-beta10"
         resourceConfigurations += listOf("en", "fr")
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -58,7 +58,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation("io.github.vipemee:pond-kit:0.2.1")
+    implementation("io.github.vipemee:pond-kit:0.2.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
     testImplementation("androidx.test:core:1.5.0")

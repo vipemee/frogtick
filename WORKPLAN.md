@@ -65,4 +65,19 @@ Signing out and in again lost the groups for good. Signing out now pauses them; 
 - [x] A server that shows nothing of the account is not taken for a deleted group
 - [x] Data of beta8 is read as it is (test)
 - [x] Words (English, French), documents, tests
-- [ ] Tag pond-kit v0.2.1 before the release (after merging)
+- [x] Tag pond-kit v0.2.1 before the release (after merging)
+
+## 9. Menu, simpler Settings, status icons, backup in Murena (owner, 2026-12-27)
+Version 0.1.0-beta10. HopMap's main screen and settings are the model.
+- [x] Three-dot menu with the guided tour and About (version and licence)
+- [x] Settings: export and restore templates; everything else under "advanced"
+- [x] Export templates: one Markdown file for each template chosen, never one for several; nothing overwritten, failures told
+- [x] Status icons: signed in or not, in a group or not
+- [x] Guided tour: one list per shop, what an account changes, what is encrypted and what is not
+- [x] Backup in the user's own Murena: lists, templates and items, with a copy of the shared ones, not end-to-end encrypted (owner's decision). A new phone gets them back
+- [x] It merges like the groups, never replaces what it cannot read, and is written only if nobody changed it meanwhile
+- [x] A notice before the first upload for those already signed in; a question before another account gets the lists
+- [x] pond-kit 0.2.2: sync without a group, conditional writes, a check that a folder is the user's own and shared with nobody
+- [x] Words (English, French), documents, tests
+- [x] Also for the lists shared by another phone of the account: shown as a marked copy, replaced by the group's when the phone joins
+- [ ] Tag pond-kit v0.2.2 before the release (after merging)

@@ -1,7 +1,10 @@
 package io.github.vipemee.frogtick
 
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.Menu
@@ -11,11 +14,15 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -41,6 +48,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var page: Page
     private var tab = TAB_LISTS
     private lateinit var selectionBar: LinearLayout
+    private val status by lazy {
+        LinearLayout(this).apply { background = InsetDrawable(ContextCompat.getDrawable(context, R.drawable.status_chip_background), dp(4), dp(8), dp(4), dp(8)) }
+    }
+    private lateinit var accountSign: ImageView
+    private lateinit var groupSign: ImageView
 
     /** Keys of the items ticked in the Items tab, to build a list or a template from. */
     private val selected = LinkedHashSet<String>()
@@ -72,6 +84,10 @@ class MainActivity : AppCompatActivity() {
         bottom.addView(selectionBar)
         bottom.addView(nav)
         page = Page(this, getString(R.string.app_name), back = false, bottom = bottom)
+        // Under the bar rather than in it: there is room whatever the size of the text.
+        page.root.addView(FrameLayout(this).apply { addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)) }, 1)
+        accountSign = statusIcon()
+        groupSign = statusIcon()
         search = input(getString(R.string.search_items))
         search.setText(savedInstanceState?.getString("search").orEmpty())
         search.doAfterTextChanged { if (tab == TAB_ITEMS) showItems() }
@@ -98,26 +114,101 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        asked?.dismiss()
+        asked = null
         pond.unlisten(redraw)
         super.onStop()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, PondR.string.pond_groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        menu.add(0, 2, 1, R.string.settings).setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, GROUPS, 0, R.string.account_groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, SETTINGS, 1, R.string.settings).setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, TOUR, 2, R.string.tour_name).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        menu.add(0, ABOUT, 3, R.string.menu_about).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         for (i in 0 until menu.size()) menu.getItem(i).icon?.mutate()?.setTint(color(PondR.color.hm_on_topbar))
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        val target = if (item.itemId == 1) GroupsActivity::class.java else SettingsActivity::class.java
+        val target = when (item.itemId) {
+            GROUPS -> GroupsActivity::class.java
+            SETTINGS -> SettingsActivity::class.java
+            TOUR -> TourActivity::class.java
+            else -> {
+                MaterialAlertDialogBuilder(this).setTitle(R.string.menu_about)
+                    .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+                    .setPositiveButton(PondR.string.pond_ok, null).show()
+                return true
+            }
+        }
         startActivity(Intent(this, target))
         return true
+    }
+
+    /** Two small signs, as in HopMap: a blue dot when it is so, a struck grey one when not. A tap says it in words. */
+    private fun statusIcon() = ImageView(this).also {
+        it.setColorFilter(Color.WHITE)
+        it.setPadding(dp(15), dp(15), dp(15), dp(15))
+        status.addView(it, LinearLayout.LayoutParams(dp(48), dp(48))) // the sign is small, the place to tap is not
+    }
+
+    private fun showStatus(view: ImageView, ok: Boolean, icon: Int, on: Int, off: Int, tell: () -> Unit) {
+        val sign = ContextCompat.getDrawable(this, icon)!!
+        view.setImageDrawable(if (ok) sign else LayerDrawable(arrayOf(sign, ContextCompat.getDrawable(this, R.drawable.ic_strike)!!)))
+        view.background = InsetDrawable(ContextCompat.getDrawable(this, if (ok) R.drawable.status_dot_ok else R.drawable.status_dot_off), dp(12))
+        view.alpha = if (ok) 1f else 0.75f
+        view.contentDescription = getString(if (ok) on else off)
+        view.setOnClickListener { tell() }
+    }
+
+    private fun updateStatusIcons() {
+        val account = pond.account
+        fun say(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        showStatus(accountSign, account != null, R.drawable.ic_person, R.string.status_account, R.string.status_account_off) {
+            val question = state.backup.question(again = true)
+            when {
+                account == null -> say(getString(R.string.status_tip_account_off))
+                question != null -> ask(question)
+                else -> say(getString(R.string.status_tip_account_on, account.login) + " " + state.backup.words())
+            }
+        }
+        val joined = pond.views.filter { it.joined }
+        showStatus(groupSign, joined.isNotEmpty(), R.drawable.ic_group, R.string.status_group, R.string.status_group_off) {
+            say(
+                when {
+                    joined.isNotEmpty() -> getString(R.string.status_tip_group_on, joined.joinToString { it.name })
+                    pond.views.isNotEmpty() -> getString(R.string.status_tip_group_waiting)
+                    else -> getString(R.string.status_tip_group_off)
+                },
+            )
+        }
+    }
+
+    private var asked: AlertDialog? = null
+
+    /** Before anything is saved in Murena. It comes back at the next start as long as it has no answer. */
+    private fun ask(question: MurenaBackup.Question) {
+        if (asked?.isShowing == true) return
+        val first = question == MurenaBackup.Question.FIRST_TIME
+        fun answer(yes: Boolean) {
+            state.backup.answer(yes)
+            if (yes) pond.sync()
+        }
+        asked = MaterialAlertDialogBuilder(this)
+            .setTitle(if (first) R.string.backup_ask_title else R.string.backup_other_title)
+            .setMessage(if (first) R.string.backup_ask_text else R.string.backup_other_text)
+            .setPositiveButton(R.string.backup_yes) { _, _ -> answer(true) }
+            .setNegativeButton(R.string.backup_no) { _, _ -> answer(false) }
+            .show()
     }
 
     private fun render() {
         state.notices.forEach { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
         state.notices.clear()
+        updateStatusIcons()
+        // Meanwhile signed out, or answered: the question no longer stands.
+        if (state.backup.question(again = true) == null) asked?.dismiss()
+        state.backup.question()?.let { ask(it) }
         // While items are searched only the results change: the keyboard stays open.
         if (tab == TAB_ITEMS && search.parent != null) {
             showItems()
@@ -159,6 +250,7 @@ class MainActivity : AppCompatActivity() {
             else getString(R.string.entry_count, d.active().size)
             val who = when {
                 shared != null -> getString(R.string.shared_with, shared)
+                state.isCopy(d.id) -> getString(R.string.shared_copy)
                 state.isPaused(d.id) -> getString(R.string.shared_paused)
                 else -> getString(R.string.private_list)
             }
@@ -376,6 +468,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val GROUPS = 1
+        const val SETTINGS = 2
+        const val TOUR = 3
+        const val ABOUT = 4
         const val TAB_LISTS = 101
         const val TAB_TEMPLATES = 102
         const val TAB_ITEMS = 103

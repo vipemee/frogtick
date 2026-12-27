@@ -7,6 +7,9 @@ data class Stamp(val at: Long, val by: String) : Comparable<Stamp> {
     override fun compareTo(other: Stamp): Int = compareValuesBy(this, other, { it.at }, { it.by })
 }
 
+/** Older than any change. */
+val NEVER = Stamp(0, "")
+
 /** A value that merges by "last writer wins". */
 data class Reg<T>(val value: T, val stamp: Stamp) {
     fun merge(other: Reg<T>): Reg<T> = if (other.stamp > stamp) other else this
@@ -26,6 +29,8 @@ data class Entry(
     /** Aisle or moment ("Bakery", "Just before leaving"); empty when none. */
     val section: Reg<String> = Reg("", Stamp(0, "")),
 ) {
+    fun regs(): List<Reg<*>> = listOf(name, quantity, checked, removed, actor, section)
+
     fun merge(o: Entry) = copy(
         order = minOf(order, o.order),
         name = name.merge(o.name),
@@ -64,6 +69,12 @@ data class Doc(
         )
     }
 
+    /** The time of its last change of content. */
+    fun newest(): Stamp = (listOf(name, category, categoryName) + entries.values.flatMap { it.regs() }).maxOf { it.stamp }
+
+    /** Whether [o] says nothing that this one does not know, deletion and sharing aside. */
+    fun covers(o: Doc): Boolean = merge(o.copy(id = id, deleted = deleted, unshared = unshared)) == this
+
     fun active(): List<Entry> = entries.values.filter { !it.removed.value }
 
     /** Unticked, in list order. */
@@ -89,7 +100,11 @@ data class Doc(
     fun picked(): List<Entry> = active().filter { it.checked.value }.sortedByDescending { it.checked.stamp }
 }
 
-data class Item(val name: String, val category: String, val quantity: String = "", val uses: Int = 1, val section: String = "")
+data class Item(
+    val name: String, val category: String, val quantity: String = "", val uses: Int = 1, val section: String = "",
+    /** Of its last change, in the library or the trash. Zero when it dates from before 0.1.0-beta10. */
+    val stamp: Stamp = NEVER,
+)
 
 /** An entry about to be written: what a template, a selection of items or an imported file holds. */
 data class Draft(val name: String, val quantity: String = "", val section: String = "")
