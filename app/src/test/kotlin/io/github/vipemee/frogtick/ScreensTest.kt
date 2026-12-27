@@ -7,7 +7,14 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import io.github.vipemee.frogtick.core.Book
+import io.github.vipemee.frogtick.core.Codec
 import io.github.vipemee.frogtick.core.Kind
+import io.github.vipemee.pond.Cloud
+import io.github.vipemee.pond.Confinement
+import io.github.vipemee.pond.LoginFlow
+import io.github.vipemee.pond.ui.GroupsActivity
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,6 +86,47 @@ class TestApp : App() {
     override fun onCreate() {
         FakeKeys.install()
         super.onCreate()
+    }
+}
+
+/** The files and shares of a few accounts, each request checked by the app's guard. */
+class MemoryServer {
+    private class Share(val id: Long, val owner: String, val path: String, val with: String, val note: String)
+    val files = java.util.TreeMap<String, ByteArray>()
+    private val shares = ArrayList<Share>()
+    private var version = 0L
+    private val tags = HashMap<String, Long>()
+
+    fun cloud(user: String, guard: Confinement) = object : Cloud {
+        private fun real(path: String): String {
+            guard.check(path)
+            val first = path.substringBefore('/')
+            val share = shares.firstOrNull { it.with == user && it.path.endsWith(first) } ?: return "$user:$path"
+            return "${share.owner}:${share.path}${path.removePrefix(first)}"
+        }
+        override fun list(path: String) = real(path).let { dir ->
+            files.keys.filter { it.startsWith("$dir/") }.groupBy { it.removePrefix("$dir/").substringBefore('/') }
+                .map { (name, inside) -> Cloud.Entry(name, "${tags["$dir/$name"]}", inside.any { it != "$dir/$name" }) }
+        }
+        override fun get(path: String) = files[real(path)] ?: throw Cloud.NotFound(path)
+        override fun put(path: String, data: ByteArray) {
+            files[real(path)] = data
+            tags[real(path)] = ++version
+        }
+        override fun mkdir(path: String) = guard.check(path)
+        override fun delete(path: String) {
+            val p = real(path)
+            files.keys.removeAll { it == p || it.startsWith("$p/") }
+        }
+        override fun resolve(typed: String) = typed.takeIf { it != user }
+        override fun share(path: String, account: String, note: String): Long {
+            guard.checkShare(path)
+            shares.add(Share(++version, user, path, account, note))
+            return version
+        }
+        override fun unshare(shareId: Long) { shares.removeAll { it.id == shareId } }
+        override fun received() = shares.filter { it.with == user }.map { it.path.substringAfterLast('/') to it }
+            .map { (name, share) -> Cloud.Received("/$name", name, share.owner, share.note) }
     }
 }
 
@@ -336,7 +384,131 @@ class ScreensTest {
     }
 
     @Test fun groupsScreenAsksToSignIn() {
-        assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
+        val shown = texts(open<GroupsActivity>().window.decorView)
+        assertTrue("Sign in with Murena" in shown)
+        // The library's screen, with FrogTick's own words where they differ.
+        assertTrue(shown.toString(), shown.any { it.startsWith("Only needed for group lists.") && "FrogTick folder" in it })
+    }
+
+    @Config(qualifiers = "fr")
+    @Test fun groupsScreenSpeaksFrench() {
+        assertTrue("Se connecter avec Murena" in texts(open<GroupsActivity>().window.decorView))
+    }
+
+    /** As 0.1.0-beta6 wrote its files. */
+    private fun writeAsBeta6(name: String, text: String) {
+        val key = FakeKeys.keys.getOrPut("frogtick-files") { SecretKeySpec(ByteArray(32) { 7 }, "AES") }
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, key)
+        cipher.updateAAD(name.toByteArray())
+        java.io.File(app.filesDir, name).writeBytes(cipher.iv + cipher.doFinal(text.toByteArray()))
+    }
+
+    @Test fun accountGroupsAndListsOfBeta6AreKept() {
+        val groups = JSONObject(javaClass.getResource("/beta6-groups.json")!!.readText())
+        val id = groups.keys().next()
+        val book = Book()
+        val list = book.create(Kind.LIST, "Week", "shopping")
+        val shared = book.share(list.id, id)
+        writeAsBeta6("account.bin", """{"server":"https://127.0.0.1:1","login":"bob","password":"secret"}""")
+        writeAsBeta6("groups.bin", groups.toString())
+        writeAsBeta6("book.bin", Codec.book(book))
+
+        val state = State(app)
+        assertEquals("bob", state.pond.account!!.login)
+        assertEquals("secret", state.pond.account!!.appPassword)
+        val group = state.pond.views.single()
+        assertEquals(listOf("Family", "alice", "bob"), listOf(group.name) + group.members.map { it.account })
+        assertTrue(group.joined && !group.isCreator)
+        assertEquals(id, state.book.groupOf[shared])
+        assertEquals("Family", state.groupName(id))
+        // What was read, and who has which phone, is still known.
+        assertEquals(1, state.pond.data(id)!!.getJSONObject("seen").length())
+        assertEquals(0, state.animalOf(shared, "fedcba9876543210fedcba9876543210"))
+
+        // Written again and read again, nothing is lost. (See above about files and Windows.)
+        assertTrue(java.io.File(app.filesDir, "groups.bin").delete())
+        assertTrue(state.pond.messages(id)!!.encryptApplicationMessage(ByteArray(1)).isNotEmpty())
+        val again = State(app)
+        assertEquals(listOf("alice", "bob"), again.pond.views.single().members.map { it.account })
+        assertEquals(setOf("seen", "written", "people"), again.pond.data(id)!!.keys().asSequence().toSet())
+    }
+
+    /** One phone of [login], with its own files, on a server kept in memory. */
+    private fun phone(login: String, server: MemoryServer): State {
+        val folder = java.io.File(app.filesDir, login).apply { mkdirs() }
+        val context = object : android.content.ContextWrapper(app) {
+            override fun getFilesDir() = folder
+        }
+        return object : State(context) {
+            override fun connect(account: LoginFlow.Account, guard: Confinement) = server.cloud(login, guard)
+        }.also { it.pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", login, "secret")) }
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!condition()) {
+            assertTrue("too long", System.currentTimeMillis() < end)
+            Thread.sleep(5)
+            idle()
+        }
+    }
+
+    private fun <T> State.now(work: io.github.vipemee.pond.Pond.Session.() -> T): T {
+        var result: Result<T>? = null
+        pond.run(work) { result = it }
+        waitFor { result != null }
+        return result!!.getOrThrow()
+    }
+
+    private fun State.syncNow() {
+        var ended = false
+        pond.sync {
+            ended = true
+            if (it != null) throw it
+        }
+        waitFor { ended }
+    }
+
+    @Test fun aListIsSharedThroughAGroup() {
+        val server = MemoryServer()
+        val alice = phone("alice", server)
+        val bob = phone("bob", server)
+        val id = alice.now { create("Family") }
+        alice.now { invite(id, "bob") }
+        bob.now { join(invitations().single()) }
+        alice.syncNow()
+        bob.syncNow()
+
+        val list = alice.book.create(Kind.LIST, "Week", "shopping")
+        alice.book.add(list.id, "Milk")
+        val shared = alice.book.share(list.id, id)
+        alice.syncNow()
+        bob.syncNow()
+        val milk = bob.book.docs.getValue(shared).active().single()
+        assertEquals("Milk", milk.name.value)
+        assertEquals(0, bob.animalOf(shared, milk.actor.value))
+        bob.book.setChecked(shared, milk.id, true)
+        bob.syncNow()
+        alice.syncNow()
+        assertEquals(1, alice.book.docs.getValue(shared).picked().size)
+        assertEquals(1, alice.animalOf(shared, alice.book.docs.getValue(shared).active().single().actor.value))
+        assertTrue(server.files.values.none { "Milk" in String(it, Charsets.ISO_8859_1) })
+
+        // Deleted by alice: bob keeps the list, as his own, and is told.
+        alice.now { leave(id) }
+        waitFor { shared !in alice.book.groupOf }
+        assertTrue(alice.notices.isEmpty())
+        bob.syncNow()
+        assertTrue(shared !in bob.book.groupOf)
+        assertEquals("Week", bob.book.docs.getValue(shared).name.value)
+        assertTrue(bob.notices.single().startsWith("The group “Family” is no longer available."))
+
+        val second = alice.now { create("Work") }
+        val other = alice.book.share(alice.book.create(Kind.LIST, "Desk", "other").id, second)
+        alice.pond.signOut()
+        assertTrue(other !in alice.book.groupOf)
+        assertTrue(alice.pond.views.isEmpty())
     }
 
     @Test fun settingsScreenStarts() {

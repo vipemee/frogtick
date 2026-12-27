@@ -26,3 +26,15 @@ Design approved by the owner on 2026-12-26 (`docs/DESIGN.md`). "[x]" means writt
 - [x] GitHub repositories for frogtick and pond-kit
 - [x] CI release signing with a dedicated key; pre-release installable with Obtainium
 - [ ] Owner tests on two phones
+
+## 5. Account and groups shared with HopMap (owner, 2026-12-27)
+One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups will be created again, not converted.
+- [x] Move sign-in, account, group storage and background work from FrogTick to pond-kit
+- [x] Move the sign-in and groups screens, their words (English, French), colours and animals
+- [x] Hooks for the app: own rows in a group, own files and folders, joined, admitted, gone, signed out
+- [x] Invite your own account (second phone); remember confirmed safety numbers and warn when one changes
+- [x] A network failure while admitting or excluding loses nothing: what is left to send is kept and sent again, in order
+- [x] Group messages that can never apply are downloaded once, not at every sync
+- [x] Data of beta6 is read as it is (test)
+- [ ] Tag pond-kit v0.2.0 before the next FrogTick release (after merging)
+- [ ] HopMap moves onto it (in HopMap's workplan)

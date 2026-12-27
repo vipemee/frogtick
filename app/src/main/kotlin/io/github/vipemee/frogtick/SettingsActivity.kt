@@ -11,6 +11,12 @@ import androidx.appcompat.app.AppCompatActivity
 import io.github.vipemee.frogtick.core.Backup
 import io.github.vipemee.frogtick.core.Codec
 import io.github.vipemee.frogtick.core.Markdown
+import io.github.vipemee.pond.R as PondR
+import io.github.vipemee.pond.pond
+import io.github.vipemee.pond.ui.Page
+import io.github.vipemee.pond.ui.ask
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.confirm
 import kotlin.concurrent.thread
 
 class SettingsActivity : AppCompatActivity() {
@@ -27,7 +33,7 @@ class SettingsActivity : AppCompatActivity() {
         uri?.let { target ->
             runCatching { contentResolver.openOutputStream(target, "wt")!!.use { it.write(AppLog.text().toByteArray()) } }
                 .onSuccess { toast(R.string.exported) }
-                .onFailure { toast(R.string.error, it.message.orEmpty()) }
+                .onFailure { toast(PondR.string.pond_error, it.message.orEmpty()) }
         }
     }
 
@@ -76,10 +82,10 @@ class SettingsActivity : AppCompatActivity() {
         page.heading(getString(R.string.journal))
         page.note(getString(R.string.journal_explain))
         page.button(getString(R.string.journal_save)) { createLog.launch(AppLog.fileName()) }
-        if (state.account != null) page.button(getString(R.string.journal_send), outlined = true) {
-            toast(R.string.working)
-            state.group({ sendLog() }) { r ->
-                r.onSuccess { toast(R.string.journal_sent, it) }.onFailure { toast(R.string.error, it.message.orEmpty()) }
+        if (pond.account != null) page.button(getString(R.string.journal_send), outlined = true) {
+            toast(PondR.string.pond_working)
+            pond.run({ state.sendLog(cloud) }) { r ->
+                r.onSuccess { toast(R.string.journal_sent, it) }.onFailure { toast(PondR.string.pond_error, it.message.orEmpty()) }
             }
         }
         page.button(getString(R.string.journal_clear), outlined = true) {
@@ -93,7 +99,7 @@ class SettingsActivity : AppCompatActivity() {
                     ask(getString(s.label), "${s.min} – ${s.max}", s.get(this).toString(), InputType.TYPE_CLASS_NUMBER) { text ->
                         text.toIntOrNull()?.let {
                             s.set(this, it)
-                            if (s == Setting.SYNC_BACKGROUND_MIN && state.account != null) state.schedule(replace = true)
+                            if (s == Setting.SYNC_BACKGROUND_MIN && pond.account != null) state.schedule(replace = true)
                             render()
                         }
                     }
@@ -112,19 +118,19 @@ class SettingsActivity : AppCompatActivity() {
         val pass = passphrase ?: return
         val iterations = Setting.EXPORT_ITERATIONS.get(this)
         val copy = Codec.book(Codec.book(state.book)) // taken on the main thread
-        toast(R.string.working)
+        toast(PondR.string.pond_working)
         thread {
             val result = runCatching {
                 val data = Backup.export(copy, pass, iterations)
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(data) }
             }
-            runOnUiThread { result.onSuccess { toast(R.string.exported) }.onFailure { toast(R.string.error, it.message.orEmpty()) } }
+            runOnUiThread { result.onSuccess { toast(R.string.exported) }.onFailure { toast(PondR.string.pond_error, it.message.orEmpty()) } }
         }
     }
 
     private fun import(uri: Uri) {
         val pass = passphrase ?: return
-        toast(R.string.working)
+        toast(PondR.string.pond_working)
         thread {
             val result = runCatching { Backup.read(contentResolver.openInputStream(uri)!!.use { it.readBytes() }, pass) }
             runOnUiThread {
@@ -141,7 +147,7 @@ class SettingsActivity : AppCompatActivity() {
         val text = Markdown.export(state.book)
         runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }
             .onSuccess { toast(R.string.exported) }
-            .onFailure { toast(R.string.error, it.message.orEmpty()) }
+            .onFailure { toast(PondR.string.pond_error, it.message.orEmpty()) }
     }
 
     private fun importText(uri: Uri) {

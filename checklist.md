@@ -24,3 +24,7 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft17** (beta5) In a list, tap an item, Transfer to another list: once to a new list, once to an existing one that already has it; try Undo. With two phones, transfer from a shared list and check both see it.
 - [ ] **ft18** (beta6) In a list, check that the line to add an item fits your screen: name, tag (subcategory), quantity, +.
 - [ ] **ft19** (beta6) Invite again from your phone, accept on the other (Groups screen), then open Groups on yours. On both, Settings, Journal: send it to Murena.
+- [ ] **ft20** (next version) Update over beta6 without uninstalling: you are still signed in, and the groups, their members and the lists are all there. Tick something in a shared list on both phones.
+- [ ] **ft21** (next version) Groups, Verify members: compare, press "The numbers match", check that the members are marked verified and stay so after closing the app.
+- [ ] **ft22** (next version) Invite your own account, then accept on a second phone signed in to the same account. Share a list, then exclude that phone.
+- [ ] **ft23** (next version) With a waiting join request, cut the network while the creator's phone syncs; do the same while excluding someone. Turn it on again, sync, and check that the remaining phones still exchange lists.

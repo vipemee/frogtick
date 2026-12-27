@@ -2,6 +2,11 @@ package io.github.vipemee.frogtick
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import io.github.vipemee.pond.pond
+import io.github.vipemee.pond.ui.Page
+import io.github.vipemee.pond.ui.button
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.confirm
 
 /** Deleted templates and items, until restored or the trash is emptied. */
 class TrashActivity : AppCompatActivity() {
@@ -15,12 +20,12 @@ class TrashActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        state.listen(redraw)
+        pond.listen(redraw)
         render()
     }
 
     override fun onStop() {
-        state.unlisten(redraw)
+        pond.unlisten(redraw)
         super.onStop()
     }
 
@@ -36,7 +41,7 @@ class TrashActivity : AppCompatActivity() {
             val button = button(getString(R.string.restore), outlined = true) {
                 restore()
                 state.save()
-                if (book.groupOf.isNotEmpty()) state.sync()
+                if (book.groupOf.isNotEmpty()) pond.sync()
             }
             button.contentDescription = getString(R.string.restore_named, title)
             page.add(card(title, detail, end = button))
