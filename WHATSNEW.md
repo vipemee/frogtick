@@ -1,5 +1,10 @@
 # FrogTick - what's new
 
+## 0.1.0-beta13 (2026-12-27)
+- Shared text: a final "s" no longer makes a second entry ("oeuf" and "oeufs", "egg" and "eggs"). The entry already on the list keeps its name, and the quantities add up.
+- Only that "s" is set aside: "pomme de terre" and "pommes de terre" are still two entries.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta12 (2026-12-27)
 - Share text to FrogTick from another app (such as a recipe's ingredients from LilyPad Notes): one line per entry, on an existing list or a new one.
 - Quantities ("200 g", "3", "1 pincée") go in the quantity field. What is already on the list is not written twice: still to pick, the quantities add up; already ticked, it is wanted again in the new quantity.

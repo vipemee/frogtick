@@ -30,6 +30,20 @@ class ReceivedTest {
         assertEquals(listOf("eggs", "milk"), Received.read("eggs\nmilk").map { it.name })
     }
 
+    @Test fun aFinalSDoesNotMakeAnotherThing() {
+        val incoming = Received.read("- 2 oeufs\n- 1 oeuf\n- riz\n- pois")
+        assertEquals(listOf("oeufs" to "3", "riz" to "", "pois" to ""), incoming.map { it.name to it.quantity })
+        val book = Book()
+        val list = book.create(Kind.LIST, "Courses", "shopping").id
+        book.add(list, "Egg", "2")
+        book.add(list, "Oeufs", "6")
+        book.add(list, "Os")
+        val added = Received.add(book, list, Received.read("- 3 eggs\n- 1 oeuf\n- o"))
+        assertEquals(Received.Added(1, 2), added)
+        val all = book.docs.getValue(list).active().associate { it.name.value to it.quantity.value }
+        assertEquals("nothing is renamed", mapOf("Egg" to "5", "Oeufs" to "7", "Os" to "", "o" to ""), all)
+    }
+
     @Test fun whatIsOnTheListIsMergedNotWrittenTwice() {
         val book = Book()
         val list = book.create(Kind.LIST, "Courses", "shopping").id

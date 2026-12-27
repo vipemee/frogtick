@@ -41,3 +41,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft34** (beta10) On a phone signed in to your account but not in the group: a shared list shows as "copy of a shared list". Tick something in it: the group does not see it. Then join the group: the shared list takes its place, and your changes stay as a private list.
 - [ ] **ft35** (beta10, if you have a second Murena account) Sign out, sign in to the other one: the app asks before saving your lists there.
 - [ ] **ft36** (beta12) Share a recipe's ingredients from LilyPad Notes (0.1.0-beta6) to FrogTick: new list, then the same list again. Check the quantities and that nothing is listed twice. Also share a few lines of text from another app.
+- [ ] **ft37** (beta13) With "oeufs" already on a list, share "- 2 oeuf" to it (or a recipe): one entry, still called "oeufs", with the quantities added.

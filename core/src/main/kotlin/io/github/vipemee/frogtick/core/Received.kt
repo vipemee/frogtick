@@ -29,12 +29,21 @@ object Received {
         return Draft(text)
     }
 
+    /**
+     * What names are compared by here: "oeuf" and "oeufs" are one thing to buy. Only a final "s" is set aside,
+     * not in very short words; nothing is renamed.
+     */
+    fun match(name: String): String {
+        val key = Names.key(name)
+        return if (key.length > 3 && key.endsWith('s')) key.dropLast(1) else key
+    }
+
     /** The entries of a shared text; a name given twice is one entry, with both quantities. */
     fun read(text: String): List<Draft> {
         val out = LinkedHashMap<String, Draft>()
         for (line in Markdown.parse(text, "").flatMap { it.lines }) {
             val draft = if (line.quantity.isEmpty()) split(line.name) else Draft(line.name, line.quantity)
-            val key = Names.key(draft.name)
+            val key = match(draft.name)
             if (key.isEmpty()) continue
             val before = out[key]
             out[key] = if (before == null) draft else Draft(before.name, sum(before.quantity, draft.quantity))
@@ -70,13 +79,17 @@ object Received {
         var new = 0
         var merged = 0
         for (d in drafts) {
-            val there = book.docs.getValue(book.here(listId)).active().firstOrNull { Names.key(it.name.value) == Names.key(d.name) }
+            val active = book.docs.getValue(book.here(listId)).active()
+            // Written the same way first: a list may hold both.
+            val there = active.firstOrNull { Names.key(it.name.value) == Names.key(d.name) }
+                ?: active.firstOrNull { match(it.name.value) == match(d.name) }
             val quantity = when {
                 there == null || there.checked.value -> d.quantity
                 d.quantity.isBlank() -> ""
                 else -> sum(there.quantity.value, d.quantity)
             }
-            if (book.add(listId, d.name, quantity, d.section) == null) continue
+            // The one already there keeps its name.
+            if (book.add(listId, there?.name?.value ?: d.name, quantity, d.section) == null) continue
             if (there == null) new++ else merged++
         }
         return Added(new, merged)

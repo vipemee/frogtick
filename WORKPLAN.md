@@ -93,4 +93,5 @@ Version 0.1.0-beta11. Texts only: groups, storage, backup, export and import do 
 A recipe's ingredients sent from LilyPad Notes, or any text shared to FrogTick.
 - [ ] Android share target (text/plain): one line per entry, quantities in the quantity field, existing or new list, no server
 - [ ] What is already on the list is merged, not written twice (tests)
+- [ ] A final "s" does not make another item when matching shared lines; the existing item keeps its name (owner, 2026-12-27) (built in 0.1.0-beta13)
 
