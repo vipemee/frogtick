@@ -157,7 +157,11 @@ class MainActivity : AppCompatActivity() {
             val shared = state.groupName(book.groupOf[d.id])
             val count = if (kind == Kind.LIST) getString(R.string.ticked_count, d.picked().size, d.active().size)
             else getString(R.string.entry_count, d.active().size)
-            val who = if (shared == null) getString(R.string.private_list) else getString(R.string.shared_with, shared)
+            val who = when {
+                shared != null -> getString(R.string.shared_with, shared)
+                state.isPaused(d.id) -> getString(R.string.shared_paused)
+                else -> getString(R.string.private_list)
+            }
             page.add(card(d.name.value, "${categoryName(d.category.value)} · $who · $count", onClick = { DocActivity.open(this, d.id) }))
         }
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))

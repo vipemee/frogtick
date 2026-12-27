@@ -1,5 +1,13 @@
 # FrogTick - what's new
 
+## 0.1.0-beta9 (not released)
+- Fixed: signing out lost your groups for good. They are now paused: sign in again to the same account on this phone and they come back, with their members, their lists and what changed meanwhile.
+- While signed out, group lists stay usable and are marked "shared, paused". Your changes reach the group once you are back.
+- Signing in to another account neither shows nor touches the groups of the first one.
+- To leave a group for good, leave it (or delete it) before signing out. The keys of your groups stay on the phone, encrypted, while you are signed out.
+- Fixed: a server that no longer shows your account's files is no longer taken for a deleted group.
+- Groups already lost by signing out of beta8 or earlier cannot be recovered: create them again.
+
 ## 0.1.0-beta8 (2026-12-27)
 - The account and groups screens now come from pond-kit 0.2.0, the library HopMap uses too. Your account, groups and lists are kept.
 - Groups: you can invite your own account, to use a group on a second phone.

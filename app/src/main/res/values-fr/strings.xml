@@ -21,6 +21,7 @@
     <string name="delete">Supprimer</string>
     <string name="remove">Retirer</string>
     <string name="private_list">privée</string>
+    <string name="shared_paused">partagée, en pause (déconnecté)</string>
     <string name="shared_with">partagée avec %1$s</string>
     <string name="ticked_count">%1$d sur %2$d cochés</string>
     <string name="entry_count">%1$d articles</string>
@@ -164,6 +165,6 @@
     <string name="journal_cleared">Journal effacé.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">Nécessaire uniquement pour les listes de groupe. Vos listes fonctionnent sans compte.</string>
-    <string name="pond_sign_out_text">Les listes de groupe restent sur ce téléphone comme listes privées.</string>
+    <string name="pond_sign_out_text">Vos groupes sont mis en pause, pas quittés : ils restent sur ce téléphone, chiffrés, et reviennent quand vous vous reconnectez au même compte sur ce téléphone. En attendant, leurs listes restent utilisables et vos changements rejoindront le groupe ensuite. Pour quitter un groupe définitivement, quittez-le avant de vous déconnecter.</string>
     <string name="pond_leave_text">Les listes partagées restent sur ce téléphone comme listes privées.</string>
 </resources>

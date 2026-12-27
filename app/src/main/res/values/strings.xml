@@ -21,6 +21,7 @@
     <string name="delete">Delete</string>
     <string name="remove">Remove</string>
     <string name="private_list">private</string>
+    <string name="shared_paused">shared, paused (signed out)</string>
     <string name="shared_with">shared with %1$s</string>
     <string name="ticked_count">%1$d of %2$d ticked</string>
     <string name="entry_count">%1$d items</string>
@@ -164,6 +165,6 @@
     <string name="journal_cleared">Journal cleared.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">Only needed for group lists. Your lists work without an account.</string>
-    <string name="pond_sign_out_text">Group lists stay on this phone as private lists.</string>
+    <string name="pond_sign_out_text">Your groups are paused, not left: they stay on this phone, encrypted, and come back when you sign in again to the same account on this phone. Meanwhile their lists stay usable, and your changes reach the group afterwards. To leave a group for good, leave it before signing out.</string>
     <string name="pond_leave_text">Shared lists stay on this phone as private lists.</string>
 </resources>
