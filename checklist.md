@@ -9,7 +9,7 @@
 Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "Include prereleases"). It has never run on a phone.
 
 - [x] **ft4** (OK, owner 2026-12-27) Install on the beta phone. Without signing in: make a shopping list, add items, tick and untick, save it as a template, use a provided template, close the app and reopen it.
-- [ ] **ft5** (next version) Settings, "Export everything": choose where to save, no passphrase is asked. Open the file in a text viewer, then "Import everything" on this phone and on another one. Look at the app in French and in the dark theme.
+- [ ] **ft5** (beta7) Settings, "Export everything": choose where to save, no passphrase is asked. Open the file in a text viewer, then "Import everything" on this phone and on another one. Look at the app in French and in the dark theme.
 - [ ] **ft6** Two phones with two Murena accounts: Groups, sign in, create a group, invite, accept, open the creator's app, compare the numbers, share a list, tick on both sides. Then exclude the second member and check it gets nothing new.
 - [x] **ft7** GitHub repositories created and pushed (2026-12-26).
 - [x] **ft8** Release signing key created by Claude (2026-12-26).
@@ -24,4 +24,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft17** (beta5) In a list, tap an item, Transfer to another list: once to a new list, once to an existing one that already has it; try Undo. With two phones, transfer from a shared list and check both see it. One-phone part: OK, owner 2026-12-27. Two-phone part: still open.
 - [x] **ft18** (OK, owner 2026-12-27) (beta6) In a list, check that the line to add an item fits your screen: name, tag (subcategory), quantity, +.
 - [ ] **ft19** (beta6) Invite again from your phone, accept on the other (Groups screen), then open Groups on yours. On both, Settings, Journal: send it to Murena.
-- [ ] **ft24** (next version) Pull down to refresh, on two phones in one group: change a shared list on one, then on the other pull down in Lists, in the open list, Templates, Items, the trash, Settings and Groups. The circle turns until the change is there. Also: scroll a long list back up without triggering it, tick and long press near the top, pull with the network off (a message says it failed), and pull without being signed in (a message says why).
+- [ ] **ft24** (beta7) Pull down to refresh, on two phones in one group: change a shared list on one, then on the other pull down in Lists, in the open list, Templates, Items, the trash, Settings and Groups. The circle turns until the change is there. Also: scroll a long list back up without triggering it, tick and long press near the top, pull with the network off (a message says it failed), and pull without being signed in (a message says why).
