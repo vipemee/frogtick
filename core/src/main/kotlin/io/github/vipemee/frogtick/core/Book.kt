@@ -18,6 +18,9 @@ class Book(
     /** Deleted documents no longer offered in the trash. The deletion marker itself stays, for sync. */
     val purged = HashSet<String>()
 
+    /** Private documents that came from an export: another phone has them under the same id, and may share them. */
+    val imported = HashSet<String>()
+
     /** The sort chosen for a document, on this phone only. */
     val sortOf = HashMap<String, Sort>()
     val groupOf = HashMap<String, String>()
@@ -301,7 +304,12 @@ class Book(
 
     /** Merges a copy received from [groupId]. Returns true when something changed here. */
     fun receive(remote: Doc, groupId: String): Boolean {
-        val local = docs[remote.id]
+        val known = docs[remote.id]
+        // A copy that came from an export gives its id back to the shared one.
+        val copy = known?.takeIf {
+            remote.id in imported && remote.id !in groupOf && !remote.unshared.value && !remote.deleted.value
+        }
+        val local = if (copy == null) known else null
         // A document already private, or shared with another group, is never overwritten.
         // Exception: a list its owner stopped sharing and now shares again.
         val sharedAgain = local != null && groupOf[remote.id] == null && local.unshared.value &&
@@ -313,6 +321,15 @@ class Book(
             merged.entries.values.flatMap { listOf(it.name.stamp, it.quantity.stamp, it.checked.stamp, it.removed.stamp, it.section.stamp) }
         clock = maxOf(clock, stamps.maxOf { it.at })
         if (merged == local) return false
+        if (copy != null) {
+            imported.remove(copy.id)
+            // Kept as a private list only when it says something the shared one does not.
+            if (!copy.deleted.value && copy.merge(remote) != remote) {
+                val id = newId()
+                docs[id] = copy.copy(id = id)
+                sortOf[copy.id]?.let { sortOf[id] = it }
+            }
+        }
         docs[merged.id] = merged
         groupOf[merged.id] = groupId
         val cat = merged.category.value
@@ -328,12 +345,14 @@ class Book(
     /**
      * Returns the id under which the document is shared. A provided template is shared as a copy with
      * an id of its own: its fixed id exists on every phone, and restoring it must not reach the group.
+     * So is an imported document: the phone it came from has it too, and would refuse the shared one.
      */
     fun share(docId: String, groupId: String): String {
         var id = docId
-        if (Provided.templates.any { it.id == docId }) {
+        if (docId in imported || Provided.templates.any { it.id == docId }) {
             id = newId()
             docs[id] = docs.getValue(docId).copy(id = id)
+            sortOf[docId]?.let { sortOf[id] = it }
             delete(docId)
             purged.add(docId) // replaced by the copy, not something the user threw away
         }
