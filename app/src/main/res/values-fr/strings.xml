@@ -69,6 +69,8 @@
     <string name="leave_text">Les listes partagées restent sur ce téléphone comme listes privées.</string>
     <string name="group_gone">Le groupe « %1$s » n’est plus disponible. Ses listes sont désormais privées.</string>
     <string name="sync_now">Synchroniser</string>
+    <string name="pull_signed_out">Rien à mettre à jour : vous n’êtes pas connecté à Murena.</string>
+    <string name="pull_no_group">Rien à mettre à jour : vous n’êtes dans aucun groupe.</string>
     <string name="sync_failed">Échec de la synchronisation : %1$s</string>
     <string name="error">Un problème est survenu : %1$s</string>
     <string name="working">En cours…</string>
@@ -160,7 +162,7 @@
     <string name="tour_who_authors_text">Rien. Il n’y a pas de serveur FrogTick. Le programme est à code ouvert, chacun peut vérifier.</string>
     <string name="tour_share_title">Partager et échanger</string>
     <string name="tour_share_group">Avec votre groupe</string>
-    <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut de l’écran principal sert à inviter et à comparer les numéros de sécurité.</string>
+    <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut de l’écran principal sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.</string>
     <string name="tour_share_files">Avec d’autres applications</string>
     <string name="tour_share_files_text">Les Réglages exportent modèles et articles en liste Markdown, un format texte standard lu par les applications de notes et les éditeurs, et importent de telles listes. Ce fichier n’est pas chiffré.</string>
     <string name="tour_share_backup">Tout dans un fichier</string>

@@ -6,6 +6,8 @@
 - A wrong or damaged file is refused and changes nothing.
 - Fixed: a list imported from a file could never be received from a group afterwards. Importing no longer changes lists shared with a group.
 - The Markdown buttons for templates and items now say so.
+- Pull any screen down from its top to get the latest changes of your groups. On the Groups screen it also looks for invitations.
+- Items: the keyboard no longer closes when changes arrive while you search.
 
 ## 0.1.0-beta6 (2026-12-27)
 - Fixed: invitations to a group never appeared on the invited phone.

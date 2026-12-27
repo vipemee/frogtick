@@ -34,3 +34,12 @@ Lists, templates and items are not sensitive: the full export is a plain file, w
 - [x] Encrypted exports of beta1 to beta6 can still be imported, with their passphrase
 - [x] An imported list does not hide or change the one a group shares
 - [x] Words (English, French), guided tour, documents, tests
+
+## 6. Pull down to refresh (owner, 2026-12-27)
+Pulling any screen down from its top gets what the groups changed, as usual on Android. Not in the guided tour nor the sign-in page.
+- [x] The gesture in the shared page helper, so on every screen; on Groups it also looks for invitations
+- [x] The spinner lasts as long as the round it asked for, even while others are asked for; it stops when the screen is left
+- [x] Not signed in, or no group: a short message, no network
+- [x] A redraw keeps the scroll position, the search being typed and Undo
+- [x] Words (English, French), documents, tests
+- [ ] The same in pond-kit's page helper and sync, for the shared Groups screen
