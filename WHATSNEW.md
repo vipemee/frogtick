@@ -1,5 +1,12 @@
 # FrogTick - what's new
 
+## Next version (not released)
+- "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step: no passphrase, no encryption. "Import everything" reads it in one step too.
+- The encrypted exports of beta1 to beta6 can still be imported, with their passphrase.
+- A wrong or damaged file is refused and changes nothing.
+- Fixed: a list imported from a file could never be received from a group afterwards. Importing no longer changes lists shared with a group.
+- The Markdown buttons for templates and items now say so.
+
 ## 0.1.0-beta6 (2026-12-27)
 - Fixed: invitations to a group never appeared on the invited phone.
 - Groups: shows who is invited and has not accepted yet, and when no invitation was received.

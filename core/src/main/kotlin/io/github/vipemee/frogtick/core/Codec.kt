@@ -9,6 +9,7 @@ object Codec {
     private fun stamp(a: JSONArray) = Stamp(a.getLong(1), a.getString(2))
     private fun string(o: JSONObject, k: String) = o.getJSONArray(k).let { Reg(it.getString(0), stamp(it)) }
     private fun bool(o: JSONObject, k: String) = o.getJSONArray(k).let { Reg(it.getBoolean(0), stamp(it)) }
+    private fun strings(a: JSONArray, into: MutableSet<String>) = (0 until a.length()).forEach { into.add(a.getString(it)) }
     private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 
     fun doc(d: Doc): JSONObject = JSONObject()
@@ -51,8 +52,8 @@ object Codec {
         into[item.category + "\n" + Names.key(item.name)] = item
     }
 
-    fun book(b: Book): String = JSONObject()
-        .put("v", 1).put("memberId", b.memberId).put("clock", b.clock)
+    /** The lists, templates and items alone: nothing about this phone or its groups. */
+    fun content(b: Book): JSONObject = JSONObject().put("v", 1)
         .put("docs", JSONArray().also { a -> b.docs.values.forEach { a.put(doc(it)) } })
         .put("items", items(b.items.values))
         .put("itemTrash", items(b.itemTrash.values))
@@ -60,22 +61,32 @@ object Codec {
         .put("categories", JSONArray().also { a ->
             b.categories.values.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name)) }
         })
+
+    fun book(b: Book): String = content(b)
+        .put("memberId", b.memberId).put("clock", b.clock)
+        .put("imported", JSONArray(b.imported.sorted()))
         .put("sortOf", JSONObject().also { s -> b.sortOf.forEach { (k, v) -> s.put(k, v.name) } })
         .put("groupOf", JSONObject().also { g -> b.groupOf.forEach { (k, v) -> g.put(k, v) } })
         .toString()
 
-    fun book(json: String, now: () -> Long = System::currentTimeMillis): Book {
-        val o = JSONObject(json)
+    /** Reads what [content] wrote into [b]. */
+    fun content(o: JSONObject, b: Book): Book {
         require(o.getInt("v") == 1) { "unknown version" }
-        val b = Book(o.getString("memberId"), now)
-        b.clock = o.getLong("clock")
         o.getJSONArray("categories").objects().forEach {
             b.categories[it.getString("id")] = Category(it.getString("id"), it.getString("name"))
         }
         o.getJSONArray("docs").objects().map { doc(it) }.forEach { b.docs[it.id] = it }
         read(o.getJSONArray("items"), b.items)
         o.optJSONArray("itemTrash")?.let { read(it, b.itemTrash) }
-        o.optJSONArray("purged")?.let { a -> (0 until a.length()).forEach { b.purged.add(a.getString(it)) } }
+        o.optJSONArray("purged")?.let { strings(it, b.purged) }
+        return b
+    }
+
+    fun book(json: String, now: () -> Long = System::currentTimeMillis): Book {
+        val o = JSONObject(json)
+        val b = content(o, Book(o.getString("memberId"), now))
+        b.clock = o.getLong("clock")
+        o.optJSONArray("imported")?.let { strings(it, b.imported) }
         o.optJSONObject("sortOf")?.let { s ->
             s.keys().forEach { k -> Sort.entries.firstOrNull { it.name == s.getString(k) }?.let { b.sortOf[k] = it } }
         }

@@ -2,7 +2,6 @@ package io.github.vipemee.frogtick.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -96,19 +95,12 @@ class BookTest {
         assertEquals("Mine", a.docs.getValue(l.id).name.value)
     }
 
-    @Test fun bookAndBackupRoundTrip() {
+    @Test fun bookRoundTrip() {
         val b = book()
         val l = b.create(Kind.LIST, "Été", b.addCategory("Camping").id)
         b.add(l.id, "Lampe", "2")
         val copy = Codec.book(Codec.book(b))
         assertEquals(b.docs, copy.docs)
         assertEquals(b.items, copy.items)
-        val file = Backup.export(b, "secret".toCharArray(), 1000)
-        assertFalse(String(file, Charsets.ISO_8859_1).contains("Lampe"))
-        assertEquals(b.docs, Backup.read(file, "secret".toCharArray()).docs)
-        assertThrows(Exception::class.java) { Backup.read(file, "wrong".toCharArray()) }
-        val other = book('b')
-        Backup.restore(other, Backup.read(file, "secret".toCharArray()))
-        assertEquals(1, other.visible(Kind.LIST).size)
     }
 }

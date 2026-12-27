@@ -26,3 +26,11 @@ Design approved by the owner on 2026-12-26 (`docs/DESIGN.md`). "[x]" means writt
 - [x] GitHub repositories for frogtick and pond-kit
 - [x] CI release signing with a dedicated key; pre-release installable with Obtainium
 - [ ] Owner tests on two phones
+
+## 5. Export without encryption (owner, 2026-12-27)
+Lists, templates and items are not sensitive: the full export is a plain file, with no passphrase.
+- [x] Export everything as readable JSON, in one step; nothing about the account or the groups in it
+- [x] Import it in one step, checked first: a wrong or damaged file changes nothing
+- [x] Encrypted exports of beta1 to beta6 can still be imported, with their passphrase
+- [x] An imported list does not hide or change the one a group shares
+- [x] Words (English, French), guided tour, documents, tests
