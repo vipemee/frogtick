@@ -23,6 +23,14 @@ class SettingsActivity : AppCompatActivity() {
     private val createText = registerForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri -> uri?.let { exportText(it) } }
     private val openText = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { importText(it) } }
 
+    private val createLog = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        uri?.let { target ->
+            runCatching { contentResolver.openOutputStream(target, "wt")!!.use { it.write(AppLog.text().toByteArray()) } }
+                .onSuccess { toast(R.string.exported) }
+                .onFailure { toast(R.string.error, it.message.orEmpty()) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         page = Page(this, getString(R.string.settings), back = true)
@@ -64,6 +72,19 @@ class SettingsActivity : AppCompatActivity() {
                 state.save()
                 toast(R.string.templates_restored)
             }
+        }
+        page.heading(getString(R.string.journal))
+        page.note(getString(R.string.journal_explain))
+        page.button(getString(R.string.journal_save)) { createLog.launch(AppLog.fileName()) }
+        if (state.account != null) page.button(getString(R.string.journal_send), outlined = true) {
+            toast(R.string.working)
+            state.group({ sendLog() }) { r ->
+                r.onSuccess { toast(R.string.journal_sent, it) }.onFailure { toast(R.string.error, it.message.orEmpty()) }
+            }
+        }
+        page.button(getString(R.string.journal_clear), outlined = true) {
+            AppLog.clear()
+            toast(R.string.journal_cleared)
         }
         page.heading(getString(R.string.settings))
         for (s in Setting.entries) {

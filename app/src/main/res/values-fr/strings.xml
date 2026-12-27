@@ -190,4 +190,14 @@
     <string name="no_section">Aucune</string>
     <string name="other_section">Autre…</string>
     <string name="section_chosen">Sous-catégorie : %1$s</string>
+    <string name="set_log_max">Taille du journal (Ko)</string>
+    <string name="no_invitation">Aucune invitation reçue.</string>
+    <string name="invited_waiting">%1$s : invité(e), n’a pas encore accepté.</string>
+    <string name="journal">Journal</string>
+    <string name="journal_explain">Pour analyser les problèmes : échanges avec le serveur et erreurs. Aucun nom d’article ni de liste, aucun mot de passe, clé ou nom de compte. Il reste sur ce téléphone sauf si vous l’enregistrez ou l’envoyez.</string>
+    <string name="journal_save">Enregistrer le journal dans un fichier</string>
+    <string name="journal_send">L’envoyer dans mon Murena (FrogTick/logs)</string>
+    <string name="journal_sent">Journal envoyé : %1$s</string>
+    <string name="journal_clear">Effacer le journal</string>
+    <string name="journal_cleared">Journal effacé.</string>
 </resources>

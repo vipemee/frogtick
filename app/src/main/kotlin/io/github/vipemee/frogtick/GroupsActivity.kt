@@ -14,6 +14,7 @@ class GroupsActivity : AppCompatActivity() {
     private lateinit var page: Page
     private var invitations: List<Invitation> = emptyList()
     private var busy = false
+    private var checked = false
     private val redraw: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +44,10 @@ class GroupsActivity : AppCompatActivity() {
         state.sync { error ->
             error?.let { toast(getString(R.string.sync_failed, it.message ?: it.javaClass.simpleName)) }
             state.group({ service.invitations(known()) }) { r ->
-                r.onSuccess { invitations = it }
+                r.onSuccess {
+                    invitations = it
+                    checked = true
+                }.onFailure { failed(it) }
                 render()
             }
         }
@@ -83,6 +87,7 @@ class GroupsActivity : AppCompatActivity() {
                 page.add(card(getString(R.string.invitation_from, i.inviter), end = join))
             }
         }
+        if (checked && invitations.isEmpty()) page.note(getString(R.string.no_invitation))
         for (g in state.views) group(g)
         page.button(getString(R.string.create_group)) {
             ask(getString(R.string.create_group), getString(R.string.group_name)) { name ->
@@ -117,6 +122,7 @@ class GroupsActivity : AppCompatActivity() {
             }
             page.add(card(login, tags, animal(index), exclude))
         }
+        g.invited.forEach { page.note(getString(R.string.invited_waiting, it)) }
         if (g.isCreator) {
             page.button(getString(R.string.invite)) {
                 ask(getString(R.string.invite), getString(R.string.invite_account), type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) { who ->

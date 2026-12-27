@@ -1,6 +1,9 @@
 # FrogTick - what's new
 
-## 0.1.0-beta6 (2026-12-26)
+## 0.1.0-beta6 (2026-12-27)
+- Fixed: invitations to a group never appeared on the invited phone.
+- Groups: shows who is invited and has not accepted yet, and when no invitation was received.
+- Settings: a journal for diagnosing problems, to save as a file or send to your own Murena (FrogTick/logs).
 - Lists and templates: a more compact line to add an item, with a tag icon for the subcategory and a + button.
 - The menu button at the top of a list is now visible on the dark bar.
 

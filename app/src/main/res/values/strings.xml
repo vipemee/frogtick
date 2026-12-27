@@ -190,4 +190,14 @@
     <string name="no_section">None</string>
     <string name="other_section">Other…</string>
     <string name="section_chosen">Subcategory: %1$s</string>
+    <string name="set_log_max">Journal size (KB)</string>
+    <string name="no_invitation">No invitation received.</string>
+    <string name="invited_waiting">%1$s: invited, has not accepted yet.</string>
+    <string name="journal">Journal</string>
+    <string name="journal_explain">For diagnosing problems: server exchanges and errors. No item or list names, no password, key or account name. It stays on this phone unless you save or send it.</string>
+    <string name="journal_save">Save the journal to a file</string>
+    <string name="journal_send">Send it to my Murena (FrogTick/logs)</string>
+    <string name="journal_sent">Journal sent: %1$s</string>
+    <string name="journal_clear">Clear the journal</string>
+    <string name="journal_cleared">Journal cleared.</string>
 </resources>

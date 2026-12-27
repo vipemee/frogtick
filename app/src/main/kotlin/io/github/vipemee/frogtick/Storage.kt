@@ -74,7 +74,8 @@ enum class Setting(val label: Int, val def: Int, val min: Int, val max: Int) {
     LOGIN_POLL_S(R.string.set_login_poll, 2, 1, 60),
     LOGIN_ATTEMPTS(R.string.set_login_attempts, 90, 5, 1000),
     IMPORT_MAX_KB(R.string.set_import_max, 512, 16, 8192),
-    UNDO_S(R.string.set_undo, 6, 2, 60);
+    UNDO_S(R.string.set_undo, 6, 2, 60),
+    LOG_MAX_KB(R.string.set_log_max, 512, 32, 4096);
 
     fun get(context: Context): Int = prefs(context).getInt(name, def).coerceIn(min, max)
 

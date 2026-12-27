@@ -8,7 +8,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Codec
 import io.github.vipemee.frogtick.core.GroupFiles
@@ -36,7 +35,8 @@ open class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        PondLog.sink = { tag, message -> Log.w(tag, message) }
+        AppLog.init(this)
+        PondLog.sink = { tag, message -> if (tag == "state") AppLog.state(message) else AppLog.write(tag, message) }
         state = State(this)
         if (state.account != null) state.schedule()
     }
@@ -71,7 +71,7 @@ class State(private val context: Context) {
     private var service: Groups? = null
 
     /** Copy for the screens, refreshed after each change. */
-    class GroupView(val id: String, val name: String, val joined: Boolean, val isCreator: Boolean, val memberId: String, val members: List<Pair<String, String>>, val people: Map<String, String>)
+    class GroupView(val id: String, val name: String, val joined: Boolean, val isCreator: Boolean, val memberId: String, val members: List<Pair<String, String>>, val people: Map<String, String>, val invited: List<String>)
 
     @Volatile var views: List<GroupView> = emptyList()
         private set
@@ -157,6 +157,7 @@ class State(private val context: Context) {
             GroupView(
                 s.groupId, s.name, s.joined, s.isCreator, s.memberId, s.members.map { it.id to it.account },
                 HashMap(memories[s.groupId]?.people.orEmpty()),
+                s.invites.filter { it.value.memberId == null }.keys.toList(),
             )
         }
     }
@@ -183,6 +184,7 @@ class State(private val context: Context) {
     fun <T> group(work: Session.() -> T, done: (Result<T>) -> Unit) {
         io.execute {
             val result = runCatching { Session(service()).work() }
+            result.onFailure { AppLog.error("group", it) }
             publish()
             main.post {
                 done(result)
@@ -207,6 +209,16 @@ class State(private val context: Context) {
             } finally {
                 joining = null
             }
+        }
+
+        /** Puts the journal in this account's own FrogTick/logs folder, which no group can see. */
+        fun sendLog(): String {
+            val cloud = cloud(account)
+            cloud.mkdir(ROOT_FOLDER)
+            cloud.mkdir("$ROOT_FOLDER/logs")
+            val path = "$ROOT_FOLDER/logs/${AppLog.fileName()}"
+            cloud.put(path, AppLog.text().toByteArray())
+            return path
         }
 
         fun drop(id: String) {
@@ -275,7 +287,7 @@ class State(private val context: Context) {
                 } catch (e: GroupGone) {
                     gone.add(s.groupId to s.name)
                 } catch (e: Exception) {
-                    Log.w("sync", e.javaClass.simpleName)
+                    AppLog.error("sync", e)
                     failure = e
                 }
             }

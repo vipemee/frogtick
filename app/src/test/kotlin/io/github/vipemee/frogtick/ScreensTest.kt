@@ -325,6 +325,16 @@ class ScreensTest {
         assertEquals(listOf("Milk" to "2"), other.active().map { it.name.value to it.quantity.value })
     }
 
+    @Test fun theJournalKeepsErrorsAndShowsAStateOnlyWhenItChanges() {
+        AppLog.clear()
+        AppLog.state("invitations: 0 waiting")
+        AppLog.state("invitations: 0 waiting")
+        AppLog.error("sync", java.io.IOException("boom"))
+        val text = AppLog.text()
+        assertEquals(1, Regex("invitations: 0 waiting").findAll(text).count())
+        assertTrue(text, "IOException: boom" in text)
+    }
+
     @Test fun groupsScreenAsksToSignIn() {
         assertTrue("Sign in with Murena" in texts(open<GroupsActivity>().window.decorView))
     }
