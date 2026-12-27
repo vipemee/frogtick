@@ -11,7 +11,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 - Removals can be undone; deleted templates and items wait in a trash.
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
 - Items are remembered per category and suggested while you type; add your own, and tick some to make a list or a template.
-- Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group.
+- Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group. Pull a screen down to get the latest changes.
 - Works offline. Export and import everything as one readable [JSON file](docs/FORMAT.md), not encrypted.
 - Templates and items can also be exchanged as [Markdown checklists](docs/FORMAT.md).
 - English and French, light and dark.

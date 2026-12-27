@@ -20,6 +20,7 @@ class GroupsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         page = Page(this, getString(R.string.groups), back = true)
+        page.onPull = ::refresh
     }
 
     override fun onStart() {
@@ -39,16 +40,19 @@ class GroupsActivity : AppCompatActivity() {
     private fun failed(e: Throwable) =
         toast(if (e is UnknownAccount) getString(R.string.unknown_account) else getString(R.string.error, e.message ?: e.javaClass.simpleName))
 
-    private fun refresh() {
-        if (state.account == null) return
+    /** Syncs, then looks for invitations; [done] once both ended. */
+    private fun refresh(done: () -> Unit = {}) {
+        if (state.account == null) return done()
         state.sync { error ->
             error?.let { toast(getString(R.string.sync_failed, it.message ?: it.javaClass.simpleName)) }
+            if (state.account == null) return@sync done() // signed out meanwhile
             state.group({ service.invitations(known()) }) { r ->
                 r.onSuccess {
                     invitations = it
                     checked = true
                 }.onFailure { failed(it) }
                 render()
+                done()
             }
         }
     }

@@ -162,10 +162,15 @@ class State(private val context: Context) {
         }
     }
 
+    /** Replaced in tests. */
+    internal var connect: (LoginFlow.Account, Confinement) -> Cloud = { a, guard ->
+        MurenaCloud(a.server, a.login, a.appPassword, guard, Setting.HTTP_TIMEOUT_S.get(context) * 1000L, USER_AGENT)
+    }
+
     private fun cloud(a: LoginFlow.Account): Cloud {
         // Only the folders of groups this phone joined (or is asking to join) are reachable outside FrogTick/.
         val guard = Confinement(ROOT_FOLDER) { groups.values.filter { !it.isCreator }.map { it.folder } + listOfNotNull(joining) }
-        return MurenaCloud(a.server, a.login, a.appPassword, guard, Setting.HTTP_TIMEOUT_S.get(context) * 1000L, USER_AGENT)
+        return connect(a, guard)
     }
 
     private fun service(): Groups {
@@ -234,8 +239,8 @@ class State(private val context: Context) {
 
     /**
      * One round for every group: admit (creator), follow key changes, exchange lists.
-     * [done] gets null on success. Only one round runs at a time: a call made meanwhile asks for
-     * another one, so that slow networks do not pile rounds up. Main thread only.
+     * [done] gets null on success. Only one round runs at a time: calls made meanwhile ask for a single
+     * other one, so that slow networks do not pile rounds up, and are answered at its end. Main thread only.
      */
     fun sync(done: (Throwable?) -> Unit = {}) {
         if (account == null || views.isEmpty()) return done(null)
@@ -252,20 +257,19 @@ class State(private val context: Context) {
     private var again = false
     private val waiting = ArrayList<(Throwable?) -> Unit>()
 
-    private fun finished(failure: Throwable?) {
-        if (again && account != null) {
-            again = false
-            round()
-            return
-        }
-        syncing = false
+    private fun finished(served: List<(Throwable?) -> Unit>, failure: Throwable?) {
+        syncing = again && account != null
         again = false
-        val callbacks = waiting.toList()
-        waiting.clear()
+        // Signed out: nobody else will answer those who asked for another round.
+        val callbacks = if (syncing) served else served + takeWaiting()
+        if (syncing) round()
         callbacks.forEach { it(failure) }
     }
 
+    private fun takeWaiting() = waiting.toList().also { waiting.clear() }
+
     private fun round() {
+        val served = takeWaiting()
         val copy = Codec.book(book)
         io.execute {
             val before = Codec.book(copy).groupOf
@@ -297,7 +301,7 @@ class State(private val context: Context) {
             }
             val result = Codec.book(snapshot)
             main.post {
-                if (account == null) return@post finished(null) // signed out meanwhile
+                if (account == null) return@post finished(served, null) // signed out meanwhile
                 // What this round received, and what it finished withdrawing.
                 val received = Codec.book(result)
                 received.docs.values.forEach { d ->
@@ -318,7 +322,7 @@ class State(private val context: Context) {
                     publish()
                     main.post {
                         changed()
-                        finished(failure)
+                        finished(served, failure)
                     }
                 }
             }

@@ -69,6 +69,8 @@
     <string name="leave_text">Shared lists stay on this phone as private lists.</string>
     <string name="group_gone">The group “%1$s” is no longer available. Its lists are now private.</string>
     <string name="sync_now">Sync now</string>
+    <string name="pull_signed_out">Nothing to update: you are not signed in to Murena.</string>
+    <string name="pull_no_group">Nothing to update: you are in no group.</string>
     <string name="sync_failed">Sync failed: %1$s</string>
     <string name="error">Something went wrong: %1$s</string>
     <string name="working">Working…</string>
@@ -160,7 +162,7 @@
     <string name="tour_who_authors_text">Nothing. There is no FrogTick server. The program is open source, so anyone can check.</string>
     <string name="tour_share_title">Share and exchange</string>
     <string name="tour_share_group">With your group</string>
-    <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top of the main screen is where you invite people and compare safety numbers.</string>
+    <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top of the main screen is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.</string>
     <string name="tour_share_files">With other apps</string>
     <string name="tour_share_files_text">Settings exports templates and items as a Markdown checklist, a standard text format that notes apps and editors read, and imports such lists. That file is not encrypted.</string>
     <string name="tour_share_backup">Everything in one file</string>

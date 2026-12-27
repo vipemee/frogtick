@@ -108,7 +108,7 @@ FrogTick/<groupId>/
 - Every field carries the time and the phone of its last change; the latest wins. Removed entries are kept as markers so they do not come back.
 - Two people adding the same name to a list get one entry.
 - After a membership change each phone writes its files again with the new key.
-- Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). No push.
+- Sync when the app opens, while a shared list is on screen, and periodically in the background (all settings). Pulling any screen down syncs at once (owner, 2026-12-27), except the guided tour and the sign-in page. No push.
 
 **Sharing and unsharing:** sharing a private list uploads it to the group. Making it private again leaves the others their last copy (the encrypted files stay, marked as withdrawn). Deleting a shared list deletes it for everyone. Leaving a group keeps your copies as private lists.
 

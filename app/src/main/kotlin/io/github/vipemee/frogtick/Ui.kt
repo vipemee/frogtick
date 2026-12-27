@@ -18,11 +18,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -36,13 +40,18 @@ fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
 fun Context.color(id: Int) = ContextCompat.getColor(this, id)
 
-/** A screen: HopMap's dark top bar, a scrolling column, and optionally something pinned below. */
+/** A screen: HopMap's dark top bar, a scrolling column that syncs when pulled down, and optionally something pinned below. */
 class Page(val activity: AppCompatActivity, title: String, back: Boolean, private val bottom: View? = null) {
     val bar = Toolbar(activity)
     val column = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(activity.dp(12), activity.dp(12), activity.dp(12), activity.dp(24))
     }
+
+    /** What pulling the page down does once signed in; calls back when all is done. */
+    var onPull: (done: () -> Unit) -> Unit = ::sync
+    private val puller = SwipeRefreshLayout(activity)
+    private var pulls = 0
 
     private val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
 
@@ -56,7 +65,12 @@ class Page(val activity: AppCompatActivity, title: String, back: Boolean, privat
         bar.overflowIcon?.mutate()?.setTint(activity.color(R.color.hm_on_topbar)) // the menu dots
         bar.setNavigationOnClickListener { activity.finish() }
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
-        root.addView(ScrollView(activity).apply { addView(column) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        puller.setColorSchemeColors(activity.color(R.color.hm_primary))
+        puller.setProgressBackgroundColorSchemeColor(activity.color(R.color.hm_surface))
+        puller.addView(ScrollView(activity).apply { addView(column) }, ViewGroup.LayoutParams(-1, -1))
+        puller.setOnRefreshListener { pulled() }
+        activity.lifecycle.addObserver(LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) released() })
+        root.addView(puller, LinearLayout.LayoutParams(-1, 0, 1f))
         bottom?.let { root.addView(it) }
         // Android 15 draws under the system bars: keep the content and the keyboard clear of them.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -68,6 +82,35 @@ class Page(val activity: AppCompatActivity, title: String, back: Boolean, privat
     }
 
     fun clear() = column.removeAllViews()
+
+    private fun toast(text: String) = Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
+
+    private fun released() {
+        pulls++ // what still runs for an earlier pull no longer concerns this screen
+        puller.isRefreshing = false
+    }
+
+    private fun pulled() {
+        if (activity.state.account == null) {
+            released()
+            toast(activity.getString(R.string.pull_signed_out))
+            return
+        }
+        val pull = ++pulls
+        onPull { if (pull == pulls) released() }
+    }
+
+    private fun sync(done: () -> Unit) {
+        if (activity.state.views.isEmpty()) {
+            toast(activity.getString(R.string.pull_no_group))
+            return done()
+        }
+        val pull = pulls
+        activity.state.sync { error ->
+            if (error != null && pull == pulls) toast(activity.getString(R.string.sync_failed, error.message ?: error.javaClass.simpleName))
+            done()
+        }
+    }
 
     /** The "Undo" bar for the last removal, for the time it has left. */
     fun showUndo() {
