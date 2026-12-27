@@ -11,7 +11,6 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
-import android.widget.ImageButton
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -19,16 +18,30 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Doc
+import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Entry
 import io.github.vipemee.frogtick.core.Kind
-import io.github.vipemee.frogtick.core.Sort
 import io.github.vipemee.frogtick.core.Names
-import io.github.vipemee.frogtick.core.Draft
+import io.github.vipemee.frogtick.core.Sort
+import io.github.vipemee.pond.R as PondR
+import io.github.vipemee.pond.pond
+import io.github.vipemee.pond.ui.GroupsActivity
+import io.github.vipemee.pond.ui.Page
+import io.github.vipemee.pond.ui.animal
+import io.github.vipemee.pond.ui.ask
+import io.github.vipemee.pond.ui.button
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.confirm
+import io.github.vipemee.pond.ui.dp
+import io.github.vipemee.pond.ui.input
+import io.github.vipemee.pond.ui.label
+import io.github.vipemee.pond.ui.padded
 
 /** One list or template. */
 class DocActivity : AppCompatActivity() {
@@ -46,7 +59,7 @@ class DocActivity : AppCompatActivity() {
     private val timer = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
-            if (state.book.groupOf.containsKey(docId)) state.sync()
+            if (state.book.groupOf.containsKey(docId)) pond.sync()
             timer.postDelayed(this, Setting.SYNC_SCREEN_S.get(this@DocActivity) * 1000L)
         }
     }
@@ -99,7 +112,7 @@ class DocActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        state.listen(redraw)
+        pond.listen(redraw)
         render()
         timer.post(tick)
     }
@@ -110,7 +123,7 @@ class DocActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        state.unlisten(redraw)
+        pond.unlisten(redraw)
         timer.removeCallbacks(tick)
         super.onStop()
     }
@@ -250,7 +263,7 @@ class DocActivity : AppCompatActivity() {
                 state.save()
                 page.showUndo()
             }
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(PondR.string.pond_cancel, null)
             .create()
         // A dialog has three buttons: the fourth choice sits under the fields.
         if (d.kind == Kind.LIST) fields.addView(button(getString(R.string.transfer), outlined = true) {
@@ -291,11 +304,11 @@ class DocActivity : AppCompatActivity() {
         state.offerUndo(getString(R.string.moved, name, to.name.value)) {
             back()
             if (created) book.delete(toId)
-            if (shared) state.sync()
+            if (shared) pond.sync()
         }
         state.save()
         page.showUndo()
-        if (shared) state.sync()
+        if (shared) pond.sync()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -337,10 +350,10 @@ class DocActivity : AppCompatActivity() {
                     // Offered on the screen we return to.
                     state.offerUndo(getString(R.string.deleted, d.name.value)) {
                         state.book.restore(d.id)
-                        if (shared) state.sync()
+                        if (shared) pond.sync()
                     }
                     state.save()
-                    if (shared) state.sync()
+                    if (shared) pond.sync()
                 }
                 // A private template goes to the trash: nothing to confirm.
                 when {
@@ -359,13 +372,13 @@ class DocActivity : AppCompatActivity() {
             confirm(getString(R.string.stop_sharing_text), getString(R.string.stop_sharing)) {
                 state.book.withdraw(d.id)
                 state.save()
-                state.sync { invalidateOptionsMenu() }
+                pond.sync { invalidateOptionsMenu() }
             }
             return
         }
-        val groups = state.views.filter { it.joined }
+        val groups = pond.views.filter { it.joined }
         if (groups.isEmpty()) {
-            confirm(getString(R.string.no_group), getString(R.string.groups)) {
+            confirm(getString(R.string.no_group), getString(PondR.string.pond_groups)) {
                 startActivity(Intent(this, GroupsActivity::class.java))
             }
             return
@@ -375,7 +388,7 @@ class DocActivity : AppCompatActivity() {
             intent.putExtra(EXTRA_DOC, docId) // kept if the screen is recreated
             state.save()
             invalidateOptionsMenu()
-            state.sync()
+            pond.sync()
         }
     }
 

@@ -1,5 +1,16 @@
 # FrogTick - what's new
 
+## 0.1.0-beta8 (2026-12-27)
+- The account and groups screens now come from pond-kit 0.2.0, the library HopMap uses too. Your account, groups and lists are kept.
+- Groups: you can invite your own account, to use a group on a second phone.
+- Groups: after comparing the safety numbers, press "The numbers match": the members are marked verified, and you are warned if a number changes later.
+- Fixed: a network failure while admitting or excluding someone could leave the group's phones unable to read each other. What could not be sent is now kept and sent again.
+- Fixed: some group files were downloaded again at every sync.
+- The invitation of a group you left is no longer offered; a new one is.
+- An account whose sign-in name is not its user id on the server (an e-mail address, for example) can now use groups.
+- Fixed: after signing in again without signing out, the former password was used until the app restarted.
+- Signing out tells you when the server could not be reached to cancel the app password.
+
 ## 0.1.0-beta7 (2026-12-27)
 - "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step: no passphrase, no encryption. "Import everything" reads it in one step too.
 - The encrypted exports of beta1 to beta6 can still be imported, with their passphrase.

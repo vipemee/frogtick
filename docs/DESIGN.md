@@ -116,11 +116,11 @@ FrogTick/<groupId>/
 
 ## 8. Shared library
 
-`pond-kit`, its own repository next to this one, included as a Gradle composite build. It holds the MLS engine, join authentication, safety numbers, the storage client with the stricter guard (6.2), Murena sign-in and group management.
+`pond-kit`, its own repository next to this one, included as a Gradle composite build. It holds the MLS engine, join authentication, safety numbers, the storage client with the stricter guard (6.2), Murena sign-in and group management. Since 0.2.0 it also holds what the apps show and keep of them: the account, the groups and their encrypted storage, the background work, the sign-in and groups screens with their words, theme, colours and animals.
 
-Differences from the first plan:
-- **HopMap does not use it yet.** The code was copied from HopMap 0.1.0-beta39 and adapted; HopMap is unchanged, including its wider folder guard (hopmap/WORKPLAN.md, SEC-3).
-- Screens, theme and animal looks were not moved: FrogTick has its own screens and a copy of HopMap's colours and animals.
+FrogTick keeps the lists and their sync, which plug into it (`State` in `App.kt`). It replaces a few of the library's sentences by defining the same names in its own `strings.xml`.
+
+**HopMap does not use it yet**: it will move onto it next, and its groups will be created again, not converted.
 
 ## 9. Open points
 

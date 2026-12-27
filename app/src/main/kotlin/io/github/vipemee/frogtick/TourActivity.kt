@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -17,6 +16,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import io.github.vipemee.pond.R as PondR
+import io.github.vipemee.pond.pond
+import io.github.vipemee.pond.ui.GroupsActivity
+import io.github.vipemee.pond.ui.LoginActivity
+import io.github.vipemee.pond.ui.button
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.color
+import io.github.vipemee.pond.ui.dp
+import io.github.vipemee.pond.ui.label
 
 /**
  * The guided tour, at the first start and from Settings, built like HopMap's: one subject a page,
@@ -109,16 +117,12 @@ class TourActivity : AppCompatActivity() {
         text(R.string.tour_account_text)
         info(R.string.tour_account_without, R.string.tour_account_without_text)
         info(R.string.tour_account_with, R.string.tour_account_with_text)
-        val account = state.account
+        val account = pond.account
         if (account != null) {
-            add(label("✓  " + getString(R.string.signed_in_as, account.login)).apply { setTypeface(typeface, Typeface.BOLD) })
-            add(button(getString(R.string.groups)) { startActivity(Intent(this, GroupsActivity::class.java)) })
+            add(label("✓  " + getString(PondR.string.pond_signed_in_as, account.login)).apply { setTypeface(typeface, Typeface.BOLD) })
+            add(button(getString(PondR.string.pond_groups)) { startActivity(Intent(this, GroupsActivity::class.java)) })
         } else {
-            add(button(getString(R.string.sign_in)) {
-                ask(getString(R.string.sign_in), getString(R.string.server), "https://murena.io", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI) {
-                    startActivity(Intent(this, LoginActivity::class.java).putExtra(LoginActivity.EXTRA_SERVER, it))
-                }
-            })
+            add(button(getString(PondR.string.pond_sign_in)) { LoginActivity.ask(this) })
         }
     }
 
@@ -171,7 +175,7 @@ class TourActivity : AppCompatActivity() {
         add(MaterialCardView(this).apply {
             radius = dp(12).toFloat()
             strokeWidth = dp(1)
-            strokeColor = color(R.color.hm_outline)
+            strokeColor = color(PondR.color.hm_outline)
             addView(inner)
         })
         return inner

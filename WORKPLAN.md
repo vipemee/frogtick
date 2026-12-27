@@ -42,4 +42,18 @@ Pulling any screen down from its top gets what the groups changed, as usual on A
 - [x] Not signed in, or no group: a short message, no network
 - [x] A redraw keeps the scroll position, the search being typed and Undo
 - [x] Words (English, French), documents, tests
-- [ ] The same in pond-kit's page helper and sync, for the shared Groups screen
+- [x] The same in pond-kit's page helper and sync, for the shared Groups screen
+
+## 7. Account and groups shared with HopMap (owner, 2026-12-27)
+One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups will be created again, not converted.
+- [x] Move sign-in, account, group storage and background work from FrogTick to pond-kit
+- [x] Move the sign-in and groups screens, their words (English, French), colours and animals
+- [x] Hooks for the app: own rows in a group, own files and folders, joined, admitted, gone, signed out
+- [x] Invite your own account (second phone); remember confirmed safety numbers and warn when one changes
+- [x] A network failure while admitting or excluding loses nothing: what is left to send is kept and sent again, in order
+- [x] Group messages that can never apply are downloaded once, not at every sync
+- [x] Data of beta6 is read as it is (test)
+- [x] Files under the account's user id, asked once: it can differ from the sign-in name
+- [x] Beta7 (plain export, pull down to refresh) brought into this branch
+- [ ] Tag pond-kit v0.2.0 before the next FrogTick release (after merging)
+- [ ] HopMap moves onto it (in HopMap's workplan)

@@ -10,13 +10,13 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
-import android.widget.LinearLayout
-import android.widget.Spinner
-import androidx.core.widget.doAfterTextChanged
-import android.widget.ScrollView
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Category
@@ -24,6 +24,18 @@ import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
 import io.github.vipemee.frogtick.core.Names
+import io.github.vipemee.pond.R as PondR
+import io.github.vipemee.pond.pond
+import io.github.vipemee.pond.ui.GroupsActivity
+import io.github.vipemee.pond.ui.Page
+import io.github.vipemee.pond.ui.ask
+import io.github.vipemee.pond.ui.button
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.color
+import io.github.vipemee.pond.ui.dp
+import io.github.vipemee.pond.ui.input
+import io.github.vipemee.pond.ui.label
+import io.github.vipemee.pond.ui.padded
 
 class MainActivity : AppCompatActivity() {
     private lateinit var page: Page
@@ -75,9 +87,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        state.listen(redraw)
+        pond.listen(redraw)
         render()
-        state.sync()
+        pond.sync()
     }
 
     override fun onResume() {
@@ -86,14 +98,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        state.unlisten(redraw)
+        pond.unlisten(redraw)
         super.onStop()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, R.string.groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, 1, 0, PondR.string.pond_groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         menu.add(0, 2, 1, R.string.settings).setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        for (i in 0 until menu.size()) menu.getItem(i).icon?.mutate()?.setTint(color(R.color.hm_on_topbar))
+        for (i in 0 until menu.size()) menu.getItem(i).icon?.mutate()?.setTint(color(PondR.color.hm_on_topbar))
         return true
     }
 
@@ -192,7 +204,7 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(if (kind == Kind.LIST) R.string.new_list else R.string.new_template)
             .setView(padded(*views.toTypedArray()))
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.create) { _, _ ->
                 val chosen = categories.getOrNull(category.selectedItemPosition)?.id
                 val typed = newCategory.text.toString()
@@ -268,7 +280,7 @@ class MainActivity : AppCompatActivity() {
         val fields = padded(name, quantity, section, label(getString(R.string.categories), muted = true), *boxes.map { it.second }.toTypedArray())
         MaterialAlertDialogBuilder(this)
             .setView(ScrollView(this).apply { addView(fields) })
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.save) { _, _ ->
                 val chosen = boxes.filter { it.second.isChecked }.map { it.first }.toSet()
                 val was = current.map { "$it\n${Names.key(item.name)}" }
@@ -351,7 +363,7 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.add_to_category, categoryName(category)))
             .setView(padded(name, quantity, section))
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.add) { _, _ ->
                 state.book.remember(name.text.toString(), category.id, quantity.text.toString(), section.text.toString())
                 state.save()

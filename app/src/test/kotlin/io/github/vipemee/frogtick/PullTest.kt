@@ -18,6 +18,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import io.github.vipemee.frogtick.core.Kind
 import io.github.vipemee.pond.Cloud
 import io.github.vipemee.pond.LoginFlow
+import io.github.vipemee.pond.ui.GroupsActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,13 +98,13 @@ class PullTest {
     }
 
     private fun signIn(withGroup: Boolean = true): String {
-        app.state.connect = { _, _ -> cloud }
-        app.state.signedIn(LoginFlow.Account("https://127.0.0.1:1", "alice", "secret"))
+        app.cloud = cloud
+        app.state.pond.signedIn(LoginFlow.Account("https://127.0.0.1:1", "alice", "secret"))
         if (!withGroup) return ""
         var made = false
-        app.state.group({ create("Family") }) { made = it.isSuccess }
+        app.state.pond.run({ create("Family") }) { made = it.isSuccess }
         waitFor("group") { made }
-        return app.state.views.single().id
+        return app.state.pond.views.single().id
     }
 
     private fun <T : View> all(root: View, type: Class<T>): List<T> =
@@ -153,7 +154,7 @@ class PullTest {
     }
 
     private fun checkScreen(screen: Activity) {
-        waitFor("quiet") { var quiet = false; app.state.sync { quiet = true }; waitFor("round") { quiet }; quiet }
+        waitFor("quiet") { var quiet = false; app.state.pond.sync { quiet = true }; waitFor("round") { quiet }; quiet }
         val name = screen.javaClass.simpleName
         // Success.
         cloud.gate = CountDownLatch(1)
@@ -221,7 +222,7 @@ class PullTest {
     }
 
     @Test fun signedOutOrWithoutAGroupItSaysWhy() {
-        app.state.connect = { _, _ -> cloud }
+        app.cloud = cloud
         val screens = listOf(start<MainActivity>().get(), start<GroupsActivity>().get(), start<TrashActivity>().get(), start<SettingsActivity>().get())
         for (screen in screens) {
             ShadowToast.reset()
@@ -250,7 +251,7 @@ class PullTest {
         cloud.offline = true
         cloud.gate.countDown()
         var ended = false
-        app.state.sync { ended = true }
+        app.state.pond.sync { ended = true }
         waitFor("rounds") { ended }
         assertEquals("nothing said on another screen", null, ShadowToast.getTextOfLatestToast())
         cloud.offline = false
@@ -259,7 +260,7 @@ class PullTest {
         idle()
         cloud.gate = CountDownLatch(1)
         pull(screen)
-        app.state.signOut()
+        app.state.pond.signOut()
         cloud.gate.countDown()
         waitFor("stopped") { !screen.puller.isRefreshing }
     }
@@ -268,12 +269,12 @@ class PullTest {
         signIn()
         cloud.gate = CountDownLatch(1)
         val ended = ArrayList<Int>()
-        app.state.sync { ended.add(1) }
+        app.state.pond.sync { ended.add(1) }
         val calls = 5
         // The first answer must not wait for the round the others asked for.
-        repeat(calls) { app.state.sync { ended.add(2) } }
+        repeat(calls) { app.state.pond.sync { ended.add(2) } }
         var first: List<Int>? = null
-        app.state.listen { if (ended.isNotEmpty() && first == null) first = ended.toList() }
+        app.state.pond.listen { if (ended.isNotEmpty() && first == null) first = ended.toList() }
         val before = cloud.requests.get()
         cloud.gate.countDown()
         waitFor("all") { ended.size == calls + 1 }
@@ -281,7 +282,7 @@ class PullTest {
         assertEquals(listOf(1), first)
         val two = cloud.requests.get() - before
         var one = false
-        app.state.sync { one = true }
+        app.state.pond.sync { one = true }
         waitFor("one round") { one }
         assertTrue("$two requests", two <= 2 * (cloud.requests.get() - before - two))
     }
@@ -291,7 +292,7 @@ class PullTest {
         val id = app.state.book.share(list(*Array(60) { "Item $it" }), group)
         val screen = openDoc(id).get()
         var quiet = false
-        app.state.sync { quiet = true }
+        app.state.pond.sync { quiet = true }
         waitFor("quiet") { quiet }
         val field = all(screen.root, EditText::class.java).first()
         field.requestFocus()
