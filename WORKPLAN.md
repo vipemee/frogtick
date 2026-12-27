@@ -88,3 +88,9 @@ Version 0.1.0-beta11. Texts only: groups, storage, backup, export and import do 
 - [x] No text of the app nor document says how data is protected; what a developer needs is in comments next to the code
 - [x] Still said before anything is saved: the backup is stored like ordinary Murena files, and Murena could technically read it
 - [x] A test on the words of the app, in both languages
+
+## 11. Receive shared text (owner, 2026-12-27)
+A recipe's ingredients sent from LilyPad Notes, or any text shared to FrogTick.
+- [ ] Android share target (text/plain): one line per entry, quantities in the quantity field, existing or new list, no server
+- [ ] What is already on the list is merged, not written twice (tests)
+

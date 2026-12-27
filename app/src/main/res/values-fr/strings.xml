@@ -195,4 +195,10 @@
     <string name="pond_sign_in_why">Pour sauvegarder vos listes et les partager avec un groupe. FrogTick fonctionne aussi sans compte.\n\nUne fois connecté, les listes, modèles et articles de ce téléphone sont sauvegardés dans votre espace Murena, avec une copie des listes partagées avec un groupe. Ils y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
     <string name="pond_sign_out_text">Vos listes restent sur ce téléphone, et ce qui est sauvegardé dans Murena y reste.\n\nVos groupes sont mis en pause, pas quittés : ils restent sur ce téléphone et reviennent quand vous vous reconnectez au même compte sur ce téléphone. En attendant, leurs listes restent utilisables et vos changements rejoindront le groupe ensuite. Pour quitter un groupe définitivement, quittez-le avant de vous déconnecter.\n\nSi vous vous connectez à un autre compte, l’application demande avant d’y sauvegarder vos listes.</string>
     <string name="pond_leave_text">Les listes partagées restent sur ce téléphone comme listes privées, sauvegardées comme les autres.</string>
+    <string name="receive_new_list">Nouvelle liste…</string>
+    <string name="receive_nothing">Rien à ajouter dans ce texte.</string>
+    <plurals name="receive_title">
+        <item quantity="one">Ajouter %1$d élément à…</item>
+        <item quantity="other">Ajouter %1$d éléments à…</item>
+    </plurals>
 </resources>

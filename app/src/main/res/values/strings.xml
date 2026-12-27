@@ -195,4 +195,10 @@
     <string name="pond_sign_in_why">To save your lists and to share them with a group. FrogTick also works without an account.\n\nOnce you are signed in, the lists, templates and items of this phone are saved in your own Murena space, with a copy of the lists shared with a group. They are stored there like your ordinary Murena files: Murena could technically read them.</string>
     <string name="pond_sign_out_text">Your lists stay on this phone, and what is saved in Murena stays there.\n\nYour groups are paused, not left: they stay on this phone and come back when you sign in again to the same account on this phone. Meanwhile their lists stay usable, and your changes reach the group afterwards. To leave a group for good, leave it before signing out.\n\nIf you sign in to another account, the app asks before saving your lists there.</string>
     <string name="pond_leave_text">Shared lists stay on this phone as private lists, saved like your other ones.</string>
+    <string name="receive_new_list">New list…</string>
+    <string name="receive_nothing">Nothing to add in this text.</string>
+    <plurals name="receive_title">
+        <item quantity="one">Add %1$d item to…</item>
+        <item quantity="other">Add %1$d items to…</item>
+    </plurals>
 </resources>

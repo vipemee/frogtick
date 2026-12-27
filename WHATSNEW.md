@@ -1,6 +1,12 @@
 # FrogTick - what's new
 
-## 0.1.0-beta11 (not released)
+## 0.1.0-beta12 (2026-12-27)
+- Share text to FrogTick from another app (such as a recipe's ingredients from LilyPad Notes): one line per entry, on an existing list or a new one.
+- Quantities ("200 g", "3", "1 pincée") go in the quantity field. What is already on the list is not written twice: still to pick, the quantities add up; already ticked, it is wanted again in the new quantity.
+- Nothing goes through a server.
+- Tested with unit and Robolectric tests only, never on a phone.
+
+## 0.1.0-beta11 (2026-12-27)
 - Guided tour: shorter. The page about Android's permissions is gone, and the pages about privacy, groups and exports are simpler.
 - Shorter texts at sign-in, at sign-out, before the first backup and in Settings.
 - Only texts change: groups, backup, export and import work as before.
