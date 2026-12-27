@@ -8,30 +8,30 @@ Design approved by the owner on 2026-12-26 (`docs/DESIGN.md`). "[x]" means writt
 - [x] Owner review (2026-12-26)
 
 ## 1. Shared library `pond-kit`
-- [x] Create the library: MLS, storage client with stricter folder guard, sign-in, group management (with tests)
+- [x] Create the library: groups, storage client with stricter folder guard, sign-in, group management (with tests)
 - [ ] Check it against a real Murena server (owner, checklist ft6)
 - [ ] HopMap moves onto the library; HopMap beta; owner tests upgrade and groups (g1-g11)
 
 ## 2. FrogTick solo
 - [x] Project, theme, icon, English and French
-- [x] Encrypted local store: categories, items, templates, lists
+- [x] Local store: categories, items, templates, lists
 - [x] Screens: lists, list with ticking, new list, templates, items
-- [x] Built-in templates; encrypted export/import
+- [x] Built-in templates; export/import
 
 ## 3. FrogTick groups
 - [x] Group create, invite, join, verify
-- [x] Share a list or template; encrypted files and merge rules (with tests)
+- [x] Share a list or template; files and merge rules (with tests)
 
 ## 4. First beta
 - [x] GitHub repositories for frogtick and pond-kit
 - [x] CI release signing with a dedicated key; pre-release installable with Obtainium
 - [ ] Owner tests on two phones
 
-## 5. Export without encryption (owner, 2026-12-27)
+## 5. Plain export (owner, 2026-12-27)
 Lists, templates and items are not sensitive: the full export is a plain file, with no passphrase.
 - [x] Export everything as readable JSON, in one step; nothing about the account or the groups in it
 - [x] Import it in one step, checked first: a wrong or damaged file changes nothing
-- [x] Encrypted exports of beta1 to beta6 can still be imported, with their passphrase
+- [x] Exports of beta1 to beta6 can still be imported, with their passphrase
 - [x] An imported list does not hide or change the one a group shares
 - [x] Words (English, French), guided tour, documents, tests
 
@@ -60,7 +60,7 @@ One code for both apps, in pond-kit 0.2.0, based on FrogTick's. HopMap's groups 
 
 ## 8. Signing out keeps the groups (owner's phone test, 2026-12-27)
 Signing out and in again lost the groups for good. Signing out now pauses them; only leaving or deleting gives one up.
-- [x] pond-kit 0.2.1: the groups stay on the phone, encrypted, bound to the server and the account; the same account gets them back, another one neither sees nor touches them
+- [x] pond-kit 0.2.1: the groups stay on the phone, bound to the server and the account; the same account gets them back, another one neither sees nor touches them
 - [x] Lists stay in their group while signed out, are marked as paused, and merge afterwards like offline changes
 - [x] A server that shows nothing of the account is not taken for a deleted group
 - [x] Data of beta8 is read as it is (test)
@@ -73,11 +73,18 @@ Version 0.1.0-beta10. HopMap's main screen and settings are the model.
 - [x] Settings: export and restore templates; everything else under "advanced"
 - [x] Export templates: one Markdown file for each template chosen, never one for several; nothing overwritten, failures told
 - [x] Status icons: signed in or not, in a group or not
-- [x] Guided tour: one list per shop, what an account changes, what is encrypted and what is not
-- [x] Backup in the user's own Murena: lists, templates and items, with a copy of the shared ones, not end-to-end encrypted (owner's decision). A new phone gets them back
+- [x] Guided tour: one list per shop, what an account changes, who could read what
+- [x] Backup in the user's own Murena: lists, templates and items, with a copy of the shared ones, stored like ordinary Murena files (owner's decision). A new phone gets them back
 - [x] It merges like the groups, never replaces what it cannot read, and is written only if nobody changed it meanwhile
 - [x] A notice before the first upload for those already signed in; a question before another account gets the lists
 - [x] pond-kit 0.2.2: sync without a group, conditional writes, a check that a folder is the user's own and shared with nobody
 - [x] Words (English, French), documents, tests
 - [x] Also for the lists shared by another phone of the account: shown as a marked copy, replaced by the group's when the phone joins
-- [ ] Tag pond-kit v0.2.2 before the release (after merging)
+- [x] Tag pond-kit v0.2.2 before the release (after merging)
+
+## 10. Shorter guided tour and texts (owner, 2026-12-27)
+Version 0.1.0-beta11. Texts only: groups, storage, backup, export and import do not change.
+- [x] Guided tour: the page about Android's permissions and the second paragraph of "With your group" removed
+- [x] No text of the app nor document says how data is protected; what a developer needs is in comments next to the code
+- [x] Still said before anything is saved: the backup is stored like ordinary Murena files, and Murena could technically read it
+- [x] A test on the words of the app, in both languages

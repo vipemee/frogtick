@@ -43,7 +43,7 @@
     <string name="export">Tout exporter (JSON)</string>
     <string name="import_file">Tout importer (JSON)</string>
     <string name="passphrase">Phrase secrète</string>
-    <string name="export_explain">Un seul fichier avec toutes vos listes, modèles et articles, pour les donner à quelqu’un ou garder une copie. Il n’est pas chiffré. Il ne contient rien sur votre compte ni vos groupes. L’import ajoute à ce qui est ici ; les listes partagées avec un groupe ne changent pas. Un export protégé d’une version précédente s’importe encore avec sa phrase secrète.</string>
+    <string name="export_explain">Un seul fichier avec toutes vos listes, modèles et articles, pour les donner à quelqu’un ou garder une copie. Il ne contient rien sur votre compte ni vos groupes. L’import ajoute à ce qui est ici ; les listes partagées avec un groupe ne changent pas.</string>
     <string name="backup">Copie complète</string>
     <string name="passphrase_old">Cet export d’une version précédente est protégé</string>
     <string name="passphrase_wrong">Phrase incorrecte, ou fichier abîmé. Rien n’a été importé.</string>
@@ -109,7 +109,7 @@
     <string name="tour_privacy_title">Qui peut voir quoi ?</string>
     <string name="tour_privacy_intro">Aucun service Google, aucune publicité, aucune statistique. Touchez une question pour voir la réponse.</string>
     <string name="tour_who_murena">Murena peut-elle lire mes listes ?</string>
-    <string name="tour_who_murena_text">Ce que les téléphones d’un groupe échangent : non, c’est chiffré de bout en bout. Votre sauvegarde : techniquement, oui. Une fois connecté, votre espace Murena contient une copie de vos listes, modèles et articles, y compris des listes partagées avec un groupe, rangée comme vos fichiers Murena ordinaires. Murena voit aussi avec qui un dossier est partagé, quand les fichiers changent et leur taille. Sans compte, rien n’est envoyé.</string>
+    <string name="tour_who_murena_text">Oui, techniquement, pour ce qui y est sauvegardé. Une fois connecté, votre espace Murena contient une copie de vos listes, modèles et articles, y compris des listes partagées avec un groupe, rangée comme vos fichiers Murena ordinaires. Murena voit aussi avec qui un dossier est partagé, quand les fichiers changent et leur taille. Sans compte, rien n’est envoyé.</string>
     <string name="tour_who_group">Que voient les membres de mon groupe ?</string>
     <string name="tour_who_group_text">Seulement ce que vous partagez avec ce groupe, jamais votre sauvegarde. Ils peuvent en garder une copie, même après leur départ.</string>
     <string name="tour_who_account">L’application peut-elle voir mes autres fichiers Murena ?</string>
@@ -118,19 +118,11 @@
     <string name="tour_who_authors_text">Rien. Il n’y a pas de serveur FrogTick. Le programme est à code ouvert, chacun peut vérifier.</string>
     <string name="tour_share_title">Partager et échanger</string>
     <string name="tour_share_group">Avec votre groupe</string>
-    <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut à droite sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.\n\nCe que les téléphones échangent est chiffré de bout en bout. Mais à partir de la version beta10, la sauvegarde Murena de chaque membre connecté contient aussi une copie des listes partagées, que Murena pourrait techniquement lire. Un membre qui a encore une version plus ancienne n’en a pas été informé.</string>
+    <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut à droite sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.</string>
     <string name="tour_share_files">Avec d’autres applications</string>
-    <string name="tour_share_files_text">« Exporter les modèles », dans les Réglages, écrit un fichier Markdown pour chaque modèle choisi : un format texte standard, lu par les applications de notes et les éditeurs. Les réglages avancés importent de tels fichiers. Ils ne sont pas chiffrés.</string>
+    <string name="tour_share_files_text">« Exporter les modèles », dans les Réglages, écrit un fichier Markdown pour chaque modèle choisi : un format texte standard, lu par les applications de notes et les éditeurs. Les réglages avancés importent de tels fichiers.</string>
     <string name="tour_share_backup">Tout dans un fichier</string>
-    <string name="tour_share_backup_text">« Tout exporter », dans les réglages avancés, écrit toutes vos listes, modèles et articles dans un seul fichier JSON, pour garder une copie ou les donner à quelqu’un qui utilise FrogTick. Il n’est pas chiffré.</string>
-    <string name="tour_perm_title">Ce que FrogTick demande à Android, et pourquoi</string>
-    <string name="tour_perm_intro">Android accorde les 3 autorisations suivantes à l’installation, sans question. Aucune ne donne accès à vos données.</string>
-    <string name="tour_perm_network">Accès à Internet</string>
-    <string name="tour_perm_network_why">Pour atteindre votre espace Murena, pour la sauvegarde et les listes de groupe. Sans compte, rien n’est envoyé.</string>
-    <string name="tour_perm_state">État du réseau</string>
-    <string name="tour_perm_state_why">Pour que la synchronisation en arrière-plan attende qu’il y ait une connexion au lieu d’essayer pour rien.</string>
-    <string name="tour_perm_boot">Démarrage après redémarrage</string>
-    <string name="tour_perm_boot_why">Pour que la sauvegarde et les listes de groupe continuent à se synchroniser après un redémarrage. Utilisé seulement une fois connecté.</string>
+    <string name="tour_share_backup_text">« Tout exporter », dans les réglages avancés, écrit toutes vos listes, modèles et articles dans un seul fichier JSON, pour garder une copie ou les donner à quelqu’un qui utilise FrogTick.</string>
     <string name="tour_ready_title">C’est prêt</string>
     <string name="tour_ready_text">En bas : Listes, Modèles et Articles. En haut, deux petits signes indiquent si vous êtes connecté et si vous êtes dans un groupe : touchez-les pour en savoir plus. L’icône de groupe en haut à droite ouvre votre compte et vos groupes, la roue ouvre les Réglages. Cette visite se rouvre depuis le menu à trois points.</string>
     <string name="search_items">Rechercher un article…</string>
@@ -191,18 +183,16 @@
     <string name="backup_not_own">le dossier FrogTick de Murena est partagé avec quelqu’un, ou appartient à quelqu’un d’autre. Vos listes n’y sont pas sauvegardées.</string>
     <string name="backup_changed">un autre téléphone sauvegardait en même temps. L’application réessaiera.</string>
     <string name="backup_ask_title">Sauvegarder vos listes dans Murena ?</string>
-    <string name="backup_ask_text">Nouveau : FrogTick peut sauvegarder vos listes, modèles et articles dans votre propre espace Murena, pour les retrouver sur un nouveau téléphone.\n\nIls y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire. Cela comprend une copie des listes partagées avec un groupe, alors que l’application disait jusqu’ici que Murena ne pouvait pas les lire. Ce que les téléphones d’un groupe échangent reste chiffré de bout en bout, et les autres ne voient jamais votre sauvegarde.\n\nRien n’y a été sauvegardé jusqu’ici.</string>
+    <string name="backup_ask_text">Nouveau : FrogTick peut sauvegarder vos listes, modèles et articles dans votre propre espace Murena, pour les retrouver sur un nouveau téléphone.\n\nIls y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire. Cela comprend une copie des listes partagées avec un groupe : l’application disait jusqu’ici que Murena ne pouvait pas les lire, ce n’est plus le cas avec la sauvegarde. Les autres ne voient pas votre sauvegarde.\n\nRien n’y a été sauvegardé jusqu’ici.</string>
     <string name="backup_other_title">Sauvegarder aussi vos listes dans ce compte ?</string>
     <string name="backup_other_text">Les listes de ce téléphone étaient sauvegardées dans un autre compte Murena.\n\nSi vous acceptez, vos listes privées, modèles et articles sont aussi sauvegardés dans le compte où vous êtes connecté maintenant, et ceux qu’il contient déjà arrivent sur ce téléphone. Les listes partagées avec un groupe de l’autre compte n’y sont pas mises.\n\nIls sont rangés comme des fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
     <string name="backup_yes">Sauvegarder dans Murena</string>
     <string name="backup_no">Pas maintenant</string>
     <string name="tour_shops">Des listes par magasin</string>
     <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ».</string>
-    <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises. Seul ce que les téléphones d’un groupe échangent est chiffré de bout en bout.</string>
-    <string name="tour_crypt">Chiffrement de bout en bout</string>
-    <string name="tour_crypt_text">Ce que les téléphones d’un groupe échangent est chiffré de bout en bout entre ses membres : personne d’autre ne peut le lire, pas même Murena.\n\nVotre propre sauvegarde dans Murena ne l’est pas. Elle contient une copie de vos listes, modèles et articles, listes partagées comprises, rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire. Les autres ne la voient pas.</string>
+    <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises.</string>
     <!-- In place of pond-kit's general words. -->
-    <string name="pond_sign_in_why">Pour sauvegarder vos listes et les partager avec un groupe. FrogTick fonctionne aussi sans compte.\n\nUne fois connecté, les listes, modèles et articles de ce téléphone sont sauvegardés dans votre espace Murena, avec une copie des listes partagées avec un groupe. Ils y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire. Seul ce que les téléphones d’un groupe échangent est chiffré de bout en bout.</string>
-    <string name="pond_sign_out_text">Vos listes restent sur ce téléphone, et ce qui est sauvegardé dans Murena y reste.\n\nVos groupes sont mis en pause, pas quittés : ils restent sur ce téléphone, chiffrés, et reviennent quand vous vous reconnectez au même compte sur ce téléphone. En attendant, leurs listes restent utilisables et vos changements rejoindront le groupe ensuite. Pour quitter un groupe définitivement, quittez-le avant de vous déconnecter.\n\nSi vous vous connectez à un autre compte, l’application demande avant d’y sauvegarder vos listes.</string>
+    <string name="pond_sign_in_why">Pour sauvegarder vos listes et les partager avec un groupe. FrogTick fonctionne aussi sans compte.\n\nUne fois connecté, les listes, modèles et articles de ce téléphone sont sauvegardés dans votre espace Murena, avec une copie des listes partagées avec un groupe. Ils y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
+    <string name="pond_sign_out_text">Vos listes restent sur ce téléphone, et ce qui est sauvegardé dans Murena y reste.\n\nVos groupes sont mis en pause, pas quittés : ils restent sur ce téléphone et reviennent quand vous vous reconnectez au même compte sur ce téléphone. En attendant, leurs listes restent utilisables et vos changements rejoindront le groupe ensuite. Pour quitter un groupe définitivement, quittez-le avant de vous déconnecter.\n\nSi vous vous connectez à un autre compte, l’application demande avant d’y sauvegarder vos listes.</string>
     <string name="pond_leave_text">Les listes partagées restent sur ce téléphone comme listes privées, sauvegardées comme les autres.</string>
 </resources>

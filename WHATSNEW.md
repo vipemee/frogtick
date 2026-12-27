@@ -1,8 +1,13 @@
 # FrogTick - what's new
 
-## 0.1.0-beta10 (not released)
+## 0.1.0-beta11 (not released)
+- Guided tour: shorter. The page about Android's permissions is gone, and the pages about privacy, groups and exports are simpler.
+- Shorter texts at sign-in, at sign-out, before the first backup and in Settings.
+- Only texts change: groups, backup, export and import work as before.
+
+## 0.1.0-beta10 (2026-12-27)
 - **Backup.** Once you are signed in to Murena, your lists, templates and items are saved in your own Murena space, with or without a group, and come back when you sign in on another phone. Two phones signed in to the same account hold the same private lists.
-- **This backup is not end-to-end encrypted**: like your ordinary Murena files, Murena could technically read it, including the copy it holds of the lists shared with a group. What the phones of a group exchange stays end-to-end encrypted, and other people never see your backup. Nothing is saved before the app has told you: when you sign in, or with a notice if you already were.
+- **This backup is stored like your ordinary Murena files**: Murena could technically read it, including the copy it holds of the lists shared with a group. Other people never see your backup. Nothing is saved before the app has told you: when you sign in, or with a notice if you already were.
 - **To members who still have beta9 or older:** your app says that Murena cannot read shared lists. Once another member has beta10, their own backup also holds a copy of the lists you share with them.
 - On a phone that is not in the group, a shared list appears as "copy of a shared list". Changes made to it stay private.
 - Two signs on the main screen, as in HopMap: signed in or not, in a group or not. Tap them to know more.
@@ -16,7 +21,7 @@
 - Fixed: signing out lost your groups for good. They are now paused: sign in again to the same account on this phone and they come back, with their members, their lists and what changed meanwhile.
 - While signed out, group lists stay usable and are marked "shared, paused". Your changes reach the group once you are back.
 - Signing in to another account neither shows nor touches the groups of the first one.
-- To leave a group for good, leave it (or delete it) before signing out. The keys of your groups stay on the phone, encrypted, while you are signed out.
+- To leave a group for good, leave it (or delete it) before signing out. The keys of your groups stay on the phone while you are signed out.
 - Fixed: a server that no longer shows your account's files is no longer taken for a deleted group.
 - Groups already lost by signing out of beta8 or earlier cannot be recovered: create them again.
 
@@ -32,8 +37,8 @@
 - Signing out tells you when the server could not be reached to cancel the app password.
 
 ## 0.1.0-beta7 (2026-12-27)
-- "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step: no passphrase, no encryption. "Import everything" reads it in one step too.
-- The encrypted exports of beta1 to beta6 can still be imported, with their passphrase.
+- "Export everything" writes all your lists, templates and items to one readable file (JSON), in one step, without a passphrase. "Import everything" reads it in one step too.
+- The exports of beta1 to beta6 can still be imported, with their passphrase.
 - A wrong or damaged file is refused and changes nothing.
 - Fixed: a list imported from a file could never be received from a group afterwards. Importing no longer changes lists shared with a group.
 - The Markdown buttons for templates and items now say so.
@@ -66,7 +71,7 @@
 ## 0.1.0-beta2 (2026-12-26)
 - The provided templates (travel, weekly shopping, sport bag) can now be edited, renamed and deleted.
 - Settings, "Restore the provided templates" brings the originals back.
-- Export and import templates and items as Markdown checklists, to exchange with other apps (not encrypted).
+- Export and import templates and items as Markdown checklists, to exchange with other apps.
 - Items: add items to any category, and tick some to make a list or a template from them.
 - Optional quantities: next to "Add an item", and when creating a list from a template or from items.
 - New icon: a frog peeking over a ticked list.
@@ -76,7 +81,7 @@
 - Lists and templates, with or without a starting template; travel, shopping and sport templates provided.
 - Ticked items move down; "Untick all" makes a list reusable; any list can be saved as a template.
 - Items are remembered per category and suggested while typing.
-- Groups of Murena users: invite, approve, verify, exclude; share a list or template with one group, end-to-end encrypted.
-- Encrypted export and import. English and French, light and dark.
+- Groups of Murena users: invite, approve, verify, exclude; share a list or template with one group.
+- Export and import. English and French, light and dark.
 
 Early test version: not yet tried on a real phone or a real Murena server.

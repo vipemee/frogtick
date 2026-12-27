@@ -33,8 +33,11 @@ class SyncReport(var received: Int = 0, var sent: Int = 0, var unreadable: Int =
 
 /**
  * Layout `objects/<docId>/<memberId>.bin`: each phone writes only its own copy of each shared document,
- * so uploads never conflict; reading merges all copies. File = epoch (8 bytes) | AES-256-GCM, bound to
- * its group, path and epoch so that one file cannot be moved over another.
+ * so uploads never conflict; reading merges all copies. File = epoch (8 bytes) | nonce (12) | AES-256-GCM, bound
+ * to its group, path and epoch so that one file cannot be moved over another.
+ *
+ * pond-kit's files are next to it in `FrogTick/<groupId>/`: `config.bin` (group name and members, encrypted),
+ * `keypackages/` (join requests) and `mls/` (key agreement messages).
  */
 class ListSync(
     private val book: Book,

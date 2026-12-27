@@ -303,7 +303,7 @@ class ScreensTest : PhoneTest() {
         val root = tour.window.decorView
         fun tap(label: String) = all(root, TextView::class.java).single { it.text.toString() == label }.performClick()
         assertTrue("Welcome to FrogTick" in texts(root))
-        listOf("With or without an account", "Who can see what?", "Share and exchange", "What FrogTick asks Android, and why", "Ready").forEach {
+        listOf("With or without an account", "Who can see what?", "Share and exchange", "Ready").forEach {
             tap("Next")
             assertTrue(it, it in texts(root))
         }
