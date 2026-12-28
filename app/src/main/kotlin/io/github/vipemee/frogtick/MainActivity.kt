@@ -49,7 +49,11 @@ class MainActivity : AppCompatActivity() {
     private var tab = TAB_LISTS
     private lateinit var selectionBar: LinearLayout
     private val status by lazy {
-        LinearLayout(this).apply { background = InsetDrawable(ContextCompat.getDrawable(context, R.drawable.status_chip_background), dp(4), dp(8), dp(4), dp(8)) }
+        // HopMap's pill, 34 dp tall: the 4 dp above and below it only make the tap area taller.
+        LinearLayout(this).apply {
+            background = InsetDrawable(ContextCompat.getDrawable(context, R.drawable.status_chip_background), 0, dp(4), 0, dp(4))
+            setPadding(dp(10), 0, dp(10), 0) // after the background, which brings its own
+        }
     }
     private lateinit var accountSign: ImageView
     private lateinit var groupSign: ImageView
@@ -148,14 +152,14 @@ class MainActivity : AppCompatActivity() {
     /** Two small signs, as in HopMap: a blue dot when it is so, a struck grey one when not. A tap says it in words. */
     private fun statusIcon() = ImageView(this).also {
         it.setColorFilter(Color.WHITE)
-        it.setPadding(dp(15), dp(15), dp(15), dp(15))
-        status.addView(it, LinearLayout.LayoutParams(dp(48), dp(48))) // the sign is small, the place to tap is not
+        status.addView(it, LinearLayout.LayoutParams(dp(34), dp(42))) // the sign is small, the place to tap is larger
     }
 
     private fun showStatus(view: ImageView, ok: Boolean, icon: Int, on: Int, off: Int, tell: () -> Unit) {
         val sign = ContextCompat.getDrawable(this, icon)!!
         view.setImageDrawable(if (ok) sign else LayerDrawable(arrayOf(sign, ContextCompat.getDrawable(this, R.drawable.ic_strike)!!)))
-        view.background = InsetDrawable(ContextCompat.getDrawable(this, if (ok) R.drawable.status_dot_ok else R.drawable.status_dot_off), dp(12))
+        view.background = InsetDrawable(ContextCompat.getDrawable(this, if (ok) R.drawable.status_dot_ok else R.drawable.status_dot_off), dp(6), dp(10), dp(6), dp(10)) // a dot of 22 dp
+        view.setPadding(dp(9), dp(13), dp(9), dp(13)) // a glyph of 16 dp; after the background, which brings its own
         view.alpha = if (ok) 1f else 0.75f
         view.contentDescription = getString(if (ok) on else off)
         view.setOnClickListener { tell() }

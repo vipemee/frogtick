@@ -1,5 +1,9 @@
 # FrogTick - what's new
 
+## Not released yet
+- The account and group signs on the main screen have the size of HopMap's, and sit just under the title bar.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta13 (2026-12-27)
 - Shared text: a final "s" no longer makes a second entry ("oeuf" and "oeufs", "egg" and "eggs"). The entry already on the list keeps its name, and the quantities add up.
 - Only that "s" is set aside: "pomme de terre" and "pommes de terre" are still two entries.
