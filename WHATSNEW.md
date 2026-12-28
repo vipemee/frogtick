@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## Not released yet
+## 0.1.0-beta14 (2026-12-28)
 - The account and group signs on the main screen have the size of HopMap's, and sit just under the title bar.
 - Tested with unit and Robolectric tests only, never on a phone.
 

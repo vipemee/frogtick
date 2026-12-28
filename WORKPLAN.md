@@ -97,7 +97,7 @@ A recipe's ingredients sent from LilyPad Notes, or any text shared to FrogTick.
 
 
 ## 12. Header signs exactly as in HopMap, closer to the title bar (owner, 2026-12-28)
-The account and group signs and their rounded rectangle looked bigger than HopMap's.
+The account and group signs and their rounded rectangle looked bigger than HopMap's. Version 0.1.0-beta14.
 - [x] HopMap's sizes: pill 34 dp tall and 88 dp wide, radius 20 dp; dots of 22 dp, glyphs of 16 dp, 6 dp on each side of a sign
 - [x] 4 dp between the title bar and the pill (owner's choice); account then group, no location sign
 - [x] The place to tap stays larger than the drawing: 34 x 42 dp for each sign
