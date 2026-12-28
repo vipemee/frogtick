@@ -125,7 +125,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, GROUPS, 0, R.string.account_groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(0, GROUPS, 0, PondR.string.pond_groups).setIcon(R.drawable.ic_group).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         menu.add(0, SETTINGS, 1, R.string.settings).setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         menu.add(0, TOUR, 2, R.string.tour_name).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         menu.add(0, ABOUT, 3, R.string.menu_about).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)

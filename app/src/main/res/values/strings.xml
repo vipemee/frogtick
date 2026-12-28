@@ -150,7 +150,6 @@
     <string name="journal_cleared">Journal cleared.</string>
     <string name="shared_copy">copy of a shared list</string>
     <string name="delete_copy_text">Delete this copy of “%1$s” from this phone? The group keeps its list.</string>
-    <string name="account_groups">Account and groups</string>
     <string name="menu_about">About</string>
     <string name="about_message">FrogTick — lists for shopping, travel or sport, alone or with a group.\n\nVersion: %1$s (build %2$d)\nLicense: AGPLv3, no Google services — source: github.com/vipemee/frogtick</string>
     <string name="set_advanced_show">Show advanced settings</string>

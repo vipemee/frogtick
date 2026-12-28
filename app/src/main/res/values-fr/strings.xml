@@ -150,7 +150,6 @@
     <string name="journal_cleared">Journal effacé.</string>
     <string name="shared_copy">copie d’une liste partagée</string>
     <string name="delete_copy_text">Supprimer cette copie de « %1$s » de ce téléphone ? Le groupe garde sa liste.</string>
-    <string name="account_groups">Compte et groupes</string>
     <string name="menu_about">À propos</string>
     <string name="about_message">FrogTick — des listes de courses, de voyage ou de sport, seul ou en groupe.\n\nVersion : %1$s (build %2$d)\nLicence : AGPLv3, sans services Google — source : github.com/vipemee/frogtick</string>
     <string name="set_advanced_show">Afficher les réglages avancés</string>

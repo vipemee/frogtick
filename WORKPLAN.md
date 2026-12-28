@@ -102,3 +102,8 @@ The account and group signs and their rounded rectangle looked bigger than HopMa
 - [x] 4 dp between the title bar and the pill (owner's choice); account then group, no location sign
 - [x] The place to tap stays larger than the drawing: 34 x 42 dp for each sign
 - [x] Test on the measured sizes; owner device test (ft38)
+
+## 13. One "Account and groups" screen for the three apps (owner, 2026-12-28)
+Branch account-groups-ui; needs pond-kit 0.5.0.
+- [ ] The shared screen of pond-kit: account (sign in/out) first, then groups; its name comes from pond-kit (owner test ft39)
+- [ ] Tag pond-kit v0.5.0 before the release (after merging)
