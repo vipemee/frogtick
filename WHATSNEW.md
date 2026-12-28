@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## Not released
+## 0.1.0-beta15 (2026-12-28)
 - "Account and groups" is the same screen as in HopMap and LilyPad Notes: the account first, with sign in and sign out (which moved up from the bottom), then the groups.
 - Tested with unit and Robolectric tests only, never on a phone.
 
