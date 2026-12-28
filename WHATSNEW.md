@@ -1,5 +1,11 @@
 # FrogTick - what's new
 
+## 0.1.0-beta15 (2026-12-28)
+- Lists you use again and again, such as one for each shop: "Keep this list", in the menu of a list, prevents its deletion until you untick it. The list is marked "kept".
+- "Remove all items", in the same menu, empties a list in one go. Its name and its sharing stay, and Undo brings the items back.
+- In a group, a list is kept for everyone, and any member can untick it. **Members who still have beta14 or older can still delete it**: update all phones.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta14 (2026-12-28)
 - The account and group signs on the main screen have the size of HopMap's, and sit just under the title bar.
 - Tested with unit and Robolectric tests only, never on a phone.

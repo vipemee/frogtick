@@ -258,7 +258,8 @@ class MainActivity : AppCompatActivity() {
                 state.isPaused(d.id) -> getString(R.string.shared_paused)
                 else -> getString(R.string.private_list)
             }
-            page.add(card(d.name.value, "${categoryName(d.category.value)} · $who · $count", onClick = { DocActivity.open(this, d.id) }))
+            val kept = if (book.isKept(d.id)) " · " + getString(R.string.kept) else ""
+            page.add(card(d.name.value, "${categoryName(d.category.value)} · $who$kept · $count", onClick = { DocActivity.open(this, d.id) }))
         }
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
         if (kind == Kind.TEMPLATE) trashButton()

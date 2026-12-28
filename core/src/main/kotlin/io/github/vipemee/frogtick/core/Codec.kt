@@ -30,6 +30,8 @@ object Codec {
                 )
             }
         })
+        // Only once it was used: what is already in a group or a backup stays the same, and is not written again.
+        .also { o -> if (d.kept.stamp != NEVER) o.put("kept", reg(d.kept)) }
 
     fun doc(o: JSONObject): Doc {
         val entries = o.getJSONArray("entries").objects().map {
@@ -42,6 +44,7 @@ object Codec {
         return Doc(
             o.getString("id"), Kind.valueOf(o.getString("kind")), string(o, "name"), string(o, "category"),
             string(o, "categoryName"), bool(o, "deleted"), bool(o, "unshared"), entries,
+            if (o.has("kept")) bool(o, "kept") else Reg(false, NEVER),
         )
     }
 

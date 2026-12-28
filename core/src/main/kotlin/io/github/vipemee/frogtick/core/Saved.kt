@@ -261,7 +261,7 @@ private fun Book.place(id: String, d: Doc) {
     // In the trash again after a restore: it is offered there again.
     if (docs[id]?.deleted != d.deleted) purged.remove(id)
     docs[id] = d
-    clock = maxOf(clock, d.newest().at, d.deleted.stamp.at, d.unshared.stamp.at)
+    clock = maxOf(clock, d.newest().at, d.deleted.stamp.at, d.unshared.stamp.at, d.kept.stamp.at)
     categories.getOrPut(d.category.value) { Category(d.category.value, d.categoryName.value) }
 }
 

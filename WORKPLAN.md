@@ -102,3 +102,11 @@ The account and group signs and their rounded rectangle looked bigger than HopMa
 - [x] 4 dp between the title bar and the pill (owner's choice); account then group, no location sign
 - [x] The place to tap stays larger than the drawing: 34 x 42 dp for each sign
 - [x] Test on the measured sizes; owner device test (ft38)
+
+## 13. Lists to keep and reuse (owner, 2026-12-28)
+A shopping list for one shop is used again and again, without sharing or naming it anew. Version 0.1.0-beta15.
+- [x] "Keep this list" in the menu of a list: it cannot be deleted until this is switched off
+- [ ] It travels with a shared list: kept for everyone in the group, and anyone in it can switch it off (built; to be confirmed by the owner)
+- [x] "Remove all items" in the same menu: the list, its name and its sharing stay; asked first, and can be undone
+- [x] Data, groups and backups of beta14 are read as they are; nothing is uploaded again just because of the update (tests)
+- [x] Words (English, French), guided tour, documents, tests

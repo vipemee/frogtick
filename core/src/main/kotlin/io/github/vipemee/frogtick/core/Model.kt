@@ -54,6 +54,8 @@ data class Doc(
     /** Set by whoever stops sharing: receivers keep their copy, now private. */
     val unshared: Reg<Boolean>,
     val entries: Map<String, Entry> = emptyMap(),
+    /** Used again and again: not to be deleted until this is switched off. Never set before 0.1.0-beta15. */
+    val kept: Reg<Boolean> = Reg(false, NEVER),
 ) {
     fun merge(o: Doc): Doc {
         require(o.id == id) { "different documents" }
@@ -66,14 +68,15 @@ data class Doc(
             deleted = deleted.merge(o.deleted),
             unshared = unshared.merge(o.unshared),
             entries = all,
+            kept = kept.merge(o.kept),
         )
     }
 
     /** The time of its last change of content. */
     fun newest(): Stamp = (listOf(name, category, categoryName) + entries.values.flatMap { it.regs() }).maxOf { it.stamp }
 
-    /** Whether [o] says nothing that this one does not know, deletion and sharing aside. */
-    fun covers(o: Doc): Boolean = merge(o.copy(id = id, deleted = deleted, unshared = unshared)) == this
+    /** Whether [o] says nothing that this one does not know, deletion, keeping and sharing aside. */
+    fun covers(o: Doc): Boolean = merge(o.copy(id = id, deleted = deleted, unshared = unshared, kept = kept)) == this
 
     fun active(): List<Entry> = entries.values.filter { !it.removed.value }
 

@@ -43,3 +43,6 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft36** (beta12) Share a recipe's ingredients from LilyPad Notes (0.1.0-beta6) to FrogTick: new list, then the same list again. Check the quantities and that nothing is listed twice. Also share a few lines of text from another app.
 - [ ] **ft37** (beta13) With "oeufs" already on a list, share "- 2 oeuf" to it (or a recipe): one entry, still called "oeufs", with the quantities added.
 - [ ] **ft38** (beta14) Main screen: the account and group signs look the same size as HopMap's, side by side, and sit just under the title bar. Each still opens its message when tapped. Look also signed out (struck, grey).
+- [ ] **ft39** (beta15) In the menu of a list: "Keep this list". It is marked "kept" in Lists, and Delete only shows a message. Untick it: Delete works again.
+- [ ] **ft40** (beta15) "Remove all items" on a list with ticked and unticked items: the list stays, empty; Undo brings all back, ticks included. Type a former item: it is still suggested.
+- [ ] **ft41** (beta15, two phones in one group, both on beta15) Keep a shared list on one: the other shows it as kept and cannot delete it. Remove all items on one: the list is empty on both and still shared. Add items again: both see them.

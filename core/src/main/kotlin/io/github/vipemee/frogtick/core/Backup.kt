@@ -46,7 +46,7 @@ object Backup {
     private fun text(data: ByteArray) = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(data)).toString()
 
     private fun Doc.times(): List<Long> =
-        (listOf(name, category, categoryName, deleted, unshared) + entries.values.flatMap { it.regs() }).map { it.stamp.at }
+        (listOf(name, category, categoryName, deleted, unshared, kept) + entries.values.flatMap { it.regs() }).map { it.stamp.at }
 
     /** Anyone may have written the file: refuses what could harm the lists already here. */
     private fun checked(book: Book): Book {
