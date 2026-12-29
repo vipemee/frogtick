@@ -115,3 +115,9 @@ Version 0.1.0-beta16. Pond-kit does not change.
 - [x] No quantity on items; asked when making a list or a template. Files stay readable by older versions
 - [x] "Import templates and items" in the main settings only
 - [ ] Owner device test (ft42)
+
+## 15. Items: room for the search results, one button to add (owner, 2026-12-29)
+Version 0.1.0-beta17. Pond-kit does not change.
+- [x] Keyboard open in Items: bottom bar, signs and explanation hidden, the ticked items on one line
+- [x] "Add an item" once, under the search, with category (or a new one) and subcategory; filled in with the text searched
+- [ ] Owner device test (ft43)

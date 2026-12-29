@@ -12,6 +12,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -23,10 +24,12 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import io.github.vipemee.frogtick.core.Category
+import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
@@ -64,19 +67,29 @@ class MainActivity : AppCompatActivity() {
     /** Kept across redraws so that typing is not interrupted; only the results below it change. */
     private lateinit var search: EditText
     private lateinit var results: LinearLayout
+    private lateinit var explain: View
+    private lateinit var addButton: Button
+    private lateinit var nav: BottomNavigationView
+
+    /** While the keyboard is open, the Items tab keeps the search and its results, and hides the rest. */
+    private var keyboard = false
+
+    /** The category of the last item added, proposed for the next one. */
+    private var lastCategory: String? = null
     private val redraw: () -> Unit = { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tab = savedInstanceState?.getInt("tab") ?: TAB_LISTS
         savedInstanceState?.getStringArrayList("selected")?.let { selected.addAll(it) }
-        val nav = BottomNavigationView(this)
+        nav = BottomNavigationView(this)
         nav.menu.add(0, TAB_LISTS, 0, R.string.tab_lists).setIcon(R.drawable.ic_tab_lists)
         nav.menu.add(0, TAB_TEMPLATES, 1, R.string.tab_templates).setIcon(R.drawable.ic_tab_templates)
         nav.menu.add(0, TAB_ITEMS, 2, R.string.tab_items).setIcon(R.drawable.ic_tab_items)
         nav.selectedItemId = tab
         nav.setOnItemSelectedListener {
             tab = it.itemId
+            makeRoom()
             render()
             true
         }
@@ -95,6 +108,18 @@ class MainActivity : AppCompatActivity() {
         search = input(getString(R.string.search_items))
         search.setText(savedInstanceState?.getString("search").orEmpty())
         search.doAfterTextChanged { if (tab == TAB_ITEMS) showItems() }
+        explain = label(getString(R.string.items_explain), muted = true)
+        addButton = button("", outlined = true) { addItem() }
+        // Above the page, which consumes the insets.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
+            val open = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (open != keyboard) {
+                keyboard = open
+                makeRoom()
+                showSelection()
+            }
+            insets
+        }
         if (savedInstanceState == null && !TourActivity.shown(this)) startActivity(Intent(this, TourActivity::class.java))
     }
 
@@ -228,10 +253,26 @@ class MainActivity : AppCompatActivity() {
         showSelection()
     }
 
+    private val searching get() = keyboard && tab == TAB_ITEMS
+
+    private fun makeRoom() {
+        nav.gone(searching)
+        (status.parent as View).gone(searching)
+        explain.gone(searching)
+    }
+
     private fun showSelection() {
         selectionBar.removeAllViews()
         selected.retainAll(state.book.items.keys)
         if (tab != TAB_ITEMS || selected.isEmpty()) return
+        if (searching) {
+            // One line while typing; closing the keyboard shows the choices.
+            selectionBar.addView(button(getString(R.string.ticked_items, selected.size)) {
+                search.clearFocus()
+                ViewCompat.getWindowInsetsController(search)?.hide(WindowInsetsCompat.Type.ime())
+            })
+            return
+        }
         fun picked() = selected.mapNotNull { state.book.items[it] }
         selectionBar.addView(button(getString(R.string.list_from_items, selected.size)) { newDoc(Kind.LIST, picked()) })
         if (state.book.visible(Kind.LIST).isNotEmpty()) {
@@ -269,28 +310,44 @@ class MainActivity : AppCompatActivity() {
         if (kind == Kind.TEMPLATE) trashButton()
     }
 
+    /** Which category: a known one, or a new one to name. [onChange] gets the id, or null for a new one. */
+    private inner class CategoryChoice(start: String?, onChange: (String?) -> Unit) {
+        private val categories = state.book.categories.values.toList()
+        private val typed = input(getString(R.string.new_category))
+        private val spinner = Spinner(this@MainActivity)
+        val views = listOf(label(getString(R.string.category), muted = true), spinner, typed)
+        private val known get() = categories.getOrNull(spinner.selectedItemPosition)?.id
+
+        init {
+            spinner.adapter = ArrayAdapter(
+                this@MainActivity, android.R.layout.simple_spinner_dropdown_item,
+                categories.map { categoryName(it) } + getString(R.string.new_category),
+            )
+            spinner.setSelection(categories.indexOfFirst { it.id == start }.coerceAtLeast(0))
+            fun changed() {
+                typed.gone(known != null)
+                onChange(known)
+            }
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = changed()
+                override fun onNothingSelected(p: AdapterView<*>?) {}
+            }
+            changed()
+        }
+
+        /** Creates the new one; without a name it is "other". */
+        fun chosen(): String = known ?: typed.text.toString().takeIf { it.isNotBlank() }?.let { state.book.addCategory(it).id } ?: "other"
+    }
+
     /** With [picked], the new list or template holds those items; else it may start from a template. */
     private fun newDoc(kind: Kind, picked: List<Item>? = null) {
         val book = state.book
         val name = input(getString(R.string.name))
-        val categories = book.categories.values.toList()
-        val category = Spinner(this)
-        category.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item,
-            categories.map { categoryName(it) } + getString(R.string.new_category),
-        )
-        val newCategory = input(getString(R.string.new_category))
-        // Items may come from several categories: propose the most frequent one.
-        picked?.groupBy { it.category }?.maxByOrNull { it.value.size }?.let { most ->
-            category.setSelection(categories.indexOfFirst { it.id == most.key }.coerceAtLeast(0))
-        }
         val from = Spinner(this)
 
         // Templates of the chosen category only, the user's first; a template is optional.
         var choices: List<Pair<String, () -> List<Draft>>> = emptyList()
-        fun fillTemplates() {
-            val id = categories.getOrNull(category.selectedItemPosition)?.id
-            newCategory.gone(id != null)
+        fun fillTemplates(id: String?) {
             val empty: Pair<String, () -> List<Draft>> = getString(R.string.empty_list) to { emptyList() }
             val mine = book.visible(Kind.TEMPLATE).filter { it.category.value == id }.map { t ->
                 t.name.value to { t.active().sortedBy { it.order }.map { Draft(it.name.value, it.quantity.value, it.section.value) } }
@@ -298,26 +355,21 @@ class MainActivity : AppCompatActivity() {
             choices = listOf(empty) + mine
             from.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, choices.map { it.first })
         }
-        category.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = fillTemplates()
-            override fun onNothingSelected(p: AdapterView<*>?) {}
-        }
-        fillTemplates()
+        // Items may come from several categories: propose the most frequent one.
+        val category = CategoryChoice(picked?.groupBy { it.category }?.maxByOrNull { it.value.size }?.key, ::fillTemplates)
 
-        val views = mutableListOf(name, label(getString(R.string.category), muted = true), category, newCategory)
+        val views = (listOf<View>(name) + category.views).toMutableList()
         if (kind == Kind.LIST && picked == null) views += listOf(label(getString(R.string.start_from), muted = true), from)
         MaterialAlertDialogBuilder(this)
             .setTitle(if (kind == Kind.LIST) R.string.new_list else R.string.new_template)
             .setView(padded(*views.toTypedArray()))
             .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.create) { _, _ ->
-                val chosen = categories.getOrNull(category.selectedItemPosition)?.id
-                val typed = newCategory.text.toString()
                 val title = name.text.toString()
                 val entries = picked?.map { Draft(it.name, section = it.section) }
                     ?: choices.getOrNull(from.selectedItemPosition)?.second?.invoke().takeIf { kind == Kind.LIST }.orEmpty()
                 fun make(entries: List<Draft>) {
-                    val id = chosen ?: typed.takeIf { it.isNotBlank() }?.let { book.addCategory(it).id } ?: "other"
+                    val id = category.chosen()
                     val doc = book.create(kind, title.ifBlank { categoryName(id) }, id)
                     entries.forEach { book.add(doc.id, it.name, it.quantity, it.section) }
                     if (picked != null) selected.clear()
@@ -331,8 +383,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun items() {
-        page.note(getString(R.string.items_explain))
+        page.add(explain)
         page.add(search)
+        page.add(addButton)
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.add(results)
         showItems()
@@ -340,17 +393,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun showItems() {
         val book = state.book
-        val wanted = Names.key(search.text.toString())
+        val typed = search.text.toString().trim()
+        val wanted = Names.key(typed)
+        addButton.text = if (wanted.isEmpty()) getString(R.string.add_item) else getString(R.string.add_named, typed)
         results.removeAllViews()
         fun put(view: View, top: Int = 0) =
             results.addView(view, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(top), 0, dp(8)) })
         val byCategory = book.items.entries.filter { Names.key(it.value.name).contains(wanted) }.groupBy { it.value.category }
         for (category in book.categories.values) {
             val found = byCategory[category.id].orEmpty()
-            if (wanted.isNotEmpty() && found.isEmpty()) continue
+            // One the user made is shown even empty: it was just created.
+            if (found.isEmpty() && (wanted.isNotEmpty() || category.id in Book.BUILT_IN)) continue
             put(label(categoryName(category), muted = true, size = 13f).apply { setTypeface(typeface, Typeface.BOLD) }, top = 8)
             found.sortedBy { Names.key(it.value.name) }.forEach { put(itemRow(it.key, it.value)) }
-            if (wanted.isEmpty()) put(button(getString(R.string.add_to_category, categoryName(category)), outlined = true) { addItem(category) })
         }
         if (wanted.isNotEmpty()) {
             if (byCategory.isEmpty()) put(label(getString(R.string.no_item_found), muted = true))
@@ -459,15 +514,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun addItem(category: Category) {
-        val name = input(getString(R.string.name))
-        val section = sectionInput(category.id)
+    /** Named after what is being searched, if anything. */
+    private fun addItem() {
+        val name = input(getString(R.string.name), search.text.toString().trim()).apply { setSelection(length()) }
+        val section = sectionInput("")
+        val category = CategoryChoice(lastCategory) { section.proposeSections(it.orEmpty()) }
         MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.add_to_category, categoryName(category)))
-            .setView(padded(name, section))
+            .setTitle(R.string.new_item)
+            .setView(padded(name, *category.views.toTypedArray(), section))
             .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.add) { _, _ ->
-                state.book.remember(name.text.toString(), category.id, section.text.toString())
+                if (Names.key(name.text.toString()).isEmpty()) return@setPositiveButton
+                val id = category.chosen()
+                lastCategory = id
+                state.book.remember(name.text.toString(), id, section.text.toString())
                 state.save()
             }
             .show()
