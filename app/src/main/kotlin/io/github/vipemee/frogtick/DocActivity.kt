@@ -89,7 +89,7 @@ class DocActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
         field = input
-        // Optional: left empty, a known item brings its usual quantity.
+        // Optional.
         val quantity = input(getString(R.string.quantity_short), type = InputType.TYPE_CLASS_TEXT).apply { imeOptions = EditorInfo.IME_ACTION_DONE }
         quantity.setOnEditorActionListener { _, _, _ ->
             add(input.text.toString())
@@ -97,7 +97,7 @@ class DocActivity : AppCompatActivity() {
             true
         }
         quantityField = quantity
-        // Both optional: left empty, a known item brings its usual subcategory and quantity.
+        // Optional: left empty, a known item brings its usual subcategory.
         sectionButton = iconButton(R.drawable.ic_subcategory, getString(R.string.choose_section)) { pickSection() }
         val entryRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         entryRow.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
@@ -135,10 +135,7 @@ class DocActivity : AppCompatActivity() {
     private fun add(name: String) {
         val d = doc ?: return
         if (name.isBlank()) return
-        val known = state.book.suggestions(d.category.value, name, Setting.SUGGESTIONS.get(this).coerceAtLeast(1))
-            .firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
-        val typed = quantityField?.text?.toString().orEmpty().trim()
-        state.book.add(d.id, name, typed.ifEmpty { known?.quantity.orEmpty() }, section)
+        state.book.add(d.id, name, quantityField?.text?.toString().orEmpty(), section)
         field?.setText("")
         quantityField?.setText("")
         showSection("")

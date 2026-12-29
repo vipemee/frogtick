@@ -250,15 +250,20 @@ class MainActivity : AppCompatActivity() {
         val docs = book.visible(kind).sortedByDescending { it.name.stamp.at }
         for (d in docs) {
             val shared = state.groupName(book.groupOf[d.id])
-            val count = if (kind == Kind.LIST) getString(R.string.ticked_count, d.picked().size, d.active().size)
-            else getString(R.string.entry_count, d.active().size)
             val who = when {
-                shared != null -> getString(R.string.shared_with, shared)
+                shared != null -> null // the mark says it
                 state.isCopy(d.id) -> getString(R.string.shared_copy)
                 state.isPaused(d.id) -> getString(R.string.shared_paused)
                 else -> getString(R.string.private_list)
             }
-            page.add(card(d.name.value, "${categoryName(d.category.value)} · $who · $count", onClick = { DocActivity.open(this, d.id) }))
+            val count = if (kind == Kind.TEMPLATE) getString(R.string.entry_count, d.active().size) else null
+            val detail = listOfNotNull(categoryName(d.category.value), who, count).joinToString(" · ")
+            val end = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                if (shared != null) addView(sharedMark(shared), LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(10) })
+                if (kind == Kind.LIST) addView(leftBadge(d.toPick().size), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
+            }
+            page.add(card(d.name.value, detail, end = end) { DocActivity.open(this, d.id) })
         }
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
         if (kind == Kind.TEMPLATE) trashButton()
@@ -309,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                 val chosen = categories.getOrNull(category.selectedItemPosition)?.id
                 val typed = newCategory.text.toString()
                 val title = name.text.toString()
-                val entries = picked?.map { Draft(it.name, it.quantity, it.section) }
+                val entries = picked?.map { Draft(it.name, section = it.section) }
                     ?: choices.getOrNull(from.selectedItemPosition)?.second?.invoke().takeIf { kind == Kind.LIST }.orEmpty()
                 fun make(entries: List<Draft>) {
                     val id = chosen ?: typed.takeIf { it.isNotBlank() }?.let { book.addCategory(it).id } ?: "other"
@@ -319,8 +324,8 @@ class MainActivity : AppCompatActivity() {
                     state.save()
                     DocActivity.open(this, doc.id)
                 }
-                // A list first offers its quantities; nothing is created if that step is cancelled.
-                if (kind == Kind.LIST) askQuantities(entries, onDone = ::make) else make(entries)
+                // Its quantities are offered first; nothing is created if that step is cancelled.
+                askQuantities(entries, onDone = ::make)
             }
             .show()
     }
@@ -368,7 +373,6 @@ class MainActivity : AppCompatActivity() {
     private fun editItem(item: Item) {
         val book = state.book
         val name = input(getString(R.string.name), item.name)
-        val quantity = input(getString(R.string.quantity), item.quantity)
         val section = sectionInput(item.category, item.section)
         val current = book.categoriesOf(item.name)
         val boxes = book.categories.values.map { category ->
@@ -377,7 +381,7 @@ class MainActivity : AppCompatActivity() {
                 isChecked = category.id in current
             }
         }
-        val fields = padded(name, quantity, section, label(getString(R.string.categories), muted = true), *boxes.map { it.second }.toTypedArray())
+        val fields = padded(name, section, label(getString(R.string.categories), muted = true), *boxes.map { it.second }.toTypedArray())
         MaterialAlertDialogBuilder(this)
             .setView(ScrollView(this).apply { addView(fields) })
             .setNegativeButton(PondR.string.pond_cancel, null)
@@ -385,7 +389,7 @@ class MainActivity : AppCompatActivity() {
                 val chosen = boxes.filter { it.second.isChecked }.map { it.first }.toSet()
                 val was = current.map { "$it\n${Names.key(item.name)}" }
                 val wasSelected = was.any { it in selected }
-                val keys = book.editItem(item, name.text.toString(), chosen, quantity.text.toString(), section.text.toString())
+                val keys = book.editItem(item, name.text.toString(), chosen, section.text.toString())
                 if (keys.isEmpty()) {
                     Toast.makeText(this, R.string.item_needs, Toast.LENGTH_LONG).show()
                 } else {
@@ -406,7 +410,7 @@ class MainActivity : AppCompatActivity() {
             val list = book.docs.getValue(id)
             val present = list.active().mapTo(HashSet()) { Names.key(it.name.value) }
             val (there, missing) = picked.distinctBy { Names.key(it.name) }.partition { Names.key(it.name) in present }
-            val drafts = missing.map { Draft(it.name, it.quantity, if (it.category == list.category.value) it.section else "") }
+            val drafts = missing.map { Draft(it.name, section = if (it.category == list.category.value) it.section else "") }
             askQuantities(drafts, R.string.add) { chosen ->
                 chosen.forEach { book.add(id, it.name, it.quantity, it.section) }
                 // Already there: left as it is, only unticked, as when typed again.
@@ -447,8 +451,7 @@ class MainActivity : AppCompatActivity() {
                 page.showUndo()
             }
         }
-        val detail = listOf(item.quantity, item.section).filter { it.isNotEmpty() }.joinToString(" · ")
-        return card(item.name, detail, box, delete) { box.performClick() }.apply {
+        return card(item.name, item.section, box, delete) { box.performClick() }.apply {
             setOnLongClickListener {
                 editItem(item)
                 true
@@ -458,14 +461,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun addItem(category: Category) {
         val name = input(getString(R.string.name))
-        val quantity = input(getString(R.string.quantity))
         val section = sectionInput(category.id)
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.add_to_category, categoryName(category)))
-            .setView(padded(name, quantity, section))
+            .setView(padded(name, section))
             .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.add) { _, _ ->
-                state.book.remember(name.text.toString(), category.id, quantity.text.toString(), section.text.toString())
+                state.book.remember(name.text.toString(), category.id, section.text.toString())
                 state.save()
             }
             .show()

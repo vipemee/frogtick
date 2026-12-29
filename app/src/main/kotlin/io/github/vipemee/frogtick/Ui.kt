@@ -2,6 +2,7 @@ package io.github.vipemee.frogtick
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.text.InputType
 import android.util.TypedValue
@@ -10,6 +11,7 @@ import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -54,8 +56,28 @@ fun Context.iconButton(icon: Int, description: String, onClick: () -> Unit) = Im
     setOnClickListener { onClick() }
 }
 
+/** The sign of what is shared with a group, as on LilyPad Notes' folders; read aloud, it names the group. */
+fun Context.sharedMark(group: String) = ImageView(this).apply {
+    setImageResource(R.drawable.ic_group)
+    setColorFilter(color(PondR.color.hm_primary))
+    contentDescription = getString(R.string.shared_with, group)
+}
+
+/** How many entries are still to tick. */
+fun Context.leftBadge(count: Int) = label(count.toString(), size = 13f).apply {
+    gravity = Gravity.CENTER
+    minWidth = dp(26)
+    setPadding(dp(8), dp(3), dp(8), dp(3))
+    setTextColor(color(PondR.color.hm_on_primary))
+    background = GradientDrawable().apply {
+        setColor(color(PondR.color.hm_primary))
+        cornerRadius = dp(13).toFloat()
+    }
+    contentDescription = resources.getQuantityString(R.plurals.left_count, count, count)
+}
+
 /**
- * Before a list is made from known entries (name to quantity): each quantity can be given or changed,
+ * Before a list or a template is made from known entries: each quantity can be given or changed,
  * none has to be. Nothing is asked when there are no entries.
  */
 fun Context.askQuantities(entries: List<Draft>, confirm: Int = R.string.create, onDone: (List<Draft>) -> Unit) {

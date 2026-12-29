@@ -6,6 +6,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BookTest {
+    @Test fun anItemKeepsNoQuantityButOlderVersionsStillReadTheFile() {
+        val b = Book()
+        val list = b.create(Kind.LIST, "Week", "shopping")
+        b.add(list.id, "Milk", "2")
+        val file = org.json.JSONObject(Codec.book(b))
+        val item = file.getJSONArray("items").getJSONObject(0)
+        assertEquals("", item.getString("quantity")) // they fail without it
+        item.put("quantity", "1 l") // as they wrote it
+        val again = Codec.book(file.toString())
+        assertEquals(b.items.toMap(), again.items.toMap())
+        assertEquals("2", again.docs.getValue(list.id).active().single().quantity.value)
+    }
+
     private var t = 1000L
     private fun book(member: Char = 'a') = Book(member.toString().repeat(32)) { t++ }
     private fun names(l: List<Entry>) = l.map { it.name.value }

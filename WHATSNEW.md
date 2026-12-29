@@ -1,5 +1,12 @@
 # FrogTick - what's new
 
+## 0.1.0-beta16 (2026-12-29)
+- Lists and templates: what is shared with a group has the same group icon as in LilyPad Notes, instead of "shared with…".
+- Lists: a badge shows how many items are left to tick, instead of "x of y ticked".
+- Items have no quantity any more. You give it in a list or a template, also when making a template from ticked items. Usual quantities given to items before are dropped; those in lists and templates stay.
+- "Import templates and items" is now in the main settings, no longer in the advanced ones.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta15 (2026-12-28)
 - "Account and groups" is the same screen as in HopMap and LilyPad Notes: the account first, with sign in and sign out (which moved up from the bottom), then the groups.
 - Tested with unit and Robolectric tests only, never on a phone.

@@ -135,7 +135,7 @@ object Markdown {
                 s.lines.forEach { line ->
                     val known = book.items.values.any { it.category == category && Names.key(it.name) == Names.key(line.name) }
                     if (!known && Names.key(line.name).isNotEmpty()) {
-                        book.remember(line.name, category, line.quantity, line.section)
+                        book.remember(line.name, category, line.section)
                         items++
                     }
                 }

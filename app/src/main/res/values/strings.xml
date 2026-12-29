@@ -23,7 +23,6 @@
     <string name="private_list">private</string>
     <string name="shared_paused">shared, paused (signed out)</string>
     <string name="shared_with">shared with %1$s</string>
-    <string name="ticked_count">%1$d of %2$d ticked</string>
     <string name="entry_count">%1$d items</string>
     <string name="nothing_yet">Nothing here yet.</string>
     <string name="add_item">Add an item…</string>
@@ -120,7 +119,7 @@
     <string name="tour_share_group">With your group</string>
     <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top right is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.</string>
     <string name="tour_share_files">With other apps</string>
-    <string name="tour_share_files_text">“Export templates”, in Settings, writes one Markdown file for each template you choose: a standard text format that notes apps and editors read. The advanced settings import such files.</string>
+    <string name="tour_share_files_text">“Export templates”, in Settings, writes one Markdown file for each template you choose: a standard text format that notes apps and editors read. “Import templates and items”, also in Settings, reads such files.</string>
     <string name="tour_share_backup">Everything in one file</string>
     <string name="tour_share_backup_text">“Export everything”, in the advanced settings, writes all your lists, templates and items to one JSON file, to keep a copy or give them to someone who uses FrogTick.</string>
     <string name="tour_ready_title">Ready</string>
@@ -161,7 +160,6 @@
     <string name="export_folder">Choose a folder</string>
     <string name="templates_exported">Templates exported: %1$d.</string>
     <string name="templates_not_exported">Exported: %1$d of %2$d.\nNot exported: %3$s</string>
-    <string name="import_heading">Import from other apps</string>
     <string name="import_text_left">No list found, or too large: %1$s</string>
     <string name="status_account">Murena account connected</string>
     <string name="status_account_off">Not connected to Murena</string>
@@ -199,5 +197,9 @@
     <plurals name="receive_title">
         <item quantity="one">Add %1$d item to…</item>
         <item quantity="other">Add %1$d items to…</item>
+    </plurals>
+    <plurals name="left_count">
+        <item quantity="one">%1$d item left</item>
+        <item quantity="other">%1$d items left</item>
     </plurals>
 </resources>

@@ -5,7 +5,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 **Early beta: not yet proven on real phones or a real Murena server. Do not rely on it alone for anything important.**
 
 ## Features
-- Lists and templates; travel, shopping and sport templates provided, editable and restorable; a template is never required. Quantities are optional.
+- Lists and templates; travel, shopping and sport templates provided, editable and restorable; a template is never required. Quantities are optional, and belong to a list or a template, not to an item.
 - Sections (aisles, "just before leaving"…) and a choice of sort order.
 - Transfer an item to another list, for what was not found in this shop.
 - Removals can be undone; deleted templates and items wait in a trash.

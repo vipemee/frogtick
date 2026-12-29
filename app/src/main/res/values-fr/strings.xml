@@ -23,7 +23,6 @@
     <string name="private_list">privée</string>
     <string name="shared_paused">partagée, en pause (déconnecté)</string>
     <string name="shared_with">partagée avec %1$s</string>
-    <string name="ticked_count">%1$d sur %2$d cochés</string>
     <string name="entry_count">%1$d articles</string>
     <string name="nothing_yet">Rien pour l’instant.</string>
     <string name="add_item">Ajouter un article…</string>
@@ -120,7 +119,7 @@
     <string name="tour_share_group">Avec votre groupe</string>
     <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut à droite sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.</string>
     <string name="tour_share_files">Avec d’autres applications</string>
-    <string name="tour_share_files_text">« Exporter les modèles », dans les Réglages, écrit un fichier Markdown pour chaque modèle choisi : un format texte standard, lu par les applications de notes et les éditeurs. Les réglages avancés importent de tels fichiers.</string>
+    <string name="tour_share_files_text">« Exporter les modèles », dans les Réglages, écrit un fichier Markdown pour chaque modèle choisi : un format texte standard, lu par les applications de notes et les éditeurs. « Importer modèles et articles », aussi dans les Réglages, lit de tels fichiers.</string>
     <string name="tour_share_backup">Tout dans un fichier</string>
     <string name="tour_share_backup_text">« Tout exporter », dans les réglages avancés, écrit toutes vos listes, modèles et articles dans un seul fichier JSON, pour garder une copie ou les donner à quelqu’un qui utilise FrogTick.</string>
     <string name="tour_ready_title">C’est prêt</string>
@@ -161,7 +160,6 @@
     <string name="export_folder">Choisir un dossier</string>
     <string name="templates_exported">Modèles exportés : %1$d.</string>
     <string name="templates_not_exported">Exportés : %1$d sur %2$d.\nNon exportés : %3$s</string>
-    <string name="import_heading">Importer depuis d’autres applications</string>
     <string name="import_text_left">Aucune liste trouvée, ou fichier trop gros : %1$s</string>
     <string name="status_account">Compte Murena connecté</string>
     <string name="status_account_off">Non connecté à Murena</string>
@@ -199,5 +197,9 @@
     <plurals name="receive_title">
         <item quantity="one">Ajouter %1$d élément à…</item>
         <item quantity="other">Ajouter %1$d éléments à…</item>
+    </plurals>
+    <plurals name="left_count">
+        <item quantity="one">%1$d article restant</item>
+        <item quantity="other">%1$d articles restants</item>
     </plurals>
 </resources>

@@ -66,6 +66,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun render() {
         page.clear()
         page.button(getString(R.string.export_templates)) { chooseTemplates() }
+        // Any type: phones often do not know the type of a .md file.
+        page.button(getString(R.string.import_text), outlined = true) { openText.launch(arrayOf("*/*")) }
         page.button(getString(R.string.restore_templates), outlined = true) {
             confirm(getString(R.string.restore_templates_text), getString(R.string.restore_templates)) {
                 state.book.restoreProvided(language)
@@ -86,9 +88,6 @@ class SettingsActivity : AppCompatActivity() {
         page.button(getString(R.string.export)) { createFile.launch("frogtick.json") }
         // Any type: that of a .json file is not known everywhere, and older exports have none.
         page.button(getString(R.string.import_file), outlined = true) { openFile.launch(arrayOf("*/*")) }
-        page.heading(getString(R.string.import_heading))
-        // Any type: phones often do not know the type of a .md file.
-        page.button(getString(R.string.import_text), outlined = true) { openText.launch(arrayOf("*/*")) }
         page.heading(getString(R.string.journal))
         page.note(getString(R.string.journal_explain))
         page.button(getString(R.string.journal_save)) { createLog.launch(AppLog.fileName()) }

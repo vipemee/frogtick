@@ -192,12 +192,15 @@ class ScreensTest : PhoneTest() {
         assertEquals(2, reread.active().size)
     }
 
-    @Test fun listOfListsShowsTheCount() {
+    @Test fun listOfListsShowsWhatIsLeft() {
         val list = app.state.book.create(Kind.LIST, "Trip", "travel")
-        app.state.book.add(list.id, "Socks")
+        listOf("Socks", "Hat", "Bag").forEach { app.state.book.add(list.id, it) }
+        app.state.book.setChecked(list.id, app.state.book.docs.getValue(list.id).active().first().id, true)
         app.state.save()
-        val shown = texts(open<MainActivity>().window.decorView)
-        assertTrue(shown.toString(), shown.any { it.endsWith("private · 0 of 1 ticked") })
+        val root = open<MainActivity>().window.decorView
+        assertTrue(texts(root).toString(), "Travel · private" in texts(root))
+        assertEquals("2", all(root, TextView::class.java).single { it.contentDescription == "2 items left" }.text.toString())
+        assertTrue(all(root, android.widget.ImageView::class.java).none { it.contentDescription?.startsWith("shared with") == true })
     }
 
     @Test fun providedTemplatesCanBeEditedLikeAnyOther() {
@@ -212,9 +215,9 @@ class ScreensTest : PhoneTest() {
     }
 
     @Test fun tickedItemsMakeAList() {
-        app.state.book.remember("Socks", "travel", "3")
-        app.state.book.remember("Hat", "travel", "")
-        app.state.book.remember("Milk", "shopping", "")
+        app.state.book.remember("Socks", "travel")
+        app.state.book.remember("Hat", "travel")
+        app.state.book.remember("Milk", "shopping")
         val screen = open<MainActivity>()
         val root = screen.window.decorView
         all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 103
@@ -224,7 +227,7 @@ class ScreensTest : PhoneTest() {
         all(root, TextView::class.java).single { it.text.toString() == "New list with these items (2)" }.performClick()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         press(dialog)
-        // Second step: quantities, pre-filled and optional.
+        // Second step: quantities, optional.
         val quantities = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         all(quantities.window!!.decorView, android.widget.EditText::class.java)
             .single { it.contentDescription == "Quantity of Hat" }.setText("2")
@@ -232,7 +235,31 @@ class ScreensTest : PhoneTest() {
 
         val list = app.state.book.visible(Kind.LIST).single()
         assertEquals("travel", list.category.value)
-        assertEquals(setOf("Socks" to "3", "Hat" to "2"), list.active().map { it.name.value to it.quantity.value }.toSet())
+        assertEquals(setOf("Socks" to "", "Hat" to "2"), list.active().map { it.name.value to it.quantity.value }.toSet())
+    }
+
+    @Test fun aTemplateFromTickedItemsAsksTheQuantities() {
+        app.state.book.remember("Socks", "travel")
+        val root = itemsTab()
+        all(root, CheckBox::class.java).single { it.contentDescription == "Socks" }.performClick()
+        all(root, TextView::class.java).single { it.text.toString() == "New template with these items (1)" }.performClick()
+        all(latestDialog().window!!.decorView, EditText::class.java).first().setText("Bag")
+        press(latestDialog())
+        all(latestDialog().window!!.decorView, EditText::class.java).single { it.contentDescription == "Quantity of Socks" }.setText("4")
+        press(latestDialog())
+        val template = app.state.book.visible(Kind.TEMPLATE).single { it.name.value == "Bag" }
+        assertEquals(listOf("Socks" to "4"), template.active().map { it.name.value to it.quantity.value })
+    }
+
+    @Test fun anItemHasNoQuantityField() {
+        app.state.book.remember("Sock", "travel")
+        val root = itemsTab()
+        (all(root, TextView::class.java).single { it.text.toString() == "Sock" }.parent.parent as View).performLongClick()
+        idle()
+        assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
+        latestDialog().dismiss()
+        all(root, TextView::class.java).single { it.text.toString() == "Add an item to Travel" }.performClick()
+        assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
     }
 
     @Test fun anItemCanBeAddedWithItsQuantity() {
@@ -263,7 +290,7 @@ class ScreensTest : PhoneTest() {
     }
 
     @Test fun deletingAnItemCanBeUndone() {
-        app.state.book.remember("Socks", "travel", "")
+        app.state.book.remember("Socks", "travel")
         val root = itemsTab()
         all(root, TextView::class.java).single { it.text.toString() == "✕" }.performClick()
         idle()
@@ -313,7 +340,7 @@ class ScreensTest : PhoneTest() {
     }
 
     @Test fun aLongPressEditsAnItem() {
-        app.state.book.remember("Sock", "travel", "")
+        app.state.book.remember("Sock", "travel")
         val root = itemsTab()
         val row = all(root, TextView::class.java).single { it.text.toString() == "Sock" }.parent.parent as View
         row.performLongClick()
@@ -327,8 +354,8 @@ class ScreensTest : PhoneTest() {
     }
 
     @Test fun itemsAreSearchedByName() {
-        app.state.book.remember("Crème solaire", "travel", "")
-        app.state.book.remember("Milk", "shopping", "")
+        app.state.book.remember("Crème solaire", "travel")
+        app.state.book.remember("Milk", "shopping")
         val root = itemsTab()
         all(root, android.widget.EditText::class.java).single().setText("creme")
         val shown = texts(root)
@@ -339,7 +366,7 @@ class ScreensTest : PhoneTest() {
     @Test fun tickedItemsJoinAListWithoutDuplicates() {
         val list = app.state.book.create(Kind.LIST, "Week", "shopping")
         app.state.book.add(list.id, "Milk", "1 l")
-        app.state.book.remember("Bread", "shopping", "")
+        app.state.book.remember("Bread", "shopping")
         val root = itemsTab()
         all(root, CheckBox::class.java).forEach { it.performClick() }
         all(root, TextView::class.java).single { it.text.toString() == "Add to a list (2)" }.performClick()
@@ -534,7 +561,9 @@ class ScreensTest : PhoneTest() {
         app.state.book.share(app.state.book.create(Kind.LIST, "Week", "shopping").id, id)
         app.state.save()
         fun shown() = texts(open<MainActivity>().window.decorView)
-        assertTrue(shown().any { "shared with Family" in it })
+        assertTrue("the mark says it, not the text", shown().none { "shared" in it })
+        val marks = all(open<MainActivity>().window.decorView, android.widget.ImageView::class.java).map { it.contentDescription }
+        assertEquals(1, marks.count { it == "shared with Family" })
         app.state.signOut()
         assertTrue(shown().toString(), shown().any { "shared, paused (signed out)" in it })
     }

@@ -100,8 +100,9 @@ data class Doc(
     fun picked(): List<Entry> = active().filter { it.checked.value }.sortedByDescending { it.checked.stamp }
 }
 
+/** Something of the library. It has no quantity: that belongs to a list or a template. */
 data class Item(
-    val name: String, val category: String, val quantity: String = "", val uses: Int = 1, val section: String = "",
+    val name: String, val category: String, val uses: Int = 1, val section: String = "",
     /** Of its last change, in the library or the trash. Zero when it dates from before 0.1.0-beta10. */
     val stamp: Stamp = NEVER,
 )

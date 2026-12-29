@@ -45,14 +45,17 @@ object Codec {
         )
     }
 
+    /** Items had a quantity up to 0.1.0-beta15, whose readers still require one. What they wrote there is ignored. */
+    const val NO_QUANTITY = ""
+
     private fun items(items: Collection<Item>) = JSONArray().also { a ->
         items.forEach {
-            a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity).put("uses", it.uses).put("section", it.section))
+            a.put(JSONObject().put("name", it.name).put("category", it.category).put("quantity", NO_QUANTITY).put("uses", it.uses).put("section", it.section))
         }
     }
 
     private fun read(a: JSONArray, into: MutableMap<String, Item>) = a.objects().forEach {
-        val item = Item(it.getString("name"), it.getString("category"), it.getString("quantity"), it.getInt("uses"), it.optString("section"))
+        val item = Item(it.getString("name"), it.getString("category"), it.getInt("uses"), it.optString("section"))
         into[item.category + "\n" + Names.key(item.name)] = item
     }
 
