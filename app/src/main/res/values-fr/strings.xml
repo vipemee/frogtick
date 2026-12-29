@@ -112,7 +112,7 @@
     <string name="tour_who_group">Que voient les membres de mon groupe ?</string>
     <string name="tour_who_group_text">Seulement ce que vous partagez avec ce groupe, jamais votre sauvegarde. Ils peuvent en garder une copie, même après leur départ.</string>
     <string name="tour_who_account">L’application peut-elle voir mes autres fichiers Murena ?</string>
-    <string name="tour_who_account_text">Le mot de passe d’application qu’elle reçoit peut techniquement ouvrir tout votre compte : Nextcloud ne sait pas le limiter à un dossier. FrogTick n’utilise que son dossier FrogTick et les dossiers de groupe partagés avec elle. Vous pouvez révoquer ce mot de passe dans les réglages de sécurité Murena.</string>
+    <string name="tour_who_account_text">Le mot de passe d’application qu’elle reçoit peut techniquement ouvrir tout votre compte : Nextcloud ne sait pas le limiter à un dossier. FrogTick n’utilise que son dossier FrogTick et les dossiers de groupe partagés avec elle. Vous pouvez révoquer ce mot de passe dans les réglages de sécurité Murena.\n\nCela ne concerne que votre téléphone et votre compte : les membres d’un groupe ne reçoivent jamais cet accès. Ils n’ont accès qu’au dossier partagé avec ce groupe.</string>
     <string name="tour_who_authors">Que reçoivent les auteurs de FrogTick ?</string>
     <string name="tour_who_authors_text">Rien. Il n’y a pas de serveur FrogTick. Le programme est à code ouvert, chacun peut vérifier.</string>
     <string name="tour_share_title">Partager et échanger</string>

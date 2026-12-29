@@ -115,3 +115,6 @@ Version 0.1.0-beta16. Pond-kit does not change.
 - [x] No quantity on items; asked when making a list or a template. Files stay readable by older versions
 - [x] "Import templates and items" in the main settings only
 - [ ] Owner device test (ft42)
+
+## Who reaches what (owner, 2026-12-29)
+- [x] Sign-in text (pond-kit 0.5.1), guided tour and README: the members of a group only reach the folder shared with the group (branch `group-access-text`, on top of `list-cards`)

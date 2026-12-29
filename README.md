@@ -25,7 +25,7 @@ Android 8 or later. Download the APK from [Releases](https://github.com/vipemee/
 - The server sees member accounts, who a folder is shared with, addresses, file sizes and times.
 - The backup of each signed-in user, in their own Murena space (`FrogTick/backup`), is stored like any Murena file: **Murena could technically read it**. It holds their lists, templates and items, with a copy of the lists shared with a group. Other people never see it. Nothing is saved before the user has been told.
 - So a list shared with a group can also be in the readable backup of every member who has 0.1.0-beta10 or later.
-- The Murena app password gives technical access to your whole account: Nextcloud cannot limit it to a folder. The app only ever uses its own `FrogTick` folder and the group folders shared with it.
+- The Murena app password gives technical access to your whole account: Nextcloud cannot limit it to a folder. The app only ever uses its own `FrogTick` folder and the group folders shared with it. This concerns your own phone and account: the members of a group never receive that password and can only reach the folder shared with the group.
 - A group member can read and keep everything shared with the group.
 
 Details and limits: [docs/DESIGN.md](docs/DESIGN.md), section 6.

@@ -1,5 +1,8 @@
 # FrogTick - what's new
 
+## Next beta
+- The sign-in text and the guided tour say it plainly: the members of a group only reach the folder shared with that group, never the rest of your Murena account.
+
 ## 0.1.0-beta16 (2026-12-29)
 - Lists and templates: what is shared with a group has the same group icon as in LilyPad Notes, instead of "shared with…".
 - Lists: a badge shows how many items are left to tick, instead of "x of y ticked".
