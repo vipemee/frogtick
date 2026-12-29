@@ -9,22 +9,22 @@ class TrashTest {
 
     @Test fun anItemCanBeRenamedAndPutInSeveralCategories() {
         val b = Book()
-        b.remember("Sock", "travel", "2")
-        b.editItem(b.item("Sock"), "Socks", setOf("travel", "sport"), "3", "Bag")
+        b.remember("Sock", "travel")
+        b.editItem(b.item("Sock"), "Socks", setOf("travel", "sport"), "Bag")
         assertEquals(setOf("travel", "sport"), b.categoriesOf("socks"))
         val sport = b.items.values.single { it.category == "sport" }
         assertEquals("Clothes", sport.section)
         assertEquals("Bag", b.items.values.single { it.category == "travel" }.section)
-        b.editItem(sport, "Socks", setOf("sport"), "1", "Kit")
+        b.editItem(sport, "Socks", setOf("sport"), "Kit")
         assertEquals(setOf("sport"), b.categoriesOf("Socks"))
         assertTrue(b.itemTrash.isEmpty())
     }
 
     @Test fun renamingToAnExistingItemMergesThem() {
         val b = Book()
-        b.remember("Milk", "shopping", "1 l")
-        b.remember("Mlk", "shopping", "")
-        b.editItem(b.item("Mlk"), "milk", setOf("shopping"), "2 l", "")
+        b.remember("Milk", "shopping")
+        b.remember("Mlk", "shopping")
+        b.editItem(b.item("Mlk"), "milk", setOf("shopping"), "")
         assertEquals(listOf("milk" to 2), b.items.values.map { it.name to it.uses })
     }
 
@@ -70,8 +70,8 @@ class TrashTest {
 
     @Test fun aDeletedItemIsRestoredAsItWas() {
         val b = Book()
-        b.remember("Milk", "shopping", "1 l")
-        b.remember("Milk", "shopping", "")
+        b.remember("Milk", "shopping")
+        b.remember("Milk", "shopping")
         val milk = b.item("Milk")
         val key = b.forget(milk)
         assertTrue(b.items.isEmpty())
@@ -83,12 +83,12 @@ class TrashTest {
 
     @Test fun usingADeletedItemAgainTakesItOutOfTheTrash() {
         val b = Book()
-        b.remember("Milk", "shopping", "1 l")
+        b.remember("Milk", "shopping")
         b.forget(b.item("Milk"))
         val list = b.create(Kind.LIST, "Week", "shopping")
         b.add(list.id, "milk")
         assertTrue(b.itemTrash.isEmpty())
-        assertEquals("1 l", b.items.values.single().quantity)
+        assertEquals("Milk", b.items.values.single().name)
     }
 
     @Test fun syncDoesNotBringADeletedItemBack() {
@@ -96,7 +96,7 @@ class TrashTest {
         val list = other.create(Kind.LIST, "Week", "shopping")
         other.add(list.id, "Milk")
         val me = Book()
-        me.remember("Milk", "shopping", "")
+        me.remember("Milk", "shopping")
         me.forget(me.item("Milk"))
         me.receive(other.docs.getValue(list.id), "g")
         assertTrue(me.items.isEmpty())
@@ -106,7 +106,7 @@ class TrashTest {
         val b = Book()
         val t = b.create(Kind.TEMPLATE, "Camp", "travel")
         b.delete(t.id)
-        b.remember("Milk", "shopping", "")
+        b.remember("Milk", "shopping")
         b.forget(b.item("Milk"))
         val again = Codec.book(Codec.book(b))
         assertEquals(1, again.trashedTemplates().size)

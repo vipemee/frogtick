@@ -117,7 +117,7 @@ class Saved {
         fun items(m: Map<String, Item>) = JSONArray().also { a ->
             m.values.forEach {
                 a.put(
-                    JSONObject().put("name", it.name).put("category", it.category).put("quantity", it.quantity)
+                    JSONObject().put("name", it.name).put("category", it.category).put("quantity", Codec.NO_QUANTITY)
                         .put("uses", it.uses).put("section", it.section).put("time", Codec.time(it.stamp)),
                 )
             }
@@ -165,7 +165,7 @@ class Saved {
             o.list("edits").map { Backup.checked(Codec.doc(it)) }.forEach { s.edits[it.id] = it }
             fun items(name: String, into: MutableMap<String, Item>) = o.list(name).forEach { i ->
                 val item = Item(
-                    i.getString("name"), i.getString("category"), i.getString("quantity"), i.getInt("uses"), i.getString("section"),
+                    i.getString("name"), i.getString("category"), i.getInt("uses"), i.getString("section"),
                     time(i.getJSONArray("time")),
                 )
                 into[item.category + "\n" + Names.key(item.name)] = item

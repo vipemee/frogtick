@@ -107,3 +107,11 @@ The account and group signs and their rounded rectangle looked bigger than HopMa
 Version 0.1.0-beta15, with pond-kit 0.5.0.
 - [ ] The shared screen of pond-kit: account (sign in/out) first, then groups; its name comes from pond-kit (owner test ft39)
 - [x] Tag pond-kit v0.5.0 before the release (after merging)
+
+## 14. Cards of the lists, items without quantity, import in Settings (owner, 2026-12-29)
+Version 0.1.0-beta16. Pond-kit does not change.
+- [x] LilyPad Notes' group sign on what is shared, instead of "shared with"; the group's name is still read aloud
+- [x] A badge with the number of entries left, instead of "x of y ticked"
+- [x] No quantity on items; asked when making a list or a template. Files stay readable by older versions
+- [x] "Import templates and items" in the main settings only
+- [ ] Owner device test (ft42)

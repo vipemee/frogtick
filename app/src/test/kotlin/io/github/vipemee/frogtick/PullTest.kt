@@ -334,7 +334,7 @@ class PullTest {
     }
 
     @Test fun searchingItemsIsNotInterrupted() {
-        app.state.book.remember("Milk", "shopping", "")
+        app.state.book.remember("Milk", "shopping")
         val screen = start<MainActivity>().get()
         val nav = all(screen.root, BottomNavigationView::class.java).single()
         nav.selectedItemId = nav.menu.getItem(2).itemId
@@ -342,7 +342,7 @@ class PullTest {
         val search = all(screen.root, EditText::class.java).single()
         search.requestFocus()
         search.setText("Mi")
-        app.state.book.remember("Mint", "shopping", "")
+        app.state.book.remember("Mint", "shopping")
         app.state.save()
         idle()
         assertTrue(search.isFocused)

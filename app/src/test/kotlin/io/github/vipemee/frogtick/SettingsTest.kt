@@ -80,9 +80,9 @@ class SettingsTest : PhoneTest() {
 
     @Test fun onlyTheTemplatesAreShownAtFirst() {
         val screen = open<SettingsActivity>()
-        val rare = listOf("Export everything (JSON)", "Import everything (JSON)", "Import templates and items (Markdown)", "Journal", "Network timeout (seconds)")
+        val rare = listOf("Export everything (JSON)", "Import everything (JSON)", "Journal", "Network timeout (seconds)")
         fun shown() = texts(screen.window.decorView)
-        assertEquals(listOf("Settings", "Export templates", "Restore templates", "Show advanced settings"), shown())
+        assertEquals(listOf("Settings", "Export templates", "Import templates and items (Markdown)", "Restore templates", "Show advanced settings"), shown())
         screen.tap("Show advanced settings")
         assertTrue(shown().toString(), shown().containsAll(rare + "Export templates"))
         screen.recreate()
@@ -112,7 +112,7 @@ class SettingsTest : PhoneTest() {
         val a = book.create(Kind.TEMPLATE, "Bag/gym", "sport").id
         book.add(a, "Towel", "2")
         book.add(book.create(Kind.TEMPLATE, "travel", "travel").id, "Tent")
-        book.remember("Only an item", "other", "")
+        book.remember("Only an item", "other")
         FakeFolder.names.add("Weekly shopping.md")
         export()
         said("Templates exported: 5.")
@@ -153,7 +153,6 @@ class SettingsTest : PhoneTest() {
             java.io.File(app.filesDir, "$name.md").apply { writeText(text) }
         }
         val screen = open<SettingsActivity>()
-        screen.tap("Show advanced settings")
         screen.tap("Import templates and items (Markdown)")
         val asked = shadowOf(screen).nextStartedActivityForResult
         assertTrue(asked.intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))

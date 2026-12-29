@@ -51,7 +51,7 @@ Category: Travel
 - The `#` heading is the name of the template.
 - A `##` heading under it is a section; lines before the first `##` have none.
 - `Category:` is Shopping, Travel, Sport, Other or your own name (`Catégorie:` and the French names are read too). Without it: Other.
-- A quantity follows ` × ` (space, multiplication sign, space).
+- A quantity follows ` × ` (space, multiplication sign, space). Under `Type: items` it is left out: items have no quantity since 0.1.0-beta16. In the JSON files their `quantity` is still written, empty, for older versions, and ignored when read.
 
 Up to 0.1.0-beta9 one file held all templates, then the items under headings with `Type: items`. Such files can still be imported, items included.
 

@@ -26,7 +26,7 @@ class BackupTest {
         a.add(l.id, "Lampe", "2")
         a.setChecked(l.id, a.add(l.id, "Tente")!!.id, true)
         a.delete(a.create(Kind.TEMPLATE, "Old", "other").id)
-        a.remember("Gone", "shopping", "")
+        a.remember("Gone", "shopping")
         a.forget(a.items.values.first { it.name == "Gone" })
         assertTrue("Lampe" in Backup.export(a))
         val b = book('b')

@@ -170,7 +170,7 @@ class Book(
         val place = section.trim()
             .ifEmpty { items[itemKey(category, clean)]?.section ?: itemTrash[itemKey(category, clean)]?.section ?: "" }
             .ifEmpty { Sections.of(category, clean) }
-        remember(clean, category, quantity, place)
+        remember(clean, category, place)
         if (same != null) {
             // Already there: adding it again means it is wanted again.
             if (same.checked.value) setChecked(docId, same.id, false)
@@ -196,7 +196,7 @@ class Book(
     fun setName(docId: String, entryId: String, name: String) {
         if (name.isBlank()) return
         entry(docId, entryId) { it.copy(name = reg(name.trim())) }
-        remember(name.trim(), docs.getValue(here(docId)).category.value, "")
+        remember(name.trim(), docs.getValue(here(docId)).category.value)
     }
 
     fun setQuantity(docId: String, entryId: String, quantity: String) =
@@ -262,7 +262,7 @@ class Book(
 
     internal fun itemKey(category: String, name: String) = category + "\n" + Names.key(name)
 
-    fun remember(name: String, category: String, quantity: String, section: String = "") {
+    fun remember(name: String, category: String, section: String = "") {
         if (Names.key(name).isEmpty()) return
         val k = itemKey(category, name)
         // Using a deleted item again brings it back.
@@ -270,8 +270,8 @@ class Book(
         itemTrash.remove(k)
         itemsGone.remove(k)
         val place = section.trim().ifEmpty { old?.section.orEmpty() }.ifEmpty { Sections.of(category, name) }
-        items[k] = if (old == null) Item(name.trim(), category, quantity.trim(), section = place, stamp = tick())
-        else old.copy(uses = old.uses + 1, quantity = quantity.trim().ifEmpty { old.quantity }, section = place, stamp = tick())
+        items[k] = if (old == null) Item(name.trim(), category, section = place, stamp = tick())
+        else old.copy(uses = old.uses + 1, section = place, stamp = tick())
     }
 
     /** Moves an item to the trash; returns its key, for [restoreItem]. */
@@ -286,11 +286,11 @@ class Book(
         items.values.filter { Names.key(it.name) == Names.key(name) }.mapTo(LinkedHashSet()) { it.category }
 
     /**
-     * Renames [item] and chooses the categories it is in. [quantity] and [section] are those of the
+     * Renames [item] and chooses the categories it is in. [section] is that of the
      * category it was edited in; its other categories keep theirs, and new ones get the usual
      * subcategory there. Lists and templates already written do not change. Returns the keys.
      */
-    fun editItem(item: Item, name: String, categories: Set<String>, quantity: String, section: String): List<String> {
+    fun editItem(item: Item, name: String, categories: Set<String>, section: String): List<String> {
         val clean = name.trim()
         if (Names.key(clean).isEmpty() || categories.isEmpty()) return emptyList()
         val before = items.values.filter { Names.key(it.name) == Names.key(item.name) }.associateBy { it.category }
@@ -307,7 +307,6 @@ class Book(
             itemsGone.remove(k)
             items[k] = Item(
                 clean, c,
-                quantity = if (edited) quantity.trim() else old?.quantity ?: other?.quantity ?: quantity.trim(),
                 uses = maxOf(1, (old?.uses ?: 0) + (other?.uses ?: 0)),
                 section = if (edited) section.trim() else old?.section ?: other?.section ?: Sections.of(c, clean),
                 stamp = tick(),
@@ -371,7 +370,7 @@ class Book(
         merged.active().forEach {
             val k = itemKey(cat, it.name.value)
             val at = it.name.stamp
-            if (k !in items && k !in itemTrash && (itemsGone[k] ?: NEVER) <= at) items[k] = Item(it.name.value, cat, it.quantity.value, section = it.section.value, stamp = at)
+            if (k !in items && k !in itemTrash && (itemsGone[k] ?: NEVER) <= at) items[k] = Item(it.name.value, cat, section = it.section.value, stamp = at)
         }
         if (merged.unshared.value) makePrivate(merged.id)
         return true

@@ -26,7 +26,7 @@ Lists (shopping, travel, sport, ...) for one person or a group of Murena users. 
 | Object | Fields |
 |---|---|
 | Category | id, name, icon. Built in: Shopping, Travel, Sport, Other (proposed). Users add more. |
-| Item | id, name, category, default quantity. A personal library, never shared with a group as a whole. |
+| Item | id, name, category, usual subcategory. No quantity (owner, 2026-12-29). A personal library, never shared with a group as a whole. |
 | Template | id, name, category, entries (name, quantity), private or group |
 | List | id, name, category, entries (id, name, quantity, checked), private or group |
 
@@ -54,7 +54,9 @@ Items (owner, 2026-12-26): long press to edit (several categories = the same nam
 
 Added on 2026-12-26 (owner): sections inside a list or template with a choice of sort order (per phone); a trash for templates and items, and Undo after every removal (delay in Settings); a guided tour at the first start, as HopMap.
 
-Since beta10 (owner, 2026-12-27): under the bar, two signs as in HopMap, signed in or not, in a group or not; a tap says it in words. The three-dot menu holds the guided tour and About. Settings show the templates; the rest is under "advanced".
+Since beta10 (owner, 2026-12-27): under the bar, two signs as in HopMap, signed in or not, in a group or not; a tap says it in words. The three-dot menu holds the guided tour and About. Settings show the templates, with the import of Markdown lists (since beta16); the rest is under "advanced".
+
+Since beta16 (owner, 2026-12-29): a card shows the group sign of LilyPad Notes when it is shared, and on a list a badge with the number of entries left to tick.
 
 See `../mockups/screens.html`. Bottom bar: **Lists**, **Templates**, **Items** (proposed). Group icon top right, as HopMap.
 

@@ -21,7 +21,7 @@ class MarkdownTest {
         val t = a.create(Kind.TEMPLATE, "Spring", garden.id)
         a.add(t.id, "Seeds", "3 bags")
         a.add(t.id, "Gloves (old)")
-        a.remember("Milk", "shopping", "1 l")
+        a.remember("Milk", "shopping")
 
         val b = Book()
         assertFalse("Milk" in export(a).single())
@@ -68,7 +68,7 @@ class MarkdownTest {
         val b = Book()
         read(b, "# Travel\n\nCategory: Travel\n\n- [ ] Socks × 3\n\n# Bag\n\nCategory: Sport\n\n- [ ] Towel\n\n# Items: Shopping\n\nCategory: Shopping\nType: items\n\n## Dairy\n\n- Milk × 1 l\n")
         assertEquals(setOf("Travel", "Bag"), b.visible(Kind.TEMPLATE).map { it.name.value }.toSet())
-        assertEquals("1 l", b.items.values.single { it.name == "Milk" }.quantity)
+        assertEquals("Dairy", b.items.values.single { it.name == "Milk" }.section)
     }
 
     @Test fun fileNamesAreSafeAndNeverTheSame() {
