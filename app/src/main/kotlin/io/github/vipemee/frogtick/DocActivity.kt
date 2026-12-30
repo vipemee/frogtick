@@ -318,7 +318,19 @@ class DocActivity : AppCompatActivity() {
         menu.add(0, SORT, 0, R.string.sort)
         if (d.kind == Kind.LIST) menu.add(0, TEMPLATE, 1, R.string.save_as_template)
         menu.add(0, SHARE, 2, if (state.book.groupOf.containsKey(d.id)) R.string.stop_sharing else R.string.share_with)
+        if (d.kind == Kind.LIST) {
+            if (!state.isCopy(d.id)) menu.add(0, KEEP, 3, R.string.keep_list).isCheckable = true
+            menu.add(0, REMOVE_ALL, 4, R.string.remove_all)
+        }
         return true
+    }
+
+    /** Each time the menu opens: someone else in the group may have changed the list. */
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val d = doc ?: return super.onPrepareOptionsMenu(menu)
+        menu.findItem(KEEP)?.isChecked = state.book.isKept(d.id)
+        menu.findItem(REMOVE_ALL)?.isEnabled = d.active().isNotEmpty()
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -339,9 +351,30 @@ class DocActivity : AppCompatActivity() {
                 }
             }
             SHARE -> share(d)
+            KEEP -> {
+                book.setKept(d.id, !book.isKept(d.id))
+                state.save()
+                if (book.groupOf.containsKey(d.id)) pond.sync()
+            }
+            REMOVE_ALL -> removeAll(d)
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun removeAll(d: Doc) {
+        val shared = state.book.groupOf.containsKey(d.id)
+        val question = if (shared) R.string.remove_all_shared_text else R.string.remove_all_text
+        confirm(getString(question, d.name.value), getString(R.string.remove_all)) {
+            val back = state.book.removeAll(d.id)
+            state.offerUndo(getString(R.string.removed_all, d.name.value)) {
+                back()
+                if (shared) pond.sync()
+            }
+            state.save()
+            page.showUndo()
+            if (shared) pond.sync()
+        }
     }
 
     private fun share(d: Doc) {
@@ -374,6 +407,8 @@ class DocActivity : AppCompatActivity() {
         private const val TEMPLATE = 2
         private const val SHARE = 3
         private const val SORT = 5
+        private const val KEEP = 6
+        private const val REMOVE_ALL = 7
 
         fun open(context: Context, id: String) =
             context.startActivity(Intent(context, DocActivity::class.java).putExtra(EXTRA_DOC, id))

@@ -13,6 +13,7 @@ A UTF-8 `.json` file: `"format": "FrogTick export"`, `"v": 1`, then `docs` (list
 
 - Each field of a list is `[value, time, phone]`: when it was last changed (milliseconds) and by which phone (a random number, made by FrogTick). This is what lets two copies merge: the latest change wins.
 - Deleted lists and removed entries are in the file, marked as such, so that they do not come back when merging.
+- `kept` is there only for a list that was marked "keep this list" at some time.
 - Nothing about the Murena account, the groups or their keys, nor which lists are shared.
 
 Import adds what is missing and merges what is on both sides. A list shared with a group on this phone is left as it is. The file is checked before anything is changed: format, version, ids, times, and size (32 MB by default, see Settings).

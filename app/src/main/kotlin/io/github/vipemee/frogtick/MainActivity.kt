@@ -314,7 +314,8 @@ class MainActivity : AppCompatActivity() {
                 else -> getString(R.string.private_list)
             }
             val count = if (kind == Kind.TEMPLATE) getString(R.string.entry_count, d.active().size) else null
-            val detail = listOfNotNull(categoryName(d.category.value), who, count).joinToString(" · ")
+            val kept = if (book.isKept(d.id)) getString(R.string.kept) else null
+            val detail = listOfNotNull(categoryName(d.category.value), who, kept, count).joinToString(" · ")
             val end = LinearLayout(this).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 if (shared != null) addView(sharedMark(shared), LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(10) })
@@ -339,6 +340,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun delete(d: Doc) {
+        if (state.book.isKept(d.id)) {
+            Toast.makeText(this, getString(R.string.kept_text, d.name.value), Toast.LENGTH_LONG).show()
+            return
+        }
         val shared = state.book.groupOf.containsKey(d.id)
         fun remove() {
             state.book.delete(d.id)

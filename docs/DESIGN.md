@@ -45,6 +45,12 @@ Rules:
 - Unticking puts an entry back at its former place.
 - "Untick all" makes a list reusable.
 
+### Keeping a list (owner, 2026-12-28)
+- "Keep this list" protects a list from deletion until it is switched off. Lists only: deleted templates wait in the trash.
+- It is a field of the list like its name, so it holds for the whole group, and any member can switch it off. It guards against mistakes, not against a member: versions before 0.1.0-beta15 ignore it, and a deletion made before a phone learns of it still applies.
+- It does not prevent making the list private again, nor deleting the copy of a list shared by another phone of the account.
+- "Remove all items" empties a list, ticked or not. What someone else adds meanwhile stays.
+
 ### Built-in templates (English and French)
 Travel, Weekly shopping, Sport bag. Ordinary templates, created on first start in the phone's language: they can be edited, renamed and deleted, and Settings restores the originals (owner, 2026-12-26). Sharing one shares a copy, so restoring never changes what a group sees.
 

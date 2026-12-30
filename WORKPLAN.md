@@ -132,7 +132,7 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [ ] Owner device tests (ft44, ft45)
 
 ## 17. Joining a group without waiting (owner, 2026-12-30)
-Version 0.1.0-beta19, with pond-kit 0.6.1 (branch `fast-join`, on top of beta18).
+Version 0.1.0-beta19, with pond-kit 0.7.0, which contains 0.6.1 (branch `fast-join`).
 The owner chose to keep the way keys are passed on (by the creator's phone, never through the server) and to make it faster.
 - [x] No more "its creator has to approve you"
 - [x] Both phones look for each other while someone is expected, also with the app closed; the lists are sent at once
@@ -140,19 +140,27 @@ The owner chose to keep the way keys are passed on (by the creator's phone, neve
 - [ ] Owner device test (ft49)
 
 ## 18. Items: add from the search field (owner, 2026-12-30)
-Branch `search-adds`, on top of beta18. Section 17 is on branch `tidy-group-folders`. The version number is chosen at the release.
+Version 0.1.0-beta19 (branch `search-adds`).
 - [x] "+" beside the search and the Done key add what is typed; no separate button, no second name field
-- [ ] Owner device test (ft46)
+- [ ] Owner device test (ft50)
 
 ## 19. Lists and templates: rename and delete by a long press (owner, 2026-12-30)
-Branch `long-press`, on top of `search-adds`. The version number is chosen at the release.
+Version 0.1.0-beta19 (branch `long-press`).
 - [x] A long press on a list or a template: rename, delete, as for the notes of LilyPad Notes; same questions and Undo as before
 - [x] Both removed from the menu of an open list or template; guided tour updated in both languages; tests
 - [ ] Owner device test (ft47)
 
-## 17. Group folders out of the top of the files (owner, 2026-12-30)
-Branch `tidy-group-folders`, with pond-kit 0.7.0 (on top of 0.6.0). Not published; the version number is chosen at the release.
+## 20. Group folders out of the top of the files (owner, 2026-12-30)
+Version 0.1.0-beta19, with pond-kit 0.7.0 (branch `tidy-group-folders`).
 - [x] A member's group folder is moved into the app's folder, groups already joined included; found again when it was moved
 - [x] Leaving a group gives the share back; the files of the group are never deleted by it
 - [ ] Tag pond-kit v0.7.0 before the release (after merging)
 - [ ] Owner device test
+
+## 21. Lists to keep and reuse (owner, 2026-12-28)
+A shopping list for one shop is used again and again, without sharing or naming it anew. Version 0.1.0-beta19 (branch `keep-lists`).
+- [x] "Keep this list" in the menu of a list: it cannot be deleted until this is switched off
+- [ ] It travels with a shared list: kept for everyone in the group, and anyone in it can switch it off (built; to be confirmed by the owner)
+- [x] "Remove all items" in the same menu: the list, its name and its sharing stay; asked first, and can be undone
+- [x] Data, groups and backups of beta14 are read as they are; nothing is uploaded again just because of the update (tests)
+- [x] Words (English, French), guided tour, documents, tests

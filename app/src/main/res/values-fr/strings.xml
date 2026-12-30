@@ -28,6 +28,13 @@
     <string name="add_item">Ajouter un article…</string>
     <string name="picked">Pris</string>
     <string name="untick_all">Tout décocher</string>
+    <string name="keep_list">Garder cette liste</string>
+    <string name="kept">gardée</string>
+    <string name="kept_text">« %1$s » est gardée. Pour la supprimer, décochez d’abord « Garder cette liste » dans le menu.</string>
+    <string name="remove_all">Retirer tous les articles</string>
+    <string name="remove_all_text">Retirer tous les articles de « %1$s » ? La liste elle-même reste.</string>
+    <string name="remove_all_shared_text">Retirer tous les articles de « %1$s » pour tout le groupe ? La liste elle-même reste.</string>
+    <string name="removed_all">« %1$s » vidée</string>
     <string name="quantity">Quantité</string>
     <string name="rename">Renommer</string>
     <string name="save_as_template">Enregistrer comme modèle</string>
@@ -189,7 +196,7 @@
     <string name="tour_press">Un appui long</string>
     <string name="tour_press_text">Sur une liste ou un modèle : pour renommer ou supprimer.</string>
     <string name="tour_shops">Des listes par magasin</string>
-    <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ».</string>
+    <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ». Dans le menu d’une liste, « Garder cette liste » empêche de la supprimer, et « Retirer tous les articles » la vide pour la prochaine fois.</string>
     <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">Pour sauvegarder vos listes et les partager avec un groupe. FrogTick fonctionne aussi sans compte.\n\nUne fois connecté, les listes, modèles et articles de ce téléphone sont sauvegardés dans votre espace Murena, avec une copie des listes partagées avec un groupe. Ils y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>

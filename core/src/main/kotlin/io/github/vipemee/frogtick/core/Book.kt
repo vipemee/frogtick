@@ -85,10 +85,23 @@ class Book(
         update(docId) { it.copy(name = reg(name.trim())) }
     }
 
+    /** Does nothing to a list that is kept. */
     fun delete(docId: String) {
+        if (!isKept(docId)) discard(docId)
+    }
+
+    private fun discard(docId: String) {
         val id = here(docId)
         docs[id]?.let { docs[id] = it.copy(deleted = reg(true)) }
     }
+
+    /** Protects a list from deletion, or no longer. In a group this holds for everyone, and anyone can change it. */
+    fun setKept(docId: String, kept: Boolean) {
+        if (here(docId) in copyOf) return // a copy only concerns this phone, and can always go
+        update(docId) { it.copy(kept = reg(kept)) }
+    }
+
+    fun isKept(docId: String): Boolean = here(docId).let { it !in copyOf && docs[it]?.kept?.value == true }
 
     fun restore(docId: String) {
         purged.remove(docId)
@@ -241,6 +254,13 @@ class Book(
         }
     }
 
+    /** Empties a list, ticked or not; the list itself stays. Returns what undoes it. */
+    fun removeAll(docId: String): () -> Unit {
+        val ids = docs.getValue(here(docId)).active().map { it.id }
+        ids.forEach { remove(docId, it) }
+        return { ids.forEach { restoreEntry(docId, it) } }
+    }
+
     fun restoreEntry(docId: String, entryId: String) = entry(docId, entryId) { it.copy(removed = reg(false)) }
 
     fun untickAll(docId: String) =
@@ -348,7 +368,7 @@ class Book(
         if (local != null && groupOf[remote.id] != groupId && !sharedAgain) return false
         if (local == null && (remote.unshared.value || remote.deleted.value)) return false
         val merged = local?.merge(remote) ?: remote
-        val stamps = listOf(merged.name.stamp, merged.category.stamp) +
+        val stamps = listOf(merged.name.stamp, merged.category.stamp, merged.kept.stamp) +
             merged.entries.values.flatMap { listOf(it.name.stamp, it.quantity.stamp, it.checked.stamp, it.removed.stamp, it.section.stamp) }
         clock = maxOf(clock, stamps.maxOf { it.at })
         if (merged == local) return false
@@ -388,7 +408,7 @@ class Book(
             id = newId()
             docs[id] = docs.getValue(docId).copy(id = id)
             sortOf[docId]?.let { sortOf[id] = it }
-            delete(docId)
+            discard(docId)
             purged.add(docId) // replaced by the copy, not something the user threw away
         }
         update(id) { it.copy(unshared = reg(false)) }

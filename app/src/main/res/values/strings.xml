@@ -28,6 +28,13 @@
     <string name="add_item">Add an item…</string>
     <string name="picked">Picked</string>
     <string name="untick_all">Untick all</string>
+    <string name="keep_list">Keep this list</string>
+    <string name="kept">kept</string>
+    <string name="kept_text">“%1$s” is kept. To delete it, first untick “Keep this list” in the menu.</string>
+    <string name="remove_all">Remove all items</string>
+    <string name="remove_all_text">Remove all items from “%1$s”? The list itself stays.</string>
+    <string name="remove_all_shared_text">Remove all items from “%1$s” for everyone in the group? The list itself stays.</string>
+    <string name="removed_all">“%1$s” emptied</string>
     <string name="quantity">Quantity</string>
     <string name="rename">Rename</string>
     <string name="save_as_template">Save as template</string>
@@ -189,7 +196,7 @@
     <string name="tour_press">A long press</string>
     <string name="tour_press_text">On a list or a template: rename or delete it.</string>
     <string name="tour_shops">One list per shop</string>
-    <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: tap it, then “Transfer to another list”.</string>
+    <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: tap it, then “Transfer to another list”. In the menu of a list, “Keep this list” prevents its deletion, and “Remove all items” empties it for the next time.</string>
     <string name="tour_account_readable">The backup is stored like your ordinary Murena files: Murena could technically read it, shared lists included.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">To save your lists and to share them with a group. FrogTick also works without an account.\n\nOnce you are signed in, the lists, templates and items of this phone are saved in your own Murena space, with a copy of the lists shared with a group. They are stored there like your ordinary Murena files: Murena could technically read them.</string>

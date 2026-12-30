@@ -203,6 +203,44 @@ class ScreensTest : PhoneTest() {
         assertTrue(all(root, android.widget.ImageView::class.java).none { it.contentDescription?.startsWith("shared with") == true })
     }
 
+    @Test fun aKeptListIsEmptiedButNotDeleted() {
+        val book = app.state.book
+        val list = book.create(Kind.LIST, "Shop", "shopping")
+        listOf("Milk", "Bread").forEach { book.add(list.id, it) }
+        app.state.save()
+        val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
+        fun item(title: String): android.view.MenuItem {
+            val menu = android.widget.PopupMenu(screen, screen.window.decorView).menu
+            screen.onCreateOptionsMenu(menu)
+            screen.onPrepareOptionsMenu(menu)
+            return (0 until menu.size()).map { menu.getItem(it) }.single { it.title.toString() == title }
+        }
+        fun choose(title: String) = screen.onOptionsItemSelected(item(title)).also { idle() }
+
+        assertTrue(!item("Keep this list").isChecked)
+        choose("Keep this list")
+        assertTrue(item("Keep this list").isChecked)
+        val lists = open<MainActivity>().window.decorView
+        assertTrue(texts(lists).toString(), texts(lists).any { it.endsWith("private · kept") })
+        longPress(lists, "Shop").pick(1)
+        assertTrue(ShadowToast.getTextOfLatestToast().startsWith("“Shop” is kept."))
+        assertEquals(1, book.visible(Kind.LIST).size)
+
+        choose("Remove all items")
+        press(latestDialog())
+        idle()
+        assertTrue(book.docs.getValue(list.id).active().isEmpty())
+        assertTrue(!item("Remove all items").isEnabled)
+        all(screen.window.decorView, TextView::class.java).single { it.text.toString() == "Undo" }.performClick()
+        idle()
+        assertEquals(2, book.docs.getValue(list.id).active().size)
+
+        choose("Keep this list")
+        press(longPress(open<MainActivity>().window.decorView, "Shop").pick(1))
+        idle()
+        assertTrue(book.visible(Kind.LIST).isEmpty())
+    }
+
     @Test fun providedTemplatesCanBeEditedLikeAnyOther() {
         val travel = app.state.book.visible(Kind.TEMPLATE).first { it.name.value == "Travel" }
         val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", travel.id))

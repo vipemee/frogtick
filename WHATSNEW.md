@@ -1,20 +1,18 @@
 # FrogTick - what's new
 
 ## 0.1.0-beta19 (2026-12-30)
+- Lists you use again and again, such as one for each shop: "Keep this list", in the menu of a list, prevents its deletion until you untick it. The list is marked "kept".
+- "Remove all items", in the same menu, empties a list in one go. Its name and its sharing stay, and Undo brings the items back.
+- In a group, a list is kept for everyone, and any member can untick it. **Members who still have beta18 or older can still delete it**: update all phones.
 - After you accept an invitation, the app no longer says that the group's creator has to approve you: nobody has anything to approve. It says "Joining the group…".
 - The shared content comes sooner. While someone is invited, the creator's phone looks for their answer by itself: every 10 seconds with the app open, every minute or so with it closed, less often as time goes by (Android may delay this on a phone at rest). It then sends the content at once, and the new member's phone looks for it the same way.
 - The creator's phone still has to be on and connected. Both phones need this version.
-
-## Next beta (not published)
 - Lists and templates: a long press on one renames or deletes it, as for the notes in LilyPad Notes. Both are gone from the menu inside a list or a template. The guided tour says so.
 - Items: the search field also adds. Type a name: if it is not found, "+" beside the field (or the keyboard's Done key) adds it. Only the category and the subcategory are asked. The separate "Add an item" button is gone.
-- Tested with unit and Robolectric tests only, never on a phone.
-
-## Next beta (not published)
 - Groups: on the Murena account of someone who was invited, the folder of the group is now in `FrogTick/`, no longer at the top of their files under a name like `1c90173f…`. Folders already there are moved at the next sync. If it is moved by hand, the app finds it again.
 - Leaving a group takes its folder out of your files at once.
 - Two phones on the same Murena account: update both. One left on an earlier version no longer finds the folder and forgets the group.
-- Tested against a server in memory only, never on a real Murena account.
+- Tested with unit and Robolectric tests and a server in memory only, never on a phone nor on a real Murena account.
 
 ## 0.1.0-beta18 (2026-12-30)
 - "Account and groups": under each group, "Shared with this group" names its lists and templates. A tap opens one.

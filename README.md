@@ -10,6 +10,7 @@ Lists for shopping, travel or sport, alone or shared with a group of Murena user
 - Transfer an item to another list, for what was not found in this shop.
 - Removals can be undone; deleted templates and items wait in a trash.
 - Ticked items move down; "Untick all" makes a list reusable; any list can become a template.
+- Lists to use again and again: "Keep this list" prevents deletion, "Remove all items" empties it.
 - Items are remembered per category and suggested while you type; add your own, and tick some to make a list or a template.
 - Groups: invite a Murena account, approve, compare safety numbers, exclude. Each list is private or shared with one group. Pull a screen down to get the latest changes.
 - Works offline. Once signed in, lists, templates and items are saved in your own Murena space and come back on a new phone. Murena could technically read them there, see below.
