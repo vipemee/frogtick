@@ -10,6 +10,12 @@
 - Items: the search field also adds. Type a name: if it is not found, "+" beside the field (or the keyboard's Done key) adds it. Only the category and the subcategory are asked. The separate "Add an item" button is gone.
 - Tested with unit and Robolectric tests only, never on a phone.
 
+## Next beta (not published)
+- Groups: on the Murena account of someone who was invited, the folder of the group is now in `FrogTick/`, no longer at the top of their files under a name like `1c90173f…`. Folders already there are moved at the next sync. If it is moved by hand, the app finds it again.
+- Leaving a group takes its folder out of your files at once.
+- Two phones on the same Murena account: update both. One left on an earlier version no longer finds the folder and forgets the group.
+- Tested against a server in memory only, never on a real Murena account.
+
 ## 0.1.0-beta18 (2026-12-30)
 - "Account and groups": under each group, "Shared with this group" names its lists and templates. A tap opens one.
 - Someone who leaves a group no longer stays among its members. The others first see "has left the group" next to the name; the name goes, and the access with it, once the phone of the group's creator has synced. Every phone of the group needs this version; someone who left with an earlier one is removed by the creator with "Exclude".
