@@ -154,8 +154,8 @@ Version 0.1.0-beta19 (branch `long-press`).
 Version 0.1.0-beta19, with pond-kit 0.7.0 (branch `tidy-group-folders`).
 - [x] A member's group folder is moved into the app's folder, groups already joined included; found again when it was moved
 - [x] Leaving a group gives the share back; the files of the group are never deleted by it
-- [ ] Tag pond-kit v0.7.0 before the release (after merging)
-- [ ] Owner device test
+- [x] Tag pond-kit v0.7.0 before the release
+- [ ] Owner device test (ft52)
 
 ## 21. Lists to keep and reuse (owner, 2026-12-28)
 A shopping list for one shop is used again and again, without sharing or naming it anew. Version 0.1.0-beta19 (branch `keep-lists`).
@@ -169,5 +169,5 @@ A shopping list for one shop is used again and again, without sharing or naming 
 Version 0.1.0-beta19, with pond-kit 0.7.0 (branch `group-colors`).
 - [x] Each group has its own colour on the phone, given automatically and changed under "Account and groups"
 - [x] The group icon on lists and templates has the colour of the group that reaches them; read aloud, it names the group
-- [ ] Tag the pond-kit version that holds it before the release, and set `POND_KIT_REF`
+- [x] pond-kit v0.7.0 tagged, `POND_KIT_REF` set
 - [ ] Owner device test (ft48)
