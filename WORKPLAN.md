@@ -130,3 +130,10 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [x] "Shared with this group": its lists and templates by name, a tap opens one
 - [x] A member who leaves tells the others; the creator's phone takes the access away
 - [ ] Owner device tests (ft44, ft45)
+
+## Colour of each group (owner, 2026-12-30)
+Branch `group-colors`, on top of 0.1.0-beta18, with pond-kit 0.6.1. Not published; the version number is chosen at the release.
+- [x] Each group has its own colour on the phone, given automatically and changed under "Account and groups"
+- [x] The group icon on lists and templates has the colour of the group that reaches them; read aloud, it names the group
+- [ ] Tag the pond-kit version that holds it before the release, and set `POND_KIT_REF`
+- [ ] Owner device test (ft48)

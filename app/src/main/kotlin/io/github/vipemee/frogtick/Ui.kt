@@ -11,7 +11,6 @@ import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -21,10 +20,12 @@ import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Names
 import io.github.vipemee.frogtick.core.Provided
 import io.github.vipemee.frogtick.core.Sections
+import io.github.vipemee.pond.GroupView
 import io.github.vipemee.pond.R as PondR
 import io.github.vipemee.pond.ui.Page
 import io.github.vipemee.pond.ui.color
 import io.github.vipemee.pond.ui.dp
+import io.github.vipemee.pond.ui.groupMark
 import io.github.vipemee.pond.ui.input
 import io.github.vipemee.pond.ui.label
 
@@ -56,12 +57,8 @@ fun Context.iconButton(icon: Int, description: String, onClick: () -> Unit) = Im
     setOnClickListener { onClick() }
 }
 
-/** The sign of what is shared with a group, as on LilyPad Notes' folders; read aloud, it names the group. */
-fun Context.sharedMark(group: String) = ImageView(this).apply {
-    setImageResource(R.drawable.ic_group)
-    setColorFilter(color(PondR.color.hm_primary))
-    contentDescription = getString(R.string.shared_with, group)
-}
+/** The sign of what is shared with a group, in its colour, as on LilyPad Notes' folders; read aloud, it names the group. */
+fun Context.sharedMark(group: GroupView) = groupMark(group.color, getString(R.string.shared_with, group.name))
 
 /** How many entries are still to tick. */
 fun Context.leftBadge(count: Int) = label(count.toString(), size = 13f).apply {

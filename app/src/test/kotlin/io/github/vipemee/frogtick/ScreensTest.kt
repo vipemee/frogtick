@@ -19,6 +19,7 @@ import io.github.vipemee.pond.Cloud
 import io.github.vipemee.pond.Confinement
 import io.github.vipemee.pond.LoginFlow
 import io.github.vipemee.pond.ui.GroupsActivity
+import io.github.vipemee.pond.ui.groupMark
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -637,6 +638,18 @@ class ScreensTest : PhoneTest() {
         assertTrue("the mark says it, not the text", shown().none { "shared" in it })
         val marks = all(open<MainActivity>().window.decorView, android.widget.ImageView::class.java).map { it.contentDescription }
         assertEquals(1, marks.count { it == "shared with Family" })
+
+        // A list of another group: another colour, and the one chosen for the group is followed.
+        val work = app.state.now { create("Work") }
+        app.state.book.share(app.state.book.create(Kind.LIST, "Office", "shopping").id, work)
+        app.state.save()
+        val screen = open<MainActivity>()
+        fun color(group: String) = all(screen.window.decorView, android.widget.ImageView::class.java).single { it.contentDescription == "shared with $group" }.colorFilter
+        assertTrue(color("Family") != color("Work"))
+        app.state.pond.setColor(id, 2)
+        app.state.pond.setColor(work, 3)
+        assertEquals(listOf(2, 3).map { screen.groupMark(it).colorFilter }, listOf(color("Family"), color("Work")))
+        app.state.now { leave(work) }
         app.state.signOut()
         assertTrue(shown().toString(), shown().any { "shared, paused (signed out)" in it })
     }

@@ -49,3 +49,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft44** (beta18) "Account and groups": each group shows "Shared with this group" and its lists and templates; a tap opens one. "Mine only" lists are not there.
 - [ ] **ft45** (beta18, every phone of the group updated) A member leaves the group. Pull "Account and groups" down on the creator's phone: the name is gone. Someone who left before is removed with "Exclude".
 - [ ] **ft46** (beta18) Invite someone: the name shows at once with "Invited, waiting for their answer" until they accept. "Cancel" takes an invitation back.
+- [ ] **ft48** (branch `group-colors`, NOT yet in a published beta) With two groups: a list shared with each has a group icon of a different colour, the one shown for the group under "Account and groups". Tap "Group colour" and choose another: the icons follow. Also look at it in the dark theme.

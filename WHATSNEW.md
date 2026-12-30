@@ -1,5 +1,10 @@
 # FrogTick - what's new
 
+## Next beta (not published)
+- Groups: each group has its own colour, and the group icon on lists and templates now has the colour of the group it is shared with. "Account and groups" shows the colour of each group; tap it to choose another of the eight.
+- The colour is yours: it is kept on this phone, so another member may see another one.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta18 (2026-12-30)
 - "Account and groups": under each group, "Shared with this group" names its lists and templates. A tap opens one.
 - Someone who leaves a group no longer stays among its members. The others first see "has left the group" next to the name; the name goes, and the access with it, once the phone of the group's creator has synced. Every phone of the group needs this version; someone who left with an earlier one is removed by the creator with "Exclude".
