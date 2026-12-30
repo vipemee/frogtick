@@ -114,7 +114,6 @@ fun Context.sectionChoices(category: String): List<String> {
 
 /** A section field that proposes the sections already used in this category, and the usual ones. */
 fun Context.sectionInput(category: String, value: String = ""): AutoCompleteTextView {
-    val choices = sectionChoices(category)
     return AutoCompleteTextView(this).apply {
         hint = getString(R.string.section)
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -122,11 +121,14 @@ fun Context.sectionInput(category: String, value: String = ""): AutoCompleteText
         setText(value)
         threshold = 0
         // The whole list opens on a tap, not only words that start like what is there.
-        setAdapter(ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, choices))
+        proposeSections(category)
         setOnClickListener { showDropDown() }
         setOnFocusChangeListener { _, focused -> if (focused && text.isEmpty() && isAttachedToWindow) showDropDown() }
     }
 }
+
+fun AutoCompleteTextView.proposeSections(category: String) =
+    setAdapter(ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, context.sectionChoices(category)))
 
 fun Context.choose(title: String, choices: List<String>, onChoice: (Int) -> Unit) {
     MaterialAlertDialogBuilder(this).setTitle(title)

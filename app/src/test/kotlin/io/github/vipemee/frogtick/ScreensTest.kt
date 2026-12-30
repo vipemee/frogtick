@@ -221,7 +221,7 @@ class ScreensTest : PhoneTest() {
         val screen = open<MainActivity>()
         val root = screen.window.decorView
         all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 103
-        assertTrue("Add an item to Sport" in texts(root))
+        assertEquals("one way to add, not one for each category", 1, texts(root).count { it.startsWith("Add an item") })
 
         all(root, CheckBox::class.java).filter { it.contentDescription in listOf("Socks", "Hat") }.forEach { it.performClick() }
         all(root, TextView::class.java).single { it.text.toString() == "New list with these items (2)" }.performClick()
@@ -258,7 +258,7 @@ class ScreensTest : PhoneTest() {
         idle()
         assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
         latestDialog().dismiss()
-        all(root, TextView::class.java).single { it.text.toString() == "Add an item to Travel" }.performClick()
+        all(root, TextView::class.java).single { it.text.toString() == "Add an item…" }.performClick()
         assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
     }
 
@@ -351,6 +351,64 @@ class ScreensTest : PhoneTest() {
         all(content, CheckBox::class.java).single { it.text.toString() == "Sport" }.performClick()
         press(dialog)
         assertEquals(setOf("travel", "sport"), app.state.book.categoriesOf("Socks"))
+    }
+
+    @Test fun anItemIsAddedFromTheSearchWithItsCategoryAndSubcategory() {
+        val root = itemsTab()
+        all(root, EditText::class.java).single().setText("Rope")
+        all(root, TextView::class.java).single { it.text.toString() == "Add “Rope”…" }.performClick()
+        val content = latestDialog().window!!.decorView
+        all(content, android.widget.Spinner::class.java).single().setSelection(app.state.book.categories.keys.indexOf("sport"))
+        idle()
+        val section = all(content, android.widget.AutoCompleteTextView::class.java).single()
+        val proposed = (0 until section.adapter.count).map { section.adapter.getItem(it) }
+        assertEquals(app.sectionChoices("sport"), proposed)
+        assertTrue(proposed != app.sectionChoices("shopping"))
+        section.setText("Climbing")
+        press(latestDialog())
+        val item = app.state.book.items.values.single()
+        assertEquals(listOf("Rope", "sport", "Climbing"), listOf(item.name, item.category, item.section))
+        assertTrue("found at once", "Rope" in texts(root))
+    }
+
+    @Test fun anItemCanGoInANewCategory() {
+        val root = itemsTab()
+        all(root, TextView::class.java).single { it.text.toString() == "Add an item…" }.performClick()
+        val content = latestDialog().window!!.decorView
+        all(content, android.widget.Spinner::class.java).single().let { it.setSelection(it.count - 1) }
+        idle()
+        val fields = all(content, EditText::class.java)
+        fields.single { it.hint == "Name" }.setText("Seeds")
+        fields.single { it.hint == "New category…" }.also { assertEquals(View.VISIBLE, it.visibility) }.setText("Garden")
+        press(latestDialog())
+        assertEquals("Garden", app.state.book.categories.getValue(app.state.book.items.values.single().category).name)
+    }
+
+    @Test fun theKeyboardLeavesRoomForWhatIsFound() {
+        app.state.book.remember("Sugar", "shopping")
+        val screen = open<MainActivity>()
+        val root = screen.window.decorView
+        val nav = all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single()
+        fun keyboard(open: Boolean) {
+            val insets = androidx.core.view.WindowInsetsCompat.Builder()
+                .setVisible(androidx.core.view.WindowInsetsCompat.Type.ime(), open).build()
+            androidx.core.view.ViewCompat.dispatchApplyWindowInsets(screen.findViewById(android.R.id.content), insets)
+            idle()
+        }
+        keyboard(true)
+        assertEquals("the other tabs do not change", View.VISIBLE, nav.visibility)
+        keyboard(false)
+        nav.selectedItemId = 103
+        all(root, CheckBox::class.java).single().performClick()
+        assertTrue("New list with these items (1)" in texts(root))
+        keyboard(true)
+        assertEquals(View.GONE, nav.visibility)
+        val shown = texts(root)
+        assertTrue(shown.toString(), "Ticked items (1)…" in shown && "New list with these items (1)" !in shown && "Clear the selection" !in shown)
+        assertTrue("Sugar" in shown)
+        keyboard(false)
+        assertEquals(View.VISIBLE, nav.visibility)
+        assertTrue("New list with these items (1)" in texts(root))
     }
 
     @Test fun itemsAreSearchedByName() {
@@ -451,6 +509,21 @@ class ScreensTest : PhoneTest() {
         // What was read, and who has which phone, is still known.
         assertEquals(1, state.pond.data(id)!!.getJSONObject("seen").length())
         assertEquals(0, state.animalOf(shared, "fedcba9876543210fedcba9876543210"))
+
+        // Its card names what it shares, and nothing else.
+        val screen = open<GroupsActivity>()
+        fun rows() = state.groupRows(screen, group).flatMap { texts(it) }
+        assertEquals(listOf("Shared with this group", "Week", "List"), rows())
+        state.book.create(Kind.LIST, "Mine", "shopping")
+        val camping = state.book.share(state.book.create(Kind.TEMPLATE, "Camping", "travel").id, id)
+        state.book.share(state.book.create(Kind.LIST, "Bakery", "shopping").id, "another group")
+        assertEquals(listOf("Shared with this group", "Week", "List", "Camping", "Template"), rows())
+        state.groupRows(screen, group)[1].performClick()
+        assertEquals(DocActivity::class.java.name, shadowOf(screen).nextStartedActivity.component!!.className)
+        state.book.delete(camping)
+        state.book.delete(shared)
+        assertEquals(listOf("Shared with this group", "No list or template is shared yet."), rows())
+        state.book.restore(shared)
 
         // Written again and read again, nothing is lost. (See above about files and Windows.)
         assertTrue(java.io.File(app.filesDir, "groups.bin").delete())

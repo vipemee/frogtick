@@ -64,7 +64,9 @@
     <string name="imported_counts">Importé : %1$d modèles, %2$d articles.</string>
     <string name="set_import_max">Plus gros fichier Markdown à importer (Ko)</string>
     <string name="add">Ajouter</string>
-    <string name="add_to_category">Ajouter un article à %1$s</string>
+    <string name="new_item">Nouvel article</string>
+    <string name="add_named">Ajouter « %1$s »…</string>
+    <string name="ticked_items">Articles cochés (%1$d)…</string>
     <string name="items_explain">Cochez des articles pour créer ou compléter une liste. Appui long sur un article pour le modifier.</string>
     <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
     <string name="template_from_items">Nouveau modèle avec ces articles (%1$d)</string>

@@ -64,7 +64,9 @@
     <string name="imported_counts">Imported: %1$d templates, %2$d items.</string>
     <string name="set_import_max">Largest Markdown file to import (KB)</string>
     <string name="add">Add</string>
-    <string name="add_to_category">Add an item to %1$s</string>
+    <string name="new_item">New item</string>
+    <string name="add_named">Add “%1$s”…</string>
+    <string name="ticked_items">Ticked items (%1$d)…</string>
     <string name="items_explain">Tick items to make or complete a list. Long press an item to edit it.</string>
     <string name="list_from_items">New list with these items (%1$d)</string>
     <string name="template_from_items">New template with these items (%1$d)</string>

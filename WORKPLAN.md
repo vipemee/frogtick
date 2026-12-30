@@ -116,5 +116,17 @@ Version 0.1.0-beta16. Pond-kit does not change.
 - [x] "Import templates and items" in the main settings only
 - [ ] Owner device test (ft42)
 
+## 15. Items: room for the search results, one button to add (owner, 2026-12-29)
+Version 0.1.0-beta17. Pond-kit does not change.
+- [x] Keyboard open in Items: bottom bar, signs and explanation hidden, the ticked items on one line
+- [x] "Add an item" once, under the search, with category (or a new one) and subcategory; filled in with the text searched
+- [ ] Owner device test (ft43)
+
 ## Who reaches what (owner, 2026-12-29)
 - [x] Sign-in text (pond-kit 0.5.1), guided tour and README: the members of a group only reach the folder shared with the group (branch `group-access-text`, on top of `list-cards`)
+
+## 16. Groups: what is shared, and who left (owner, 2026-12-30)
+Version 0.1.0-beta18, with pond-kit 0.6.0.
+- [x] "Shared with this group": its lists and templates by name, a tap opens one
+- [x] A member who leaves tells the others; the creator's phone takes the access away
+- [ ] Owner device tests (ft44, ft45)
