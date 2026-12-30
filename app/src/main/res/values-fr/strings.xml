@@ -64,8 +64,7 @@
     <string name="imported_counts">Importé : %1$d modèles, %2$d articles.</string>
     <string name="set_import_max">Plus gros fichier Markdown à importer (Ko)</string>
     <string name="add">Ajouter</string>
-    <string name="new_item">Nouvel article</string>
-    <string name="add_named">Ajouter « %1$s »…</string>
+    <string name="add_named">Ajouter « %1$s »</string>
     <string name="ticked_items">Articles cochés (%1$d)…</string>
     <string name="items_explain">Cochez des articles pour créer ou compléter une liste. Appui long sur un article pour le modifier.</string>
     <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
@@ -126,8 +125,8 @@
     <string name="tour_share_backup_text">« Tout exporter », dans les réglages avancés, écrit toutes vos listes, modèles et articles dans un seul fichier JSON, pour garder une copie ou les donner à quelqu’un qui utilise FrogTick.</string>
     <string name="tour_ready_title">C’est prêt</string>
     <string name="tour_ready_text">En bas : Listes, Modèles et Articles. En haut, deux petits signes indiquent si vous êtes connecté et si vous êtes dans un groupe : touchez-les pour en savoir plus. L’icône de groupe en haut à droite ouvre votre compte et vos groupes, la roue ouvre les Réglages. Cette visite se rouvre depuis le menu à trois points.</string>
-    <string name="search_items">Rechercher un article…</string>
-    <string name="no_item_found">Aucun article de ce nom.</string>
+    <string name="search_items">Rechercher ou ajouter un article…</string>
+    <string name="no_item_found">Aucun article de ce nom. Ajoutez-le avec « + ».</string>
     <string name="categories">Catégories</string>
     <string name="item_needs">Un article a besoin d’un nom et d’au moins une catégorie.</string>
     <string name="add_to_list">Ajouter à une liste (%1$d)</string>
@@ -187,6 +186,8 @@
     <string name="backup_other_text">Les listes de ce téléphone étaient sauvegardées dans un autre compte Murena.\n\nSi vous acceptez, vos listes privées, modèles et articles sont aussi sauvegardés dans le compte où vous êtes connecté maintenant, et ceux qu’il contient déjà arrivent sur ce téléphone. Les listes partagées avec un groupe de l’autre compte n’y sont pas mises.\n\nIls sont rangés comme des fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
     <string name="backup_yes">Sauvegarder dans Murena</string>
     <string name="backup_no">Pas maintenant</string>
+    <string name="tour_press">Un appui long</string>
+    <string name="tour_press_text">Sur une liste ou un modèle : pour renommer ou supprimer.</string>
     <string name="tour_shops">Des listes par magasin</string>
     <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ».</string>
     <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises.</string>
