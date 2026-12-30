@@ -223,7 +223,7 @@ class ScreensTest : PhoneTest() {
         assertTrue(item("Keep this list").isChecked)
         val lists = open<MainActivity>().window.decorView
         assertTrue(texts(lists).toString(), texts(lists).any { it.endsWith("private · kept") })
-        longPress(lists, "Shop").pick(1)
+        longPress(lists, "Shop").pick(2)
         assertTrue(ShadowToast.getTextOfLatestToast().startsWith("“Shop” is kept."))
         assertEquals(1, book.visible(Kind.LIST).size)
 
@@ -237,7 +237,7 @@ class ScreensTest : PhoneTest() {
         assertEquals(2, book.docs.getValue(list.id).active().size)
 
         choose("Keep this list")
-        press(longPress(open<MainActivity>().window.decorView, "Shop").pick(1))
+        press(longPress(open<MainActivity>().window.decorView, "Shop").pick(2))
         idle()
         assertTrue(book.visible(Kind.LIST).isEmpty())
     }
@@ -250,7 +250,7 @@ class ScreensTest : PhoneTest() {
         val menu = android.widget.PopupMenu(screen, screen.window.decorView).menu
         screen.onCreateOptionsMenu(menu)
         val entries = (0 until menu.size()).map { menu.getItem(it).title.toString() }
-        assertEquals(listOf("Sort by", "Share with…"), entries) // renaming and deleting: a long press in the list
+        assertEquals(listOf("Sort by"), entries) // sharing, renaming and deleting: a long press in the list
         longPress(templatesTab(), "Travel")
     }
 
@@ -265,7 +265,7 @@ class ScreensTest : PhoneTest() {
         (all(root, TextView::class.java).single { it.text.toString() == name }.parent.parent as View).performLongClick()
         idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertEquals(listOf("Rename", "Delete"), (0 until dialog.listView.count).map { dialog.listView.getItemAtPosition(it).toString() })
+        assertEquals(listOf("Rename", "Share with…", "Delete"), (0 until dialog.listView.count).map { dialog.listView.getItemAtPosition(it).toString() })
         return dialog
     }
 
@@ -273,6 +273,63 @@ class ScreensTest : PhoneTest() {
         listView.performItemClick(null, position, position.toLong())
         idle()
         return ShadowDialog.getLatestDialog() as AlertDialog
+    }
+
+    private fun row(root: View, name: String) = all(root, TextView::class.java).single { it.text.toString() == name }.parent.parent as View
+
+    @Test fun aTapTicksAnEntryAndALongPressEditsIt() {
+        val book = app.state.book
+        val list = book.create(Kind.LIST, "Trip", "travel")
+        book.add(list.id, "Socks")
+        app.state.save()
+        val before = ShadowDialog.getLatestDialog()
+        val root = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id)).window.decorView
+        fun entry() = book.docs.getValue(list.id).active().single()
+        row(root, "Socks").performClick()
+        idle()
+        assertTrue(entry().checked.value)
+        row(root, "Socks").performClick()
+        idle()
+        assertTrue(!entry().checked.value)
+        assertTrue("a tap opens nothing", ShadowDialog.getLatestDialog() === before)
+        all(root, CheckBox::class.java).single().performLongClick() // the box edits as the rest of the row
+        idle()
+        assertTrue(!entry().checked.value)
+        all(latestDialog().window!!.decorView, EditText::class.java)[0].setText("Hat")
+        press(latestDialog())
+        assertEquals("Hat", entry().name.value)
+    }
+
+    @Test fun aTemplateEntryIsEditedByALongPressOnly() {
+        val template = app.state.book.create(Kind.TEMPLATE, "Camp", "travel")
+        app.state.book.add(template.id, "Tent")
+        app.state.save()
+        val root = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", template.id)).window.decorView
+        assertTrue(!row(root, "Tent").hasOnClickListeners())
+        row(root, "Tent").performLongClick()
+        idle()
+        assertEquals("Tent", all(latestDialog().window!!.decorView, EditText::class.java)[0].text.toString())
+    }
+
+    @Test fun sharingFromALongPressAsksForAGroupFirst() {
+        app.state.book.create(Kind.LIST, "Trip", "travel")
+        app.state.save()
+        val question = longPress(open<MainActivity>().window.decorView, "Trip").pick(1)
+        assertTrue("Join or create a group first." in texts(question.window!!.decorView))
+    }
+
+    @Test fun aLongPressStopsSharingAList() {
+        val book = app.state.book
+        val list = book.create(Kind.LIST, "Trip", "travel")
+        book.share(list.id, "g1")
+        app.state.save()
+        row(open<MainActivity>().window.decorView, "Trip").performLongClick()
+        idle()
+        assertEquals("Stop sharing", latestDialog().listView.getItemAtPosition(1).toString())
+        press(latestDialog().pick(1))
+        idle()
+        assertTrue("withdrawn at the next sync", book.docs.getValue(list.id).unshared.value)
+        assertEquals(listOf("Trip"), book.visible(Kind.LIST).map { it.name.value })
     }
 
     @Test fun aLongPressRenamesAList() {
@@ -290,7 +347,7 @@ class ScreensTest : PhoneTest() {
         app.state.book.create(Kind.LIST, "Trip", "travel")
         app.state.save()
         val root = open<MainActivity>().window.decorView
-        val question = longPress(root, "Trip").pick(1)
+        val question = longPress(root, "Trip").pick(2)
         assertTrue("Delete “Trip”?" in texts(question.window!!.decorView))
         assertEquals(1, app.state.book.visible(Kind.LIST).size)
         press(question)
@@ -303,7 +360,7 @@ class ScreensTest : PhoneTest() {
 
     @Test fun aLongPressPutsATemplateInTheTrash() {
         val root = templatesTab()
-        longPress(root, "Travel").pick(1)
+        longPress(root, "Travel").pick(2)
         assertEquals(listOf("Travel"), app.state.book.trashedTemplates().map { it.name.value })
         assertTrue("Travel" !in texts(root) && "Undo" in texts(root))
     }
@@ -425,7 +482,7 @@ class ScreensTest : PhoneTest() {
         val root = tour.window.decorView
         fun tap(label: String) = all(root, TextView::class.java).single { it.text.toString() == label }.performClick()
         assertTrue("Welcome to FrogTick" in texts(root))
-        assertTrue("On a list or a template: rename or delete it." in texts(root))
+        assertTrue("On a list or a template: share, rename or delete it. On an item: edit it. A simple tap ticks or unticks the item." in texts(root))
         listOf("With or without an account", "Who can see what?", "Share and exchange", "Ready").forEach {
             tap("Next")
             assertTrue(it, it in texts(root))
@@ -554,7 +611,7 @@ class ScreensTest : PhoneTest() {
         app.state.save()
         val screen = open<DocActivity>(Intent(app, DocActivity::class.java).putExtra("doc", list.id))
         val row = all(screen.window.decorView, TextView::class.java).single { it.text.toString() == "Milk" }.parent.parent as View
-        row.performClick()
+        row.performLongClick()
         idle()
         all(latestDialog().window!!.decorView, TextView::class.java).single { it.text.toString() == "Transfer to another list…" }.performClick()
         idle()

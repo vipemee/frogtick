@@ -125,7 +125,7 @@
     <string name="tour_who_authors_text">Nothing. There is no FrogTick server. The program is open source, so anyone can check.</string>
     <string name="tour_share_title">Share and exchange</string>
     <string name="tour_share_group">With your group</string>
-    <string name="tour_share_group_text">Open a list, then “Share with…” in its menu. The group icon at the top right is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.</string>
+    <string name="tour_share_group_text">Long press a list, then “Share with…”. The group icon at the top right is where you invite people and compare safety numbers. Pull any screen down to get the latest changes.</string>
     <string name="tour_share_files">With other apps</string>
     <string name="tour_share_files_text">“Export templates”, in Settings, writes one Markdown file for each template you choose: a standard text format that notes apps and editors read. “Import templates and items”, also in Settings, reads such files.</string>
     <string name="tour_share_backup">Everything in one file</string>
@@ -194,9 +194,9 @@
     <string name="backup_yes">Save in Murena</string>
     <string name="backup_no">Not now</string>
     <string name="tour_press">A long press</string>
-    <string name="tour_press_text">On a list or a template: rename or delete it.</string>
+    <string name="tour_press_text">On a list or a template: share, rename or delete it. On an item: edit it. A simple tap ticks or unticks the item.</string>
     <string name="tour_shops">One list per shop</string>
-    <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: tap it, then “Transfer to another list”. In the menu of a list, “Keep this list” prevents its deletion, and “Remove all items” empties it for the next time.</string>
+    <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: long press it, then “Transfer to another list”. In the menu of a list, “Keep this list” prevents its deletion, and “Remove all items” empties it for the next time.</string>
     <string name="tour_account_readable">The backup is stored like your ordinary Murena files: Murena could technically read it, shared lists included.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">To save your lists and to share them with a group. FrogTick also works without an account.\n\nOnce you are signed in, the lists, templates and items of this phone are saved in your own Murena space, with a copy of the lists shared with a group. They are stored there like your ordinary Murena files: Murena could technically read them.</string>

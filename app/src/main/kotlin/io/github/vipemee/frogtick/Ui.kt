@@ -127,6 +127,13 @@ fun Context.sectionInput(category: String, value: String = ""): AutoCompleteText
 fun AutoCompleteTextView.proposeSections(category: String) =
     setAdapter(ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, context.sectionChoices(category)))
 
+fun onLongPress(card: View, box: View?, action: () -> Unit) = listOfNotNull(card, box).forEach { // the box would keep the press for itself
+    it.setOnLongClickListener {
+        action()
+        true
+    }
+}
+
 fun Context.choose(title: String, choices: List<String>, onChoice: (Int) -> Unit) {
     MaterialAlertDialogBuilder(this).setTitle(title)
         .setItems(choices.toTypedArray()) { _, i -> onChoice(i) }.show()

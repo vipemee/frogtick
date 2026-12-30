@@ -171,3 +171,10 @@ Version 0.1.0-beta19, with pond-kit 0.7.0 (branch `group-colors`).
 - [x] The group icon on lists and templates has the colour of the group that reaches them; read aloud, it names the group
 - [x] pond-kit v0.7.0 tagged, `POND_KIT_REF` set
 - [ ] Owner device test (ft48)
+
+## 23. Tap to tick, long press for the rest (owner, 2026-12-30)
+For version 0.1.0-beta20 (branch `tap-ticks`).
+- [x] A tap anywhere on an item ticks or unticks it; only a long press edits it (in a template, a tap does nothing)
+- [x] "Share with…" and "Stop sharing" in the long press on a list or a template, removed from the menu
+- [x] Guided tour (English, French), documents, tests
+- [ ] Owner device test (ft53)
