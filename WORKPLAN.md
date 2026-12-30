@@ -130,3 +130,8 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [x] "Shared with this group": its lists and templates by name, a tap opens one
 - [x] A member who leaves tells the others; the creator's phone takes the access away
 - [ ] Owner device tests (ft44, ft45)
+
+## 18. Items: add from the search field (owner, 2026-12-30)
+Branch `search-adds`, on top of beta18. Section 17 is on branch `tidy-group-folders`. The version number is chosen at the release.
+- [x] "+" beside the search and the Done key add what is typed; no separate button, no second name field
+- [ ] Owner device test (ft46)

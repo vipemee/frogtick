@@ -221,7 +221,7 @@ class ScreensTest : PhoneTest() {
         val screen = open<MainActivity>()
         val root = screen.window.decorView
         all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 103
-        assertEquals("one way to add, not one for each category", 1, texts(root).count { it.startsWith("Add an item") })
+        assertEquals("one way to add, not one for each category", 1, all(root, View::class.java).count { it.contentDescription?.startsWith("Add an item") == true })
 
         all(root, CheckBox::class.java).filter { it.contentDescription in listOf("Socks", "Hat") }.forEach { it.performClick() }
         all(root, TextView::class.java).single { it.text.toString() == "New list with these items (2)" }.performClick()
@@ -258,7 +258,8 @@ class ScreensTest : PhoneTest() {
         idle()
         assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
         latestDialog().dismiss()
-        all(root, TextView::class.java).single { it.text.toString() == "Add an item…" }.performClick()
+        all(root, EditText::class.java).single().setText("Hat")
+        all(root, View::class.java).single { it.contentDescription == "Add “Hat”" }.performClick()
         assertTrue(all(latestDialog().window!!.decorView, EditText::class.java).none { it.hint == "Quantity" })
     }
 
@@ -356,8 +357,9 @@ class ScreensTest : PhoneTest() {
     @Test fun anItemIsAddedFromTheSearchWithItsCategoryAndSubcategory() {
         val root = itemsTab()
         all(root, EditText::class.java).single().setText("Rope")
-        all(root, TextView::class.java).single { it.text.toString() == "Add “Rope”…" }.performClick()
+        all(root, View::class.java).single { it.contentDescription == "Add “Rope”" }.performClick()
         val content = latestDialog().window!!.decorView
+        assertTrue("the name is not asked again", all(content, EditText::class.java).none { it.hint == "Name" })
         all(content, android.widget.Spinner::class.java).single().setSelection(app.state.book.categories.keys.indexOf("sport"))
         idle()
         val section = all(content, android.widget.AutoCompleteTextView::class.java).single()
@@ -373,15 +375,29 @@ class ScreensTest : PhoneTest() {
 
     @Test fun anItemCanGoInANewCategory() {
         val root = itemsTab()
-        all(root, TextView::class.java).single { it.text.toString() == "Add an item…" }.performClick()
+        val search = all(root, EditText::class.java).single()
+        search.setText("Seeds")
+        search.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
         val content = latestDialog().window!!.decorView
         all(content, android.widget.Spinner::class.java).single().let { it.setSelection(it.count - 1) }
         idle()
         val fields = all(content, EditText::class.java)
-        fields.single { it.hint == "Name" }.setText("Seeds")
         fields.single { it.hint == "New category…" }.also { assertEquals(View.VISIBLE, it.visibility) }.setText("Garden")
         press(latestDialog())
         assertEquals("Garden", app.state.book.categories.getValue(app.state.book.items.values.single().category).name)
+    }
+
+    @Test fun nothingIsAddedWithoutANameOrWhenAlreadyThere() {
+        app.state.book.remember("Milk", "shopping")
+        val root = itemsTab()
+        org.robolectric.shadows.ShadowDialog.reset()
+        val search = all(root, EditText::class.java).single()
+        all(root, View::class.java).single { it.contentDescription == "Add an item…" }.performClick()
+        assertTrue("the search is where to type", search.isFocused)
+        search.setText("milk")
+        search.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+        assertEquals(null, org.robolectric.shadows.ShadowDialog.getLatestDialog())
+        assertEquals(1, app.state.book.items.size)
     }
 
     @Test fun theKeyboardLeavesRoomForWhatIsFound() {

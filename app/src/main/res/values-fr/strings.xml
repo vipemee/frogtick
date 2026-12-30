@@ -64,8 +64,7 @@
     <string name="imported_counts">Importé : %1$d modèles, %2$d articles.</string>
     <string name="set_import_max">Plus gros fichier Markdown à importer (Ko)</string>
     <string name="add">Ajouter</string>
-    <string name="new_item">Nouvel article</string>
-    <string name="add_named">Ajouter « %1$s »…</string>
+    <string name="add_named">Ajouter « %1$s »</string>
     <string name="ticked_items">Articles cochés (%1$d)…</string>
     <string name="items_explain">Cochez des articles pour créer ou compléter une liste. Appui long sur un article pour le modifier.</string>
     <string name="list_from_items">Nouvelle liste avec ces articles (%1$d)</string>
@@ -126,8 +125,8 @@
     <string name="tour_share_backup_text">« Tout exporter », dans les réglages avancés, écrit toutes vos listes, modèles et articles dans un seul fichier JSON, pour garder une copie ou les donner à quelqu’un qui utilise FrogTick.</string>
     <string name="tour_ready_title">C’est prêt</string>
     <string name="tour_ready_text">En bas : Listes, Modèles et Articles. En haut, deux petits signes indiquent si vous êtes connecté et si vous êtes dans un groupe : touchez-les pour en savoir plus. L’icône de groupe en haut à droite ouvre votre compte et vos groupes, la roue ouvre les Réglages. Cette visite se rouvre depuis le menu à trois points.</string>
-    <string name="search_items">Rechercher un article…</string>
-    <string name="no_item_found">Aucun article de ce nom.</string>
+    <string name="search_items">Rechercher ou ajouter un article…</string>
+    <string name="no_item_found">Aucun article de ce nom. Ajoutez-le avec « + ».</string>
     <string name="categories">Catégories</string>
     <string name="item_needs">Un article a besoin d’un nom et d’au moins une catégorie.</string>
     <string name="add_to_list">Ajouter à une liste (%1$d)</string>

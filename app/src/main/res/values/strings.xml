@@ -64,8 +64,7 @@
     <string name="imported_counts">Imported: %1$d templates, %2$d items.</string>
     <string name="set_import_max">Largest Markdown file to import (KB)</string>
     <string name="add">Add</string>
-    <string name="new_item">New item</string>
-    <string name="add_named">Add “%1$s”…</string>
+    <string name="add_named">Add “%1$s”</string>
     <string name="ticked_items">Ticked items (%1$d)…</string>
     <string name="items_explain">Tick items to make or complete a list. Long press an item to edit it.</string>
     <string name="list_from_items">New list with these items (%1$d)</string>
@@ -126,8 +125,8 @@
     <string name="tour_share_backup_text">“Export everything”, in the advanced settings, writes all your lists, templates and items to one JSON file, to keep a copy or give them to someone who uses FrogTick.</string>
     <string name="tour_ready_title">Ready</string>
     <string name="tour_ready_text">At the bottom: Lists, Templates and Items. At the top, two small signs tell whether you are signed in and whether you are in a group: tap them to know more. The group icon at the top right opens your account and groups, the wheel opens Settings. This tour can be opened again from the three-dot menu.</string>
-    <string name="search_items">Search an item…</string>
-    <string name="no_item_found">No item with this name.</string>
+    <string name="search_items">Search or add an item…</string>
+    <string name="no_item_found">No item with this name. Add it with “+”.</string>
     <string name="categories">Categories</string>
     <string name="item_needs">An item needs a name and at least one category.</string>
     <string name="add_to_list">Add to a list (%1$d)</string>

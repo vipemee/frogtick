@@ -10,9 +10,9 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -68,7 +68,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var search: EditText
     private lateinit var results: LinearLayout
     private lateinit var explain: View
-    private lateinit var addButton: Button
+    private lateinit var addButton: View
+
+    /** The search with its "+": what is typed there is also the name of the item to add. */
+    private lateinit var searchRow: LinearLayout
     private lateinit var nav: BottomNavigationView
 
     /** While the keyboard is open, the Items tab keeps the search and its results, and hides the rest. */
@@ -105,11 +108,20 @@ class MainActivity : AppCompatActivity() {
         page.root.addView(FrameLayout(this).apply { addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)) }, 1)
         accountSign = statusIcon()
         groupSign = statusIcon()
-        search = input(getString(R.string.search_items))
+        search = input(getString(R.string.search_items)).apply { imeOptions = EditorInfo.IME_ACTION_DONE }
         search.setText(savedInstanceState?.getString("search").orEmpty())
         search.doAfterTextChanged { if (tab == TAB_ITEMS) showItems() }
         explain = label(getString(R.string.items_explain), muted = true)
-        addButton = button("", outlined = true) { addItem() }
+        search.setOnEditorActionListener { _, _, _ ->
+            val typed = Names.key(search.text.toString())
+            // Already there: what is found is shown, nothing to add.
+            if (typed.isEmpty() || state.book.items.values.any { Names.key(it.name) == typed }) closeKeyboard() else addItem()
+            true
+        }
+        addButton = iconButton(R.drawable.ic_add, getString(R.string.add_item)) { addItem() }
+        searchRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        searchRow.addView(search, LinearLayout.LayoutParams(0, -2, 1f))
+        searchRow.addView(addButton, LinearLayout.LayoutParams(dp(48), dp(48)))
         // Above the page, which consumes the insets.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { _, insets ->
             val open = insets.isVisible(WindowInsetsCompat.Type.ime())
@@ -239,7 +251,7 @@ class MainActivity : AppCompatActivity() {
         if (state.backup.question(again = true) == null) asked?.dismiss()
         state.backup.question()?.let { ask(it) }
         // While items are searched only the results change: the keyboard stays open.
-        if (tab == TAB_ITEMS && search.parent != null) {
+        if (tab == TAB_ITEMS && searchRow.parent != null) {
             showItems()
             showSelection()
             return
@@ -261,16 +273,18 @@ class MainActivity : AppCompatActivity() {
         explain.gone(searching)
     }
 
+    private fun closeKeyboard() {
+        search.clearFocus()
+        ViewCompat.getWindowInsetsController(search)?.hide(WindowInsetsCompat.Type.ime())
+    }
+
     private fun showSelection() {
         selectionBar.removeAllViews()
         selected.retainAll(state.book.items.keys)
         if (tab != TAB_ITEMS || selected.isEmpty()) return
         if (searching) {
             // One line while typing; closing the keyboard shows the choices.
-            selectionBar.addView(button(getString(R.string.ticked_items, selected.size)) {
-                search.clearFocus()
-                ViewCompat.getWindowInsetsController(search)?.hide(WindowInsetsCompat.Type.ime())
-            })
+            selectionBar.addView(button(getString(R.string.ticked_items, selected.size)) { closeKeyboard() })
             return
         }
         fun picked() = selected.mapNotNull { state.book.items[it] }
@@ -384,8 +398,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun items() {
         page.add(explain)
-        page.add(search)
-        page.add(addButton)
+        page.add(searchRow)
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.add(results)
         showItems()
@@ -395,7 +408,7 @@ class MainActivity : AppCompatActivity() {
         val book = state.book
         val typed = search.text.toString().trim()
         val wanted = Names.key(typed)
-        addButton.text = if (wanted.isEmpty()) getString(R.string.add_item) else getString(R.string.add_named, typed)
+        addButton.contentDescription = if (wanted.isEmpty()) getString(R.string.add_item) else getString(R.string.add_named, typed)
         results.removeAllViews()
         fun put(view: View, top: Int = 0) =
             results.addView(view, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(top), 0, dp(8)) })
@@ -514,20 +527,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Named after what is being searched, if anything. */
+    /** Named after what is typed in the search; only its category and subcategory are asked. */
     private fun addItem() {
-        val name = input(getString(R.string.name), search.text.toString().trim()).apply { setSelection(length()) }
+        val name = search.text.toString().trim()
+        if (Names.key(name).isEmpty()) {
+            search.requestFocus()
+            ViewCompat.getWindowInsetsController(search)?.show(WindowInsetsCompat.Type.ime())
+            return
+        }
         val section = sectionInput("")
         val category = CategoryChoice(lastCategory) { section.proposeSections(it.orEmpty()) }
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.new_item)
-            .setView(padded(name, *category.views.toTypedArray(), section))
+            .setTitle(getString(R.string.add_named, name))
+            .setView(padded(*category.views.toTypedArray(), section))
             .setNegativeButton(PondR.string.pond_cancel, null)
             .setPositiveButton(R.string.add) { _, _ ->
-                if (Names.key(name.text.toString()).isEmpty()) return@setPositiveButton
                 val id = category.chosen()
                 lastCategory = id
-                state.book.remember(name.text.toString(), id, section.text.toString())
+                state.book.remember(name, id, section.text.toString())
                 state.save()
             }
             .show()
