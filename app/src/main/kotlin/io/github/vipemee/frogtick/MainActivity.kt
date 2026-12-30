@@ -324,7 +324,14 @@ class MainActivity : AppCompatActivity() {
             page.add(
                 card(d.name.value, detail, end = end) { DocActivity.open(this, d.id) }.apply {
                     setOnLongClickListener {
-                        choose(d.name.value, listOf(getString(R.string.rename), getString(R.string.delete))) { if (it == 0) rename(d) else delete(d) }
+                        val share = if (book.groupOf.containsKey(d.id)) R.string.stop_sharing else R.string.share_with
+                        choose(d.name.value, listOf(R.string.rename, share, R.string.delete).map { getString(it) }) {
+                            when (it) {
+                                0 -> rename(d)
+                                1 -> share(d)
+                                else -> delete(d)
+                            }
+                        }
                         true
                     }
                 },
@@ -337,6 +344,29 @@ class MainActivity : AppCompatActivity() {
     private fun rename(d: Doc) = ask(getString(R.string.rename), getString(R.string.name), d.name.value) {
         state.book.rename(d.id, it)
         state.save()
+    }
+
+    private fun share(d: Doc) {
+        if (state.book.groupOf.containsKey(d.id)) {
+            confirm(getString(R.string.stop_sharing_text), getString(R.string.stop_sharing)) {
+                state.book.withdraw(d.id)
+                state.save()
+                pond.sync()
+            }
+            return
+        }
+        val groups = pond.views.filter { it.joined }
+        if (groups.isEmpty()) {
+            confirm(getString(R.string.no_group), getString(PondR.string.pond_groups)) {
+                startActivity(Intent(this, GroupsActivity::class.java))
+            }
+            return
+        }
+        choose(getString(R.string.share_with), groups.map { it.name }) { i ->
+            state.book.share(d.id, groups[i].id)
+            state.save()
+            pond.sync()
+        }
     }
 
     private fun delete(d: Doc) {
@@ -560,12 +590,7 @@ class MainActivity : AppCompatActivity() {
                 page.showUndo()
             }
         }
-        return card(item.name, item.section, box, delete) { box.performClick() }.apply {
-            setOnLongClickListener {
-                editItem(item)
-                true
-            }
-        }
+        return card(item.name, item.section, box, delete) { box.performClick() }.also { onLongPress(it, box) { editItem(item) } }
     }
 
     /** Named after what is typed in the search; only its category and subcategory are asked. */

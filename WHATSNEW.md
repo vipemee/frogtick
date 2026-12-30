@@ -1,5 +1,12 @@
 # FrogTick - what's new
 
+## 0.1.0-beta20 (2026-12-30)
+- Inside a list, a tap anywhere on an item ticks or unticks it. Only a long press opens it, to change it, remove it or transfer it to another list. The Items page already worked this way.
+- Inside a template there is nothing to tick: a tap does nothing, a long press changes the item.
+- "Share with…" and "Stop sharing" are now in the long press on a list or a template, with rename and delete. They are gone from the menu inside it.
+- The guided tour says so.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta19 (2026-12-30)
 - Lists you use again and again, such as one for each shop: "Keep this list", in the menu of a list, prevents its deletion until you untick it. The list is marked "kept".
 - "Remove all items", in the same menu, empties a list in one go. Its name and its sharing stay, and Undo brings the items back.

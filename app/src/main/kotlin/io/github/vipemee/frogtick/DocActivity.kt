@@ -31,7 +31,6 @@ import io.github.vipemee.frogtick.core.Names
 import io.github.vipemee.frogtick.core.Sort
 import io.github.vipemee.pond.R as PondR
 import io.github.vipemee.pond.pond
-import io.github.vipemee.pond.ui.GroupsActivity
 import io.github.vipemee.pond.ui.Page
 import io.github.vipemee.pond.ui.animal
 import io.github.vipemee.pond.ui.ask
@@ -216,6 +215,7 @@ class DocActivity : AppCompatActivity() {
         }
     }
 
+    /** A tap ticks or unticks, a long press edits. A template has nothing to tick: a tap does nothing there. */
     private fun row(d: Doc, e: Entry, tickable: Boolean): View {
         val box = if (!tickable) null else CheckBox(this).apply {
             isChecked = e.checked.value
@@ -229,7 +229,8 @@ class DocActivity : AppCompatActivity() {
         }
         val end = state.animalOf(d.id, e.actor.value)?.let { animal(it) }
         val subtitle = e.quantity.value.takeIf { it.isNotEmpty() }?.let { "× $it" }
-        val card = card(e.name.value, subtitle, box, end) { edit(d, e) }
+        val card = card(e.name.value, subtitle, box, end, box?.let { { it.performClick() } })
+        onLongPress(card, box) { edit(d, e) }
         if (tickable && e.checked.value) {
             card.alpha = 0.55f
             strike(card)
@@ -312,15 +313,14 @@ class DocActivity : AppCompatActivity() {
         if (shared) pond.sync()
     }
 
-    /** Renaming and deleting are a long press away in the lists, as in LilyPad Notes. */
+    /** Sharing, renaming and deleting are a long press away in the lists. */
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val d = doc ?: return false
         menu.add(0, SORT, 0, R.string.sort)
         if (d.kind == Kind.LIST) menu.add(0, TEMPLATE, 1, R.string.save_as_template)
-        menu.add(0, SHARE, 2, if (state.book.groupOf.containsKey(d.id)) R.string.stop_sharing else R.string.share_with)
         if (d.kind == Kind.LIST) {
-            if (!state.isCopy(d.id)) menu.add(0, KEEP, 3, R.string.keep_list).isCheckable = true
-            menu.add(0, REMOVE_ALL, 4, R.string.remove_all)
+            if (!state.isCopy(d.id)) menu.add(0, KEEP, 2, R.string.keep_list).isCheckable = true
+            menu.add(0, REMOVE_ALL, 3, R.string.remove_all)
         }
         return true
     }
@@ -350,7 +350,6 @@ class DocActivity : AppCompatActivity() {
                     state.save()
                 }
             }
-            SHARE -> share(d)
             KEEP -> {
                 book.setKept(d.id, !book.isKept(d.id))
                 state.save()
@@ -377,35 +376,9 @@ class DocActivity : AppCompatActivity() {
         }
     }
 
-    private fun share(d: Doc) {
-        if (state.book.groupOf.containsKey(d.id)) {
-            confirm(getString(R.string.stop_sharing_text), getString(R.string.stop_sharing)) {
-                state.book.withdraw(d.id)
-                state.save()
-                pond.sync { invalidateOptionsMenu() }
-            }
-            return
-        }
-        val groups = pond.views.filter { it.joined }
-        if (groups.isEmpty()) {
-            confirm(getString(R.string.no_group), getString(PondR.string.pond_groups)) {
-                startActivity(Intent(this, GroupsActivity::class.java))
-            }
-            return
-        }
-        choose(getString(R.string.share_with), groups.map { it.name }) { i ->
-            docId = state.book.share(d.id, groups[i].id)
-            intent.putExtra(EXTRA_DOC, docId) // kept if the screen is recreated
-            state.save()
-            invalidateOptionsMenu()
-            pond.sync()
-        }
-    }
-
     companion object {
         private const val EXTRA_DOC = "doc"
         private const val TEMPLATE = 2
-        private const val SHARE = 3
         private const val SORT = 5
         private const val KEEP = 6
         private const val REMOVE_ALL = 7

@@ -125,7 +125,7 @@
     <string name="tour_who_authors_text">Rien. Il n’y a pas de serveur FrogTick. Le programme est à code ouvert, chacun peut vérifier.</string>
     <string name="tour_share_title">Partager et échanger</string>
     <string name="tour_share_group">Avec votre groupe</string>
-    <string name="tour_share_group_text">Ouvrez une liste, puis « Partager avec… » dans son menu. L’icône de groupe en haut à droite sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.</string>
+    <string name="tour_share_group_text">Appui long sur une liste, puis « Partager avec… ». L’icône de groupe en haut à droite sert à inviter et à comparer les numéros de sécurité. Tirez n’importe quel écran vers le bas pour recevoir les derniers changements.</string>
     <string name="tour_share_files">Avec d’autres applications</string>
     <string name="tour_share_files_text">« Exporter les modèles », dans les Réglages, écrit un fichier Markdown pour chaque modèle choisi : un format texte standard, lu par les applications de notes et les éditeurs. « Importer modèles et articles », aussi dans les Réglages, lit de tels fichiers.</string>
     <string name="tour_share_backup">Tout dans un fichier</string>
@@ -194,9 +194,9 @@
     <string name="backup_yes">Sauvegarder dans Murena</string>
     <string name="backup_no">Pas maintenant</string>
     <string name="tour_press">Un appui long</string>
-    <string name="tour_press_text">Sur une liste ou un modèle : pour renommer ou supprimer.</string>
+    <string name="tour_press_text">Sur une liste ou un modèle : pour partager, renommer ou supprimer. Sur un article : pour le modifier. Un simple appui coche ou décoche l’article.</string>
     <string name="tour_shops">Des listes par magasin</string>
-    <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ». Dans le menu d’une liste, « Garder cette liste » empêche de la supprimer, et « Retirer tous les articles » la vide pour la prochaine fois.</string>
+    <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : appui long dessus, puis « Transférer vers une autre liste ». Dans le menu d’une liste, « Garder cette liste » empêche de la supprimer, et « Retirer tous les articles » la vide pour la prochaine fois.</string>
     <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises.</string>
     <!-- In place of pond-kit's general words. -->
     <string name="pond_sign_in_why">Pour sauvegarder vos listes et les partager avec un groupe. FrogTick fonctionne aussi sans compte.\n\nUne fois connecté, les listes, modèles et articles de ce téléphone sont sauvegardés dans votre espace Murena, avec une copie des listes partagées avec un groupe. Ils y sont rangés comme vos fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
