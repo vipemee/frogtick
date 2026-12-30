@@ -186,6 +186,8 @@
     <string name="backup_other_text">Les listes de ce téléphone étaient sauvegardées dans un autre compte Murena.\n\nSi vous acceptez, vos listes privées, modèles et articles sont aussi sauvegardés dans le compte où vous êtes connecté maintenant, et ceux qu’il contient déjà arrivent sur ce téléphone. Les listes partagées avec un groupe de l’autre compte n’y sont pas mises.\n\nIls sont rangés comme des fichiers Murena ordinaires : Murena pourrait techniquement les lire.</string>
     <string name="backup_yes">Sauvegarder dans Murena</string>
     <string name="backup_no">Pas maintenant</string>
+    <string name="tour_press">Un appui long</string>
+    <string name="tour_press_text">Sur une liste ou un modèle : pour renommer ou supprimer.</string>
     <string name="tour_shops">Des listes par magasin</string>
     <string name="tour_shops_text">Vous pouvez faire une liste de courses par magasin, pour être organisé et gagner du temps. Et vous pouvez passer un article d’une liste à une autre : touchez-le, puis « Transférer vers une autre liste ».</string>
     <string name="tour_account_readable">La sauvegarde est rangée comme vos fichiers Murena ordinaires : Murena pourrait techniquement la lire, listes partagées comprises.</string>

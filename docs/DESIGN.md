@@ -52,6 +52,8 @@ Travel, Weekly shopping, Sport bag. Ordinary templates, created on first start i
 
 Items (owner, 2026-12-26): long press to edit (several categories = the same name in each), search by name, add ticked items to an existing list without duplicates. Since beta17 (owner, 2026-12-29): an item is added once, with its category and subcategory, instead of under each category (owner, 2026-12-30: from the search field itself, with "+" or Done, no other name field); while the keyboard is open only the search and its results stay, with one line for the ticked items.
 
+Lists and templates (owner, 2026-12-30): a long press renames or deletes one, as for the notes in LilyPad Notes; the menu of an open one holds neither.
+
 Added on 2026-12-26 (owner): sections inside a list or template with a choice of sort order (per phone); a trash for templates and items, and Undo after every removal (delay in Settings); a guided tour at the first start, as HopMap.
 
 Since beta10 (owner, 2026-12-27): under the bar, two signs as in HopMap, signed in or not, in a group or not; a tap says it in words. The three-dot menu holds the guided tour and About. Settings show the templates, with the import of Markdown lists (since beta16); the rest is under "advanced".

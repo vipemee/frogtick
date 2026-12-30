@@ -211,7 +211,62 @@ class ScreensTest : PhoneTest() {
         val menu = android.widget.PopupMenu(screen, screen.window.decorView).menu
         screen.onCreateOptionsMenu(menu)
         val entries = (0 until menu.size()).map { menu.getItem(it).title.toString() }
-        assertTrue(entries.toString(), "Rename" in entries && "Delete" in entries)
+        assertEquals(listOf("Sort by", "Share with…"), entries) // renaming and deleting: a long press in the list
+        longPress(templatesTab(), "Travel")
+    }
+
+    private fun templatesTab(): View {
+        val root = open<MainActivity>().window.decorView
+        all(root, com.google.android.material.bottomnavigation.BottomNavigationView::class.java).single().selectedItemId = 102
+        return root
+    }
+
+    /** The choices of a long press on this list or template. */
+    private fun longPress(root: View, name: String): AlertDialog {
+        (all(root, TextView::class.java).single { it.text.toString() == name }.parent.parent as View).performLongClick()
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(listOf("Rename", "Delete"), (0 until dialog.listView.count).map { dialog.listView.getItemAtPosition(it).toString() })
+        return dialog
+    }
+
+    private fun AlertDialog.pick(position: Int): AlertDialog {
+        listView.performItemClick(null, position, position.toLong())
+        idle()
+        return ShadowDialog.getLatestDialog() as AlertDialog
+    }
+
+    @Test fun aLongPressRenamesAList() {
+        val list = app.state.book.create(Kind.LIST, "Trip", "travel")
+        app.state.save()
+        val root = open<MainActivity>().window.decorView
+        val dialog = longPress(root, "Trip").pick(0)
+        all(dialog.window!!.decorView, EditText::class.java).single().setText("Holidays")
+        press(dialog)
+        assertEquals("Holidays", app.state.book.docs.getValue(list.id).name.value)
+        assertTrue("Holidays" in texts(root) && "Trip" !in texts(root))
+    }
+
+    @Test fun aLongPressDeletesAListOnceConfirmedAndItCanBeUndone() {
+        app.state.book.create(Kind.LIST, "Trip", "travel")
+        app.state.save()
+        val root = open<MainActivity>().window.decorView
+        val question = longPress(root, "Trip").pick(1)
+        assertTrue("Delete “Trip”?" in texts(question.window!!.decorView))
+        assertEquals(1, app.state.book.visible(Kind.LIST).size)
+        press(question)
+        assertTrue(app.state.book.visible(Kind.LIST).isEmpty())
+        assertTrue("Trip" !in texts(root))
+        all(root, TextView::class.java).single { it.text.toString() == "Undo" }.performClick()
+        idle()
+        assertTrue("Trip" in texts(root))
+    }
+
+    @Test fun aLongPressPutsATemplateInTheTrash() {
+        val root = templatesTab()
+        longPress(root, "Travel").pick(1)
+        assertEquals(listOf("Travel"), app.state.book.trashedTemplates().map { it.name.value })
+        assertTrue("Travel" !in texts(root) && "Undo" in texts(root))
     }
 
     @Test fun tickedItemsMakeAList() {
@@ -331,6 +386,7 @@ class ScreensTest : PhoneTest() {
         val root = tour.window.decorView
         fun tap(label: String) = all(root, TextView::class.java).single { it.text.toString() == label }.performClick()
         assertTrue("Welcome to FrogTick" in texts(root))
+        assertTrue("On a list or a template: rename or delete it." in texts(root))
         listOf("With or without an account", "Who can see what?", "Share and exchange", "Ready").forEach {
             tap("Next")
             assertTrue(it, it in texts(root))

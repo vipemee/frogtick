@@ -135,3 +135,9 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 Branch `search-adds`, on top of beta18. Section 17 is on branch `tidy-group-folders`. The version number is chosen at the release.
 - [x] "+" beside the search and the Done key add what is typed; no separate button, no second name field
 - [ ] Owner device test (ft46)
+
+## 19. Lists and templates: rename and delete by a long press (owner, 2026-12-30)
+Branch `long-press`, on top of `search-adds`. The version number is chosen at the release.
+- [x] A long press on a list or a template: rename, delete, as for the notes of LilyPad Notes; same questions and Undo as before
+- [x] Both removed from the menu of an open list or template; guided tour updated in both languages; tests
+- [ ] Owner device test (ft47)

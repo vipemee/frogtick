@@ -1,6 +1,7 @@
 # FrogTick - what's new
 
 ## Next beta (not published)
+- Lists and templates: a long press on one renames or deletes it, as for the notes in LilyPad Notes. Both are gone from the menu inside a list or a template. The guided tour says so.
 - Items: the search field also adds. Type a name: if it is not found, "+" beside the field (or the keyboard's Done key) adds it. Only the category and the subcategory are asked. The separate "Add an item" button is gone.
 - Tested with unit and Robolectric tests only, never on a phone.
 

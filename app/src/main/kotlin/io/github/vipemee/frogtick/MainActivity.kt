@@ -30,6 +30,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.vipemee.frogtick.core.Book
+import io.github.vipemee.frogtick.core.Doc
 import io.github.vipemee.frogtick.core.Draft
 import io.github.vipemee.frogtick.core.Item
 import io.github.vipemee.frogtick.core.Kind
@@ -42,6 +43,7 @@ import io.github.vipemee.pond.ui.ask
 import io.github.vipemee.pond.ui.button
 import io.github.vipemee.pond.ui.card
 import io.github.vipemee.pond.ui.color
+import io.github.vipemee.pond.ui.confirm
 import io.github.vipemee.pond.ui.dp
 import io.github.vipemee.pond.ui.input
 import io.github.vipemee.pond.ui.label
@@ -318,10 +320,44 @@ class MainActivity : AppCompatActivity() {
                 if (shared != null) addView(sharedMark(shared), LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(10) })
                 if (kind == Kind.LIST) addView(leftBadge(d.toPick().size), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
             }
-            page.add(card(d.name.value, detail, end = end) { DocActivity.open(this, d.id) })
+            page.add(
+                card(d.name.value, detail, end = end) { DocActivity.open(this, d.id) }.apply {
+                    setOnLongClickListener {
+                        choose(d.name.value, listOf(getString(R.string.rename), getString(R.string.delete))) { if (it == 0) rename(d) else delete(d) }
+                        true
+                    }
+                },
+            )
         }
         if (docs.isEmpty()) page.note(getString(R.string.nothing_yet))
         if (kind == Kind.TEMPLATE) trashButton()
+    }
+
+    private fun rename(d: Doc) = ask(getString(R.string.rename), getString(R.string.name), d.name.value) {
+        state.book.rename(d.id, it)
+        state.save()
+    }
+
+    private fun delete(d: Doc) {
+        val shared = state.book.groupOf.containsKey(d.id)
+        fun remove() {
+            state.book.delete(d.id)
+            state.offerUndo(getString(R.string.deleted, d.name.value)) {
+                state.book.restore(d.id)
+                if (shared) pond.sync()
+            }
+            state.save()
+            page.showUndo()
+            if (shared) pond.sync()
+        }
+        // A private template goes to the trash: nothing to confirm.
+        val question = when {
+            state.isCopy(d.id) -> R.string.delete_copy_text
+            shared -> R.string.delete_shared_text
+            d.kind == Kind.LIST -> R.string.delete_text
+            else -> return remove()
+        }
+        confirm(getString(question, d.name.value), getString(R.string.delete)) { remove() }
     }
 
     /** Which category: a known one, or a new one to name. [onChange] gets the id, or null for a new one. */

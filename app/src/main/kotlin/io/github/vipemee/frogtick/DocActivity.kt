@@ -312,13 +312,12 @@ class DocActivity : AppCompatActivity() {
         if (shared) pond.sync()
     }
 
+    /** Renaming and deleting are a long press away in the lists, as in LilyPad Notes. */
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val d = doc ?: return false
         menu.add(0, SORT, 0, R.string.sort)
-        menu.add(0, RENAME, 0, R.string.rename)
         if (d.kind == Kind.LIST) menu.add(0, TEMPLATE, 1, R.string.save_as_template)
         menu.add(0, SHARE, 2, if (state.book.groupOf.containsKey(d.id)) R.string.stop_sharing else R.string.share_with)
-        menu.add(0, DELETE, 3, R.string.delete)
         return true
     }
 
@@ -333,10 +332,6 @@ class DocActivity : AppCompatActivity() {
                     state.save()
                 }
             }
-            RENAME -> ask(getString(R.string.rename), getString(R.string.name), d.name.value) {
-                book.rename(d.id, it)
-                state.save()
-            }
             TEMPLATE -> ask(getString(R.string.save_as_template), getString(R.string.name), d.name.value) {
                 if (it.isNotBlank()) {
                     book.saveAsTemplate(d.id, it)
@@ -344,26 +339,6 @@ class DocActivity : AppCompatActivity() {
                 }
             }
             SHARE -> share(d)
-            DELETE -> {
-                val shared = book.groupOf.containsKey(d.id)
-                fun delete() {
-                    book.delete(d.id)
-                    // Offered on the screen we return to.
-                    state.offerUndo(getString(R.string.deleted, d.name.value)) {
-                        state.book.restore(d.id)
-                        if (shared) pond.sync()
-                    }
-                    state.save()
-                    if (shared) pond.sync()
-                }
-                // A private template goes to the trash: nothing to confirm.
-                when {
-                    state.isCopy(d.id) -> confirm(getString(R.string.delete_copy_text, d.name.value), getString(R.string.delete)) { delete() }
-                    shared -> confirm(getString(R.string.delete_shared_text, d.name.value), getString(R.string.delete)) { delete() }
-                    d.kind == Kind.LIST -> confirm(getString(R.string.delete_text, d.name.value), getString(R.string.delete)) { delete() }
-                    else -> delete()
-                }
-            }
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -396,10 +371,8 @@ class DocActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_DOC = "doc"
-        private const val RENAME = 1
         private const val TEMPLATE = 2
         private const val SHARE = 3
-        private const val DELETE = 4
         private const val SORT = 5
 
         fun open(context: Context, id: String) =

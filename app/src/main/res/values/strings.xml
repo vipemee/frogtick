@@ -186,6 +186,8 @@
     <string name="backup_other_text">The lists of this phone were saved in another Murena account.\n\nIf you say yes, your private lists, templates and items are also saved in the account you are signed in to now, and those it already holds come to this phone. Lists shared with a group of the other account are left out.\n\nThey are stored like ordinary Murena files: Murena could technically read them.</string>
     <string name="backup_yes">Save in Murena</string>
     <string name="backup_no">Not now</string>
+    <string name="tour_press">A long press</string>
+    <string name="tour_press_text">On a list or a template: rename or delete it.</string>
     <string name="tour_shops">One list per shop</string>
     <string name="tour_shops_text">You can make one shopping list for each shop, to be organised and save time. And you can move an item from one list to another: tap it, then “Transfer to another list”.</string>
     <string name="tour_account_readable">The backup is stored like your ordinary Murena files: Murena could technically read it, shared lists included.</string>

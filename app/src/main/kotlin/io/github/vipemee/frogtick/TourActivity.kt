@@ -109,6 +109,7 @@ class TourActivity : AppCompatActivity() {
         heading(R.string.tour_welcome_title)
         text(R.string.tour_welcome_text)
         info(R.string.tour_lists, R.string.tour_lists_text)
+        info(R.string.tour_press, R.string.tour_press_text)
         info(R.string.tour_shops, R.string.tour_shops_text)
     }
 
