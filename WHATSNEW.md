@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## 0.1.0-beta20 (not published yet)
+## 0.1.0-beta20 (2026-12-30)
 - Inside a list, a tap anywhere on an item ticks or unticks it. Only a long press opens it, to change it, remove it or transfer it to another list. The Items page already worked this way.
 - Inside a template there is nothing to tick: a tap does nothing, a long press changes the item.
 - "Share with…" and "Stop sharing" are now in the long press on a list or a template, with rename and delete. They are gone from the menu inside it.
