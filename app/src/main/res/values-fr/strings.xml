@@ -170,7 +170,7 @@
     <string name="status_tip_account_on">Compte Murena : connecté (%1$s).</string>
     <string name="status_tip_account_off">Compte Murena : non connecté. Vos listes sont uniquement sur ce téléphone. Pour vous connecter, touchez l’icône de groupe en haut à droite.</string>
     <string name="status_tip_group_on">Groupe : %1$s. Ses membres voient les listes partagées avec lui.</string>
-    <string name="status_tip_group_waiting">Vous n’êtes pas encore dans le groupe : son créateur doit vous accepter.</string>
+    <string name="status_tip_group_waiting">Connexion au groupe en cours : le contenu arrive tout seul dès que le téléphone de son créateur est allumé et connecté.</string>
     <string name="status_tip_group_off">Vous n’êtes dans aucun groupe. Pour en créer ou en rejoindre un, touchez l’icône de groupe en haut à droite.</string>
     <string name="backup_on">Vos listes, modèles et articles sont sauvegardés dans Murena (FrogTick/backup).</string>
     <string name="backup_soon">Vos listes ne sont pas encore sauvegardées dans Murena. Tirez l’écran vers le bas pour le faire maintenant.</string>
@@ -207,4 +207,6 @@
     <string name="shared_list">Liste</string>
     <string name="shared_template">Modèle</string>
     <string name="shared_nothing">Aucune liste ni aucun modèle n’est encore partagé.</string>
+    <string name="set_join_screen">Entrée dans un groupe : vérifier toutes les (secondes, application ouverte)</string>
+    <string name="set_join_closed">Entrée dans un groupe : vérifier toutes les (secondes, application fermée ; de moins en moins souvent)</string>
 </resources>

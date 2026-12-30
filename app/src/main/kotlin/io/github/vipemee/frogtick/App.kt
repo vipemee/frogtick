@@ -58,7 +58,7 @@ val Context.state: State get() = (applicationContext as App).state
  * thread; each sync works in the background on a copy of it, and the result is merged back (merging is
  * safe whatever changed meanwhile).
  */
-open class State(private val context: Context) : PondHost() {
+open class State(final override val context: Context) : PondHost() {
     private val bookFile = SecretFile(context, "book.bin", KEY_ALIAS)
 
     val book: Book = bookFile.read()?.let { Codec.book(it) } ?: Book()
@@ -70,6 +70,8 @@ open class State(private val context: Context) : PondHost() {
     override val httpTimeoutMs get() = Setting.HTTP_TIMEOUT_S.get(context) * 1000L
     override val loginPollMs get() = Setting.LOGIN_POLL_S.get(context) * 1000L
     override val loginAttempts get() = Setting.LOGIN_ATTEMPTS.get(context)
+    override val joinCheckScreenMs get() = Setting.JOIN_SCREEN_S.get(context) * 1000L
+    override val joinCheckClosedMs get() = Setting.JOIN_CLOSED_S.get(context) * 1000L
 
     override val syncsWithoutGroup get() = true
     override fun explain(e: Throwable) = MurenaBackup.explain(context, e)

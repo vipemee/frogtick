@@ -1,5 +1,11 @@
 # FrogTick - what's new
 
+## Next version (joining a group)
+- After you accept an invitation, the app no longer says that the group's creator has to approve you: nobody has anything to approve. It says "Joining the group…".
+- The shared content comes sooner. While someone is invited, the creator's phone looks for their answer by itself: every 10 seconds with the app open, every minute or so with it closed, less often as time goes by (Android may delay this on a phone at rest). It then sends the content at once, and the new member's phone looks for it the same way.
+- The creator's phone still has to be on and connected. Both phones need this version.
+- Tested with unit and Robolectric tests only, never on a phone.
+
 ## 0.1.0-beta18 (2026-12-30)
 - "Account and groups": under each group, "Shared with this group" names its lists and templates. A tap opens one.
 - Someone who leaves a group no longer stays among its members. The others first see "has left the group" next to the name; the name goes, and the access with it, once the phone of the group's creator has synced. Every phone of the group needs this version; someone who left with an earlier one is removed by the creator with "Exclude".

@@ -170,7 +170,7 @@
     <string name="status_tip_account_on">Murena account: connected (%1$s).</string>
     <string name="status_tip_account_off">Murena account: not connected. Your lists are on this phone only. To sign in, tap the group icon at the top right.</string>
     <string name="status_tip_group_on">Group: %1$s. Its members see the lists shared with it.</string>
-    <string name="status_tip_group_waiting">You are not in the group yet: its creator has to approve you.</string>
+    <string name="status_tip_group_waiting">Joining the group: the content comes by itself as soon as the phone of its creator is on and connected.</string>
     <string name="status_tip_group_off">You are in no group. To create or join one, tap the group icon at the top right.</string>
     <string name="backup_on">Your lists, templates and items are saved in Murena (FrogTick/backup).</string>
     <string name="backup_soon">Your lists are not saved in Murena yet. Pull the screen down to do it now.</string>
@@ -207,4 +207,6 @@
     <string name="shared_list">List</string>
     <string name="shared_template">Template</string>
     <string name="shared_nothing">No list or template is shared yet.</string>
+    <string name="set_join_screen">Someone is joining a group: check every (seconds, app open)</string>
+    <string name="set_join_closed">Someone is joining a group: check every (seconds, app closed; less often as time goes by)</string>
 </resources>
