@@ -48,3 +48,4 @@ Get it from https://github.com/vipemee/frogtick/releases (or Obtainium, with "In
 - [ ] **ft43** (beta17) Items: tick one, then search another: with the keyboard open the results can be seen, and one button "Ticked items (1)…" closes the keyboard and shows the choices. Search something unknown and add it with the button under the search: category, subcategory.
 - [ ] **ft44** (beta18) "Account and groups": each group shows "Shared with this group" and its lists and templates; a tap opens one. "Mine only" lists are not there.
 - [ ] **ft45** (beta18, every phone of the group updated) A member leaves the group. Pull "Account and groups" down on the creator's phone: the name is gone. Someone who left before is removed with "Exclude".
+- [ ] **ft46** (beta18) Invite someone: the name shows at once with "Invited, waiting for their answer" until they accept. "Cancel" takes an invitation back.
