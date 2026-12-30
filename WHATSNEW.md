@@ -1,7 +1,11 @@
 # FrogTick - what's new
 
-## Next beta
+## 0.1.0-beta18 (2026-12-30)
+- "Account and groups": under each group, "Shared with this group" names its lists and templates. A tap opens one.
+- Someone who leaves a group no longer stays among its members. The others first see "has left the group" next to the name; the name goes, and the access with it, once the phone of the group's creator has synced. Every phone of the group needs this version; someone who left with an earlier one is removed by the creator with "Exclude".
+- Leaving needs a network now, so that the others are told.
 - The sign-in text and the guided tour say it plainly: the members of a group only reach the folder shared with that group, never the rest of your Murena account.
+- Tested with unit and Robolectric tests only, never on a phone.
 
 ## 0.1.0-beta16 (2026-12-29)
 - Lists and templates: what is shared with a group has the same group icon as in LilyPad Notes, instead of "shared with…".

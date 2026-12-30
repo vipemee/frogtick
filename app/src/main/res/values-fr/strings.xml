@@ -202,4 +202,7 @@
         <item quantity="one">%1$d article restant</item>
         <item quantity="other">%1$d articles restants</item>
     </plurals>
+    <string name="shared_list">Liste</string>
+    <string name="shared_template">Modèle</string>
+    <string name="shared_nothing">Aucune liste ni aucun modèle n’est encore partagé.</string>
 </resources>

@@ -202,4 +202,7 @@
         <item quantity="one">%1$d item left</item>
         <item quantity="other">%1$d items left</item>
     </plurals>
+    <string name="shared_list">List</string>
+    <string name="shared_template">Template</string>
+    <string name="shared_nothing">No list or template is shared yet.</string>
 </resources>

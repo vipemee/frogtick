@@ -1,5 +1,6 @@
 package io.github.vipemee.frogtick
 
+import android.app.Activity
 import android.app.Application
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
@@ -8,11 +9,14 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.View
 import io.github.vipemee.frogtick.core.Book
 import io.github.vipemee.frogtick.core.Codec
 import io.github.vipemee.frogtick.core.GroupFiles
 import io.github.vipemee.frogtick.core.GroupKeys
+import io.github.vipemee.frogtick.core.Kind
 import io.github.vipemee.frogtick.core.ListSync
+import io.github.vipemee.frogtick.core.Names
 import io.github.vipemee.frogtick.core.SyncMemory
 import io.github.vipemee.pond.Cloud
 import io.github.vipemee.pond.FileStorage
@@ -24,6 +28,9 @@ import io.github.vipemee.pond.PondOwner
 import io.github.vipemee.pond.PondStorage
 import io.github.vipemee.pond.SecretFile
 import io.github.vipemee.pond.SyncWork
+import io.github.vipemee.pond.ui.card
+import io.github.vipemee.pond.ui.label
+import io.github.vipemee.pond.ui.sharedHeading
 import org.json.JSONObject
 
 const val KEY_ALIAS = "frogtick-files"
@@ -144,6 +151,16 @@ open class State(private val context: Context) : PondHost() {
         backup.signedOut()
         main.removeCallbacks(syncSoon)
         context.getSystemService(JobScheduler::class.java).cancel(JOB)
+    }
+
+    /** What the group shares, by name; a tap opens it. */
+    override fun groupRows(activity: Activity, group: GroupView): List<View> {
+        if (!group.joined) return emptyList()
+        fun rows(kind: Kind, what: Int) = book.visible(kind).filter { book.groupOf[it.id] == group.id && !it.unshared.value }
+            .sortedBy { Names.key(it.name.value) }
+            .map { d -> activity.card(d.name.value, activity.getString(what)) { DocActivity.open(activity, d.id) } }
+        val shared = rows(Kind.LIST, R.string.shared_list) + rows(Kind.TEMPLATE, R.string.shared_template)
+        return listOf(activity.sharedHeading()) + shared.ifEmpty { listOf(activity.label(activity.getString(R.string.shared_nothing), muted = true)) }
     }
 
     override fun groupGone(group: GroupView, left: Boolean) {

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.vipemee.frogtick"
         minSdk = 26
         targetSdk = 34
-        versionCode = 16
-        versionName = "0.1.0-beta16"
+        versionCode = 18
+        versionName = "0.1.0-beta18"
         resourceConfigurations += listOf("en", "fr")
         ndk { abiFilters += "arm64-v8a" }
     }
