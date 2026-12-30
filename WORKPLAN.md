@@ -132,9 +132,9 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [ ] Owner device tests (ft44, ft45)
 
 ## 17. Joining a group without waiting (owner, 2026-12-30)
-Branch `fast-join`, on top of beta18, with pond-kit 0.6.1. Not published; the version number is chosen at the release.
+Version 0.1.0-beta19, with pond-kit 0.6.1 (branch `fast-join`, on top of beta18).
 The owner chose to keep the way keys are passed on (by the creator's phone, never through the server) and to make it faster.
 - [x] No more "its creator has to approve you"
 - [x] Both phones look for each other while someone is expected, also with the app closed; the lists are sent at once
-- [ ] Tag pond-kit v0.6.1 before the release (after merging)
+- [x] Tag pond-kit v0.6.1 before the release
 - [ ] Owner device test (ft49)

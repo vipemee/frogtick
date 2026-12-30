@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## Next version (joining a group)
+## 0.1.0-beta19 (2026-12-30)
 - After you accept an invitation, the app no longer says that the group's creator has to approve you: nobody has anything to approve. It says "Joining the group…".
 - The shared content comes sooner. While someone is invited, the creator's phone looks for their answer by itself: every 10 seconds with the app open, every minute or so with it closed, less often as time goes by (Android may delay this on a phone at rest). It then sends the content at once, and the new member's phone looks for it the same way.
 - The creator's phone still has to be on and connected. Both phones need this version.
