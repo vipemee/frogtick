@@ -130,3 +130,10 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [x] "Shared with this group": its lists and templates by name, a tap opens one
 - [x] A member who leaves tells the others; the creator's phone takes the access away
 - [ ] Owner device tests (ft44, ft45)
+
+## 17. Group folders out of the top of the files (owner, 2026-12-30)
+Branch `tidy-group-folders`, with pond-kit 0.7.0 (on top of 0.6.0). Not published; the version number is chosen at the release.
+- [x] A member's group folder is moved into the app's folder, groups already joined included; found again when it was moved
+- [x] Leaving a group gives the share back; the files of the group are never deleted by it
+- [ ] Tag pond-kit v0.7.0 before the release (after merging)
+- [ ] Owner device test
