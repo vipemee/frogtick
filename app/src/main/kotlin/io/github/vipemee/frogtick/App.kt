@@ -118,7 +118,9 @@ open class State(final override val context: Context) : PondHost() {
     /** The list is in a group on another phone of this account, not on this one. */
     fun isCopy(docId: String): Boolean = docId in book.copyOf
 
-    fun groupName(id: String?): String? = pond.views.firstOrNull { it.id == id }?.name
+    fun group(id: String?): GroupView? = pond.views.firstOrNull { it.id == id }
+
+    fun groupName(id: String?): String? = group(id)?.name
 
     /** Its list goes on here like without a network, until this phone signs in again to the account that is in the group. */
     fun isPaused(docId: String): Boolean = book.groupOf[docId]?.let { groupName(it) == null } == true
@@ -154,6 +156,8 @@ open class State(final override val context: Context) : PondHost() {
         main.removeCallbacks(syncSoon)
         context.getSystemService(JobScheduler::class.java).cancel(JOB)
     }
+
+    override val groupColors get() = true
 
     /** What the group shares, by name; a tap opens it. */
     override fun groupRows(activity: Activity, group: GroupView): List<View> {

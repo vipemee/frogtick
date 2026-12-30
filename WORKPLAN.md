@@ -164,3 +164,10 @@ A shopping list for one shop is used again and again, without sharing or naming 
 - [x] "Remove all items" in the same menu: the list, its name and its sharing stay; asked first, and can be undone
 - [x] Data, groups and backups of beta14 are read as they are; nothing is uploaded again just because of the update (tests)
 - [x] Words (English, French), guided tour, documents, tests
+
+## 22. Colour of each group (owner, 2026-12-30)
+Version 0.1.0-beta19, with pond-kit 0.7.0 (branch `group-colors`).
+- [x] Each group has its own colour on the phone, given automatically and changed under "Account and groups"
+- [x] The group icon on lists and templates has the colour of the group that reaches them; read aloud, it names the group
+- [ ] Tag the pond-kit version that holds it before the release, and set `POND_KIT_REF`
+- [ ] Owner device test (ft48)

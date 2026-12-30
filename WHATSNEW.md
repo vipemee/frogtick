@@ -10,6 +10,8 @@
 - Lists and templates: a long press on one renames or deletes it, as for the notes in LilyPad Notes. Both are gone from the menu inside a list or a template. The guided tour says so.
 - Items: the search field also adds. Type a name: if it is not found, "+" beside the field (or the keyboard's Done key) adds it. Only the category and the subcategory are asked. The separate "Add an item" button is gone.
 - Groups: on the Murena account of someone who was invited, the folder of the group is now in `FrogTick/`, no longer at the top of their files under a name like `1c90173f…`. Folders already there are moved at the next sync. If it is moved by hand, the app finds it again.
+- Groups: each group has its own colour, and the group icon on lists and templates now has the colour of the group it is shared with. "Account and groups" shows the colour of each group; tap it to choose another of the eight.
+- The colour is yours: it is kept on this phone, so another member may see another one.
 - Leaving a group takes its folder out of your files at once.
 - Two phones on the same Murena account: update both. One left on an earlier version no longer finds the folder and forgets the group.
 - Tested with unit and Robolectric tests and a server in memory only, never on a phone nor on a real Murena account.

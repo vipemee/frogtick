@@ -306,7 +306,7 @@ class MainActivity : AppCompatActivity() {
         page.button(getString(if (kind == Kind.LIST) R.string.new_list else R.string.new_template)) { newDoc(kind) }
         val docs = book.visible(kind).sortedByDescending { it.name.stamp.at }
         for (d in docs) {
-            val shared = state.groupName(book.groupOf[d.id])
+            val shared = state.group(book.groupOf[d.id])
             val who = when {
                 shared != null -> null // the mark says it
                 state.isCopy(d.id) -> getString(R.string.shared_copy)
