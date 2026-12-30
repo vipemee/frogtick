@@ -137,4 +137,4 @@ The owner chose to keep the way keys are passed on (by the creator's phone, neve
 - [x] No more "its creator has to approve you"
 - [x] Both phones look for each other while someone is expected, also with the app closed; the lists are sent at once
 - [ ] Tag pond-kit v0.6.1 before the release (after merging)
-- [ ] Owner device test (ft47)
+- [ ] Owner device test (ft49)
