@@ -243,7 +243,7 @@ class MurenaBackupTest : PhoneTest() {
         sign(root, "In no group")
     }
 
-    @Test fun waitingForApprovalIsNotBeingInTheGroup() {
+    @Test fun joiningIsNotBeingInTheGroup() {
         val alice = started("alice", server, Kept()).signIn("alice")
         val id = alice.now { create("Family") }
         alice.now { invite(id, "bob") }
@@ -254,7 +254,7 @@ class MurenaBackupTest : PhoneTest() {
         app.state.now { join(invitations().single()) }
         val root = open<MainActivity>().window.decorView
         sign(root, "In no group").performClick()
-        assertEquals("You are not in the group yet: its creator has to approve you.", ShadowToast.getTextOfLatestToast())
+        assertEquals("Joining the group: the content comes by itself as soon as the phone of its creator is on and connected.", ShadowToast.getTextOfLatestToast())
     }
 
     @Test fun theMenuOpensTheTourAndAbout() {

@@ -132,8 +132,16 @@ Version 0.1.0-beta18, with pond-kit 0.6.0.
 - [ ] Owner device tests (ft44, ft45)
 
 ## Colour of each group (owner, 2026-12-30)
-Branch `group-colors`, on top of 0.1.0-beta18, with pond-kit 0.6.1. Not published; the version number is chosen at the release.
+Branch `group-colors`, on top of 0.1.0-beta19, with pond-kit 0.6.2. Not published; the version number is chosen at the release.
 - [x] Each group has its own colour on the phone, given automatically and changed under "Account and groups"
 - [x] The group icon on lists and templates has the colour of the group that reaches them; read aloud, it names the group
 - [ ] Tag the pond-kit version that holds it before the release, and set `POND_KIT_REF`
 - [ ] Owner device test (ft48)
+
+## 17. Joining a group without waiting (owner, 2026-12-30)
+Version 0.1.0-beta19, with pond-kit 0.6.1 (branch `fast-join`, on top of beta18).
+The owner chose to keep the way keys are passed on (by the creator's phone, never through the server) and to make it faster.
+- [x] No more "its creator has to approve you"
+- [x] Both phones look for each other while someone is expected, also with the app closed; the lists are sent at once
+- [x] Tag pond-kit v0.6.1 before the release
+- [ ] Owner device test (ft49)
