@@ -1,6 +1,6 @@
 # FrogTick - what's new
 
-## Next version
+## 0.1.0-beta21 (2027-01-02)
 - "Rename group", under "Account and groups": whoever made a group can change its name. The others get it at their next sync, whatever their version.
 
 ## 0.1.0-beta20 (2026-12-30)

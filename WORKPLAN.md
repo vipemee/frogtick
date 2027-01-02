@@ -182,5 +182,5 @@ Version 0.1.0-beta20 (branch `tap-ticks`).
 ## 24. Rename a group (owner, 2027-01-02)
 With pond-kit 0.8.0 (branch `rename-group`), the same in HopMap and LilyPad Notes.
 - [x] "Rename group" on the "Account and groups" screen, for the creator of the group; the name reaches every member, encrypted
-- [ ] Tag pond-kit v0.8.0 before the release
+- [x] pond-kit v0.8.0 tagged, for 0.1.0-beta21
 - [ ] Owner device test (ft54)
