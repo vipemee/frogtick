@@ -178,3 +178,9 @@ Version 0.1.0-beta20 (branch `tap-ticks`).
 - [x] "Share with…" and "Stop sharing" in the long press on a list or a template, removed from the menu
 - [x] Guided tour (English, French), documents, tests
 - [ ] Owner device test (ft53)
+
+## 24. Rename a group (owner, 2027-01-02)
+With pond-kit 0.8.0 (branch `rename-group`), the same in HopMap and LilyPad Notes.
+- [x] "Rename group" on the "Account and groups" screen, for the creator of the group; the name reaches every member, encrypted
+- [x] pond-kit v0.8.0 tagged, for 0.1.0-beta21
+- [ ] Owner device test (ft54)
