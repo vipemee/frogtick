@@ -1,5 +1,8 @@
 # FrogTick - what's new
 
+## Next version
+- "Rename group", under "Account and groups": whoever made a group can change its name. The others get it at their next sync, whatever their version.
+
 ## 0.1.0-beta20 (2026-12-30)
 - Inside a list, a tap anywhere on an item ticks or unticks it. Only a long press opens it, to change it, remove it or transfer it to another list. The Items page already worked this way.
 - Inside a template there is nothing to tick: a tap does nothing, a long press changes the item.

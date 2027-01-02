@@ -58,7 +58,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation("io.github.vipemee:pond-kit:0.7.0")
+    implementation("io.github.vipemee:pond-kit:0.8.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
     testImplementation("androidx.test:core:1.5.0")
